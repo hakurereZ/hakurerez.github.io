@@ -419,13 +419,22 @@
             <div id="dynamic-articles-container"></div>
         </div>
 
-        <!-- フッター -->
-        <div class="footer-disclaimer">
-            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 5px;">
-                <button class="footer-report-btn" onclick="openReportModal()">💬 ご意見・バグ報告</button>
-                <button class="footer-share-btn" onclick="shareSiteToX()">𝕏 サイトをシェアする</button>
-            </div>
-            
+
+<!-- 忍者AdMax 広告枠（邪魔にならないフッター手前） -->
+<div style="margin: 20px auto 0; text-align: center; max-width: 100%; overflow: hidden;">
+    <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
+
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/fb8a7e54c67a9e018e99fe966dc5f3ab"></script>
+    <!-- admax -->
+</div> <!-- ← ★ここに閉じタグ「</div>」を追加してしっかり独立させる -->
+
+<!-- フッター -->
+<div class="footer-disclaimer">
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 5px;">
+        <button class="footer-report-btn" onclick="openReportModal()">💬 ご意見・バグ報告</button>
+        <button class="footer-share-btn" onclick="shareSiteToX()">𝕏 サイトをシェアする</button>
+    </div>            
             <!-- Amazonアソシエイト ＆ A8.net -->
             <div style="margin-top: 25px; padding: 15px; border-top: 1px dashed #ccc; text-align: center; width: 100%; box-sizing: border-box;">
                 <div style="font-size: 11px; color: #999; margin-bottom: 10px;">※本コーナーはプロモーション（広告）を含みます</div>
