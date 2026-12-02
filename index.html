@@ -2296,12 +2296,29 @@ function parseDeckEntriesFromUrl(urlOrHash) {
     }
 
     function shareSiteToX() {
-        const siteUrl = "https://hakurerez.github.io/"; 
-        const text = "サクサク動くワンピカード非公式デッキビルダー＆買い物リスト作成ツール「OPCGvault」\nスマホのホーム画面に追加(PWA)でネイティブアプリのように使えます。\n";
-        const hashtags = "ワンピカード,OPCGvault";
-        const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(siteUrl)}&hashtags=${encodeURIComponent(hashtags)}`;
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    const siteUrl = "https://hakurerez.github.io/"; 
+    const text = "サクサク動くワンピカード非公式デッキビルダー＆買い物リスト作成ツール「OPCGvault」\nスマホのホーム画面に追加(PWA)でネイティブアプリのように使えます。\n";
+    const hashtags = "ワンピカード,OPCGvault";
+
+    // Web版の投稿用URL
+    const webIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(siteUrl)}&hashtags=${encodeURIComponent(hashtags)}`;
+    
+    // スマホアプリ直接起動用のカスタムスキームURL
+    const appIntentUrl = `twitter://post?message=${encodeURIComponent(text + " " + siteUrl + " #" + hashtags.replace(/,/g, " #"))}`;
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // スマホの場合：アプリ起動を試みる
+        window.location.href = appIntentUrl;
+
+        // アプリが入っていない・起動しなかった場合のフォールバック（数秒後にWeb版へ飛ばす）
+        setTimeout(() => {
+            window.open(webIntentUrl, '_blank', 'noopener,noreferrer');
+        }, 1000);
+    } else {
+        // PCの場合：そのままWeb版を別タブで開く
+        window.open(webIntentUrl, '_blank', 'noopener,noreferrer');
     }
+}
 
     // ===== みんなのデッキ（色フィルター・キーワード検索対応） =====
     function setCommunityColorFilter(color, btnEl) {
