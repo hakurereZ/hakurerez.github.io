@@ -509,18 +509,25 @@
 <div id="deck-image-modal" class="modal">
     <div class="modal-content" style="text-align: center;">
         <span class="close" onclick="closeDeckImageModal()">&times;</span>
-        <h3 style="margin-top:0; margin-bottom: 8px;">📸 デッキ画像が完成しました！</h3>
-        <p style="font-size: 12px; color: #555; margin-top: 0; margin-bottom: 12px;">
-            そのままXへポストしたり、コピー・保存ができます。<br>
-            <span style="font-size: 11px; color: #888;">（※画像を長押しして保存することも可能です）</span>
+        <h3 style="margin-top:0; font-size:16px;">デッキ画像が完成しました！</h3>
+        <p style="font-size: 11px; color: #666; margin-top: -5px; margin-bottom: 10px;">
+            そのままXへポストしたり、コピー・保存ができます。<br>（※長押しして保存することも可能です）
         </p>
-        <div style="background: #141414; padding: 8px; border-radius: 6px; margin-bottom: 15px;">
-            <img id="generated-deck-preview" src="" alt="生成されたデッキ画像" style="width: 100%; max-height: 55vh; object-fit: contain; border-radius: 4px; display: block; margin: 0 auto;">
+        
+        <div style="margin-bottom: 12px; max-height: 45vh; overflow-y: auto;">
+            <img id="generated-deck-preview" src="" alt="デッキ画像プレビュー" style="max-width: 100%; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
         </div>
+
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button onclick="shareDeckImageToX()" style="background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;">
+            <!-- スマホ向けシェアボタン -->
+            <button id="btn-share-mobile" onclick="shareDeckImageToX()" style="background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;">
                 𝕏 画像付きでポストする
             </button>
+            <!-- PC向けコピー＆Xオープンボタン（初期状態では非表示、JSで自動切替） -->
+            <button id="btn-share-pc" onclick="shareDeckImageToX()" style="display: none; background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer;">
+                📋 画像をコピーしてXを開く <span style="font-size:11px; font-weight:normal; display:block; opacity:0.8;">(Xの投稿画面で Ctrl+V で貼り付けてください)</span>
+            </button>
+
             <div style="display: flex; gap: 8px;">
                 <button onclick="copyDeckImageToClipboard()" style="flex: 1; background: #1e88e5; color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">
                     📋 画像をコピー
@@ -743,7 +750,7 @@
     let communityDecksList = [];
     let selectedCommunityColor = "";
     let currentSortKey = "cost";
-　　let currentSortOrder = "asc";
+    let currentSortOrder = "asc";
     let showCardId = true; 
     let initialDeckLoaded = false;
 
@@ -1001,6 +1008,7 @@
                 return '';
             };
             return {
+                code: getVal(['code', 'コード']),
                 id: getVal(['id', 'ID', 'カードID', '番号']),
                 name: getVal(['name', '名前', 'カード名']),
                 kind: getVal(['card_type', 'kind', 'カードタイプ', '種類', '種別']),
@@ -1890,43 +1898,90 @@
         }
     }
 
-    // ===== URL共有（短縮＆並び順維持 ＋ 旧URLへの完全後方互換） =====
-    function buildDeckShareUrl() {
-        const entries = serializeCards(deckData);
-        if (entries.length === 0) return "";
-        // 短縮＆順番維持フォーマット: "OP01-001:1,OP01-016:4"
-        const compactStr = entries.map(([id, count]) => `${id}:${count}`).join(",");
-        const encoded = btoa(unescape(encodeURIComponent(compactStr)));
-        return `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
+    // ===== 3桁62進数コードを使った最短URL生成 =====
+function buildDeckShareUrl() {
+    const entries = serializeCards(deckData);
+    if (entries.length === 0) return "";
+
+    // ID -> 3桁コードの変換マップ（全カードデータから事前生成しておくと高速）
+    const idToCode = {};
+    masterCatalog.forEach(c => {
+    if (c.id && c.code) idToCode[c.id] = c.code;
+});
+
+    // 全カードにcodeが割り当てられている場合は「3桁コード+1桁枚数」の連結文字列にする
+    const canUseShortCode = entries.every(([id]) => idToCode[id]);
+    if (canUseShortCode) {
+        const packed = entries.map(([id, count]) => `${idToCode[id]}${String(count).padStart(2, '0')}`).join("");
+        return `${window.location.origin}${window.location.pathname}#d=${packed}`;
     }
 
-    function parseDeckEntriesFromUrl(urlOrHash) {
-        if (!urlOrHash || !urlOrHash.includes("#deck=")) return [];
+    // 万が一code未設定の新カードが含まれる場合のフォールバック
+    const rawStr = entries.map(([id, count]) => `${id}.${count}`).join("_");
+    const encoded = btoa(unescape(encodeURIComponent(rawStr)));
+    return `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
+}
+
+// ===== 最短URL（#d=）および従来URL（#deck=）の復元 =====
+function parseDeckEntriesFromUrl(urlOrHash) {
+    if (!urlOrHash) return [];
+
+    // 1. 新方式：3桁62進数コード（#d=001100g4...）の解析
+    if (urlOrHash.includes("#d=")) {
+        try {
+            const packed = urlOrHash.split("#d=")[1].split("&")[0].trim();
+            const codeToId = {};
+            masterCatalog.forEach(c => {
+    if (c.id && c.code) codeToId[c.code] = c.id;
+});
+
+            const result = [];
+            // 5文字ずつ（3文字コード + 2文字枚数）切り出して復元
+                for (let i = 0; i < packed.length; i += 5) {
+                const chunk = packed.slice(i, i + 5);
+                if (chunk.length < 5) break;
+                const code = chunk.slice(0, 3);
+                const count = parseInt(chunk.slice(3, 5), 10);
+                const id = codeToId[code];
+                if (id && count > 0) {
+                    result.push([id, count]);
+                }
+            }
+            return result;
+        } catch (e) {
+            console.error("短縮デッキURLの解析に失敗しました:", e);
+            return [];
+        }
+    }
+
+    // 2. 従来方式（#deck=...）の後方互換処理
+    if (urlOrHash.includes("#deck=")) {
         try {
             const encoded = urlOrHash.split("#deck=")[1].split("&")[0];
-            const decodedStr = decodeURIComponent(escape(atob(encoded)));
-            const trimmed = decodedStr.trim();
+            const trimmed = decodeURIComponent(escape(atob(encoded))).trim();
 
-            // 旧形式（JSONオブジェクト {"OP01-001":1, ...} または配列）
             if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
                 const parsed = JSON.parse(trimmed);
-                if (Array.isArray(parsed)) return parsed;
-                return Object.keys(parsed).map(id => [id, parsed[id]]);
+                return Array.isArray(parsed) ? parsed : Object.keys(parsed).map(id => [id, parsed[id]]);
             }
 
-            // 新短縮形式（"OP01-001:1,OP01-016:4"）
+            const sep = trimmed.includes(",") ? "," : "_";
+            const pairSep = trimmed.includes(":") ? ":" : ".";
             const result = [];
-            trimmed.split(",").forEach(part => {
-                const [id, cntStr] = part.split(":");
+            trimmed.split(sep).forEach(part => {
+                const [id, cntStr] = part.split(pairSep);
                 const count = parseInt(cntStr, 10);
                 if (id && count > 0) result.push([id.trim(), count]);
             });
             return result;
         } catch (e) {
-            console.error("デッキURLの解析に失敗しました:", e);
+            console.error("従来デッキURLの解析に失敗しました:", e);
             return [];
         }
     }
+
+    return [];
+}
 
     async function saveCurrentDeck() {
         const nameInput = document.getElementById("deck-name-input");
@@ -2428,172 +2483,190 @@
         document.getElementById("calc-result-prob").innerText = probText + "%";
     }
 
-    // ===== デッキ名・製作者名の双方向同期 ＆ 画像生成・X直接シェア機能 =====
-    let generatedImageCanvas = null;
-    let generatedDeckTitle = "マイデッキ";
-    let generatedDeckAuthor = "";
+    // ===== デッキ画像生成・プレビュー・X直接シェア機能 =====
+let generatedImageCanvas = null;
+let generatedDeckTitle = "マイデッキ";
+let generatedDeckAuthor = "";
 
-    function syncInput(type, value, source) {
-        if (type === 'name') {
-            if (source !== 'modal') {
-                const modalInput = document.getElementById("deck-name-input");
-                if (modalInput) modalInput.value = value;
-            }
-            if (source !== 'persistent') {
-                const pInput = document.getElementById("persistent-deck-name");
-                if (pInput) pInput.value = value;
-            }
-        } else if (type === 'author') {
-            if (source !== 'modal') {
-                const modalAuthor = document.getElementById("deck-author-input");
-                if (modalAuthor) modalAuthor.value = value;
-            }
-            if (source !== 'persistent') {
-                const pAuthor = document.getElementById("persistent-author-name");
-                if (pAuthor) pAuthor.value = value;
-            }
+function syncInput(type, value, source) {
+    if (type === 'name') {
+        if (source !== 'modal') {
+            const modalInput = document.getElementById("deck-name-input");
+            if (modalInput) modalInput.value = value;
         }
-        saveWorkingDeck();
-    }
-
-    function closeDeckImageModal() {
-        document.getElementById("deck-image-modal").style.display = "none";
-    }
-
-    async function generateDeckImage() {
-        const leader = deckData.find(c => c.kind === "リーダー");
-        if (!leader) {
-            return alert("リーダーカードが設定されていません！");
+        if (source !== 'persistent') {
+            const pInput = document.getElementById("persistent-deck-name");
+            if (pInput) pInput.value = value;
         }
-
-        const genBtn = document.getElementById("btn-gen-image");
-        if (genBtn && genBtn.disabled) return;
-        if (genBtn) {
-            genBtn.disabled = true;
-            genBtn.innerText = "⏳ 生成中...";
+    } else if (type === 'author') {
+        if (source !== 'modal') {
+            const modalAuthor = document.getElementById("deck-author-input");
+            if (modalAuthor) modalAuthor.value = value;
         }
-
-        const sheet = document.getElementById("deck-export-sheet");
-        const leaderImg = document.getElementById("sheet-leader-img");
-        const titleEl = document.getElementById("sheet-deck-title");
-        const authorArea = document.getElementById("sheet-author-area");
-        const authorNameEl = document.getElementById("sheet-author-name");
-        const cardsGrid = document.getElementById("sheet-cards-grid");
-
-        try {
-            const rawLeaderUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${leader.id}.png`;
-            leaderImg.src = `https://wsrv.nl/?url=${encodeURIComponent(rawLeaderUrl)}&w=280&output=webp&q=80`;
-
-            generatedDeckTitle = document.getElementById("persistent-deck-name").value.trim() 
-                                || document.getElementById("deck-name-input").value.trim() 
-                                || "マイデッキ";
-            generatedDeckAuthor = document.getElementById("persistent-author-name").value.trim() 
-                              || document.getElementById("deck-author-input").value.trim();
-            
-            titleEl.textContent = generatedDeckTitle;
-
-            if (generatedDeckAuthor) {
-                authorNameEl.textContent = `製作者: ${generatedDeckAuthor}`;
-                authorArea.style.display = "block";
-            } else {
-                authorArea.style.display = "none";
-            }
-
-            cardsGrid.innerHTML = "";
-            const sortedOthers = getSortedOthers(deckData.filter(c => c.kind !== "リーダー" && c.kind !== "ドン!!" && c.count > 0));
-            const imageElements = [leaderImg];
-
-            sortedOthers.forEach(card => {
-                for (let i = 0; i < card.count; i++) {
-                    const rawCardUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${card.id}.png`;
-                    const proxyCardUrl = `https://wsrv.nl/?url=${encodeURIComponent(rawCardUrl)}&w=150&output=webp&q=75`;
-                    
-                    const img = document.createElement("img");
-                    img.crossOrigin = "anonymous";
-                    img.src = proxyCardUrl;
-                    img.style.width = "100%";
-                    img.style.borderRadius = "3px";
-                    img.style.display = "block";
-                    cardsGrid.appendChild(img);
-                    imageElements.push(img);
-                }
-            });
-
-            showToast("📸 カード画像を読み込み中...");
-
-            // 全画像のロード完了（または最大8秒）を待ってから撮影
-            const waitPromises = imageElements.map(img => {
-                if (img.complete && img.naturalHeight !== 0) return Promise.resolve();
-                return new Promise(resolve => {
-                    img.onload = resolve;
-                    img.onerror = resolve;
-                });
-            });
-
-            await Promise.race([
-                Promise.all(waitPromises),
-                new Promise(resolve => setTimeout(resolve, 8000))
-            ]);
-
-            generatedImageCanvas = await html2canvas(sheet, {
-                useCORS: true,
-                backgroundColor: "#141414",
-                scale: 1.5
-            });
-
-            const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
-            document.getElementById("generated-deck-preview").src = dataUrl;
-            document.getElementById("deck-image-modal").style.display = "block";
-            showToast("✅ 画像の生成が完了しました！");
-        } catch (err) {
-            console.error(err);
-            alert("画像生成に失敗しました。電波状況をご確認の上、再度お試しください。");
-        } finally {
-            if (genBtn) {
-                genBtn.disabled = false;
-                genBtn.innerText = "📸 デッキ画像作成";
-            }
+        if (source !== 'persistent') {
+            const pAuthor = document.getElementById("persistent-author-name");
+            if (pAuthor) pAuthor.value = value;
         }
     }
+    saveWorkingDeck();
+}
 
-    function downloadDeckImage() {
-        if (!generatedImageCanvas) return;
+function closeDeckImageModal() {
+    document.getElementById("deck-image-modal").style.display = "none";
+}
+
+// 端末がモバイル（スマホ・タブレット）かどうかを判定
+function isMobileDevice() {
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+}
+
+async function generateDeckImage() {
+    const leader = deckData.find(c => c.kind === "リーダー");
+    if (!leader) {
+        return alert("リーダーカードが設定されていません！");
+    }
+
+    const genBtn = document.getElementById("btn-gen-image");
+    if (genBtn && genBtn.disabled) return;
+    if (genBtn) {
+        genBtn.disabled = true;
+        genBtn.innerText = "⏳ 生成中...";
+    }
+
+    const sheet = document.getElementById("deck-export-sheet");
+    const leaderImg = document.getElementById("sheet-leader-img");
+    const titleEl = document.getElementById("sheet-deck-title");
+    const authorArea = document.getElementById("sheet-author-area");
+    const authorNameEl = document.getElementById("sheet-author-name");
+    const cardsGrid = document.getElementById("sheet-cards-grid");
+
+    try {
+        const rawLeaderUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${leader.id}.png`;
+        leaderImg.src = `https://wsrv.nl/?url=${encodeURIComponent(rawLeaderUrl)}&w=280&output=webp&q=80`;
+
+        generatedDeckTitle = document.getElementById("persistent-deck-name").value.trim() 
+                            || document.getElementById("deck-name-input").value.trim() 
+                            || "マイデッキ";
+        generatedDeckAuthor = document.getElementById("persistent-author-name").value.trim() 
+                          || document.getElementById("deck-author-input").value.trim();
+        
+        titleEl.textContent = generatedDeckTitle;
+
+        if (generatedDeckAuthor) {
+            authorNameEl.textContent = `製作者: ${generatedDeckAuthor}`;
+            authorArea.style.display = "block";
+        } else {
+            authorArea.style.display = "none";
+        }
+
+        cardsGrid.innerHTML = "";
+        const sortedOthers = getSortedOthers(deckData.filter(c => c.kind !== "リーダー" && c.kind !== "ドン!!" && c.count > 0));
+        const imageElements = [leaderImg];
+
+        sortedOthers.forEach(card => {
+            for (let i = 0; i < card.count; i++) {
+                const rawCardUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${card.id}.png`;
+                const proxyCardUrl = `https://wsrv.nl/?url=${encodeURIComponent(rawCardUrl)}&w=150&output=webp&q=75`;
+                
+                const img = document.createElement("img");
+                img.crossOrigin = "anonymous";
+                img.src = proxyCardUrl;
+                img.style.width = "100%";
+                img.style.borderRadius = "3px";
+                img.style.display = "block";
+                cardsGrid.appendChild(img);
+                imageElements.push(img);
+            }
+        });
+
+        showToast("📸 カード画像を読み込み中...");
+
+        const waitPromises = imageElements.map(img => {
+            if (img.complete && img.naturalHeight !== 0) return Promise.resolve();
+            return new Promise(resolve => {
+                img.onload = resolve;
+                img.onerror = resolve;
+            });
+        });
+
+        await Promise.race([
+            Promise.all(waitPromises),
+            new Promise(resolve => setTimeout(resolve, 8000))
+        ]);
+
+        generatedImageCanvas = await html2canvas(sheet, {
+            useCORS: true,
+            backgroundColor: "#141414",
+            scale: 1.5
+        });
+
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
-        const link = document.createElement('a');
-        link.download = `${generatedDeckTitle}.jpg`;
-        link.href = dataUrl;
-        link.click();
-        showToast("📥 画像を保存しました");
-    }
+        document.getElementById("generated-deck-preview").src = dataUrl;
 
-    async function copyDeckImageToClipboard() {
-        if (!generatedImageCanvas) return;
-        try {
-            const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
-            await navigator.clipboard.write([
-                new ClipboardItem({ "image/png": pngBlob })
-            ]);
-            showToast("📋 画像をクリップボードにコピーしました！");
-            return true;
-        } catch (err) {
-            console.error("画像コピー失敗:", err);
-            alert("お使いのブラウザは画像の直接コピーに非対応です。「画像を保存」をご利用ください。");
-            return false;
+        // ★ここでPCとスマホでメインボタンの表示を自動切り替え
+        const btnMobile = document.getElementById("btn-share-mobile");
+        const btnPc = document.getElementById("btn-share-pc");
+        if (isMobileDevice()) {
+            if (btnMobile) btnMobile.style.display = "block";
+            if (btnPc) btnPc.style.display = "none";
+        } else {
+            if (btnMobile) btnMobile.style.display = "none";
+            if (btnPc) btnPc.style.display = "block";
+        }
+
+        document.getElementById("deck-image-modal").style.display = "block";
+        showToast("✅ 画像の生成が完了しました！");
+    } catch (err) {
+        console.error(err);
+        alert("画像生成に失敗しました。電波状況をご確認の上、再度お試しください。");
+    } finally {
+        if (genBtn) {
+            genBtn.disabled = false;
+            genBtn.innerText = "📸 デッキ画像作成";
         }
     }
+}
 
-    async function shareDeckImageToX() {
-        if (!generatedImageCanvas) return;
+function downloadDeckImage() {
+    if (!generatedImageCanvas) return;
+    const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
+    const link = document.createElement('a');
+    link.download = `${generatedDeckTitle}.jpg`;
+    link.href = dataUrl;
+    link.click();
+    showToast("📥 画像を保存しました");
+}
 
-        const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
-        const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
-        const shareText = `デッキ「${generatedDeckTitle}」を作成しました！\n${authorLine}👇このレシピをOPCGvaultで開く\n${shareUrl}\n\n#ワンピカード #OPCGvault`;
+async function copyDeckImageToClipboard() {
+    if (!generatedImageCanvas) return;
+    try {
+        const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
+        await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": pngBlob })
+        ]);
+        showToast("📋 画像をクリップボードにコピーしました！");
+        return true;
+    } catch (err) {
+        console.error("画像コピー失敗:", err);
+        alert("お使いのブラウザは画像の直接コピーに非対応です。「画像を保存」をご利用ください。");
+        return false;
+    }
+}
 
+async function shareDeckImageToX() {
+    if (!generatedImageCanvas) return;
+
+    const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
+    const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
+    const shareText = `デッキ「${generatedDeckTitle}」を作成しました！\n${authorLine}👇このレシピをOPCGvaultで開く\n${shareUrl}\n\n#ワンピカード #OPCGvault`;
+
+    // === スマホ（モバイル端末）の場合のみ Web Share API を試みる ===
+    if (isMobileDevice() && navigator.canShare && navigator.clipboard && window.ClipboardItem) {
         try {
             const jpegBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/jpeg", 0.88));
             const file = new File([jpegBlob], `${generatedDeckTitle}.jpg`, { type: "image/jpeg" });
 
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            if (navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     files: [file],
                     text: shareText
@@ -2602,25 +2675,34 @@
             }
         } catch (err) {
             if (err.name === "AbortError") return;
-            console.warn("Web Share API フォールバック実行:", err);
+            console.warn("Web Share API実行スキップ:", err);
         }
+    }
 
-        try {
-            const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
+    // === PC（またはデスクトップ判定時）の場合の処理 ===
+    try {
+        const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
+        if (navigator.clipboard && window.ClipboardItem) {
             await navigator.clipboard.write([
                 new ClipboardItem({ "image/png": pngBlob })
             ]);
-            showToast("📋 画像をコピーしました！Xの投稿画面で貼り付けてください");
-        } catch (clipErr) {
+            showToast("📋 画像をコピーしました！Xの投稿画面で [Ctrl+V] で貼り付けてください");
+        } else {
             downloadDeckImage();
-            showToast("📥 画像を保存しました！Xの投稿画面で画像を添付してください");
+            showToast("📥 画像を保存しました！Xの投稿画面に画像をドラッグ＆ドロップしてください");
         }
-
-        setTimeout(() => {
-            const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-            window.open(intentUrl, '_blank', 'noopener,noreferrer');
-        }, 600);
+    } catch (clipErr) {
+        console.warn("クリップボードコピー失敗:", clipErr);
+        downloadDeckImage();
+        showToast("📥 画像を保存しました！Xの投稿画面に画像を添付してください");
     }
+
+    // 少し遅延させてからXの投稿画面を別タブで開く
+    setTimeout(() => {
+        const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+        window.open(intentUrl, '_blank', 'noopener,noreferrer');
+    }, 600);
+}
 
     initApp();
 </script>
