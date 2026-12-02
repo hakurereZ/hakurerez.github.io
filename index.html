@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=600, user-scalable=yes">
     <title>OPCGvault - ワンピカードデッキビルダー</title>
 
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PRWP2V75"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
+    <!-- End Google Tag Manager -->
 
-<!-- OGP・Twitterカード設定 -->
+    <!-- OGP・Twitterカード設定 -->
     <meta property="og:url" content="https://hakurerez.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="OPCGvault - ワンピカードデッキビルダー">
@@ -27,12 +28,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="apple-touch-icon" href="icon.png">
 
-    <!-- PapaParse: CSV解析用ライブラリ -->
+    <!-- 外部ライブラリ等 -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9440141990162646" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* 基本スタイル・レイアウト設定 */
-        html, body { overflow-x: hidden; } /* ★横スクロールを強制ブロック */
+        html, body { overflow-x: hidden; }
         body { font-family: "MS PGothic", "Hiragino Kaku Gothic ProN", sans-serif; font-size: 14px; color: #333; background-color: #f7f7f7; margin: 0; padding: 0; touch-action: manipulation; }
         
         .container { max-width: 600px; margin: 0 auto; padding: 10px; box-sizing: border-box; background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.05); min-height: 100vh; }
@@ -84,7 +86,7 @@
             border-radius: 4px;
             padding: 12px;
             position: fixed;
-            z-index: 999;
+            z-index: 9999;
             left: 50%;
             bottom: 30px;
             transform: translateX(-50%);
@@ -98,6 +100,21 @@
             visibility: visible;
             opacity: 1;
             bottom: 50px;
+        }
+
+        /* 禁止・ペア禁止バッジ ＆ 注意バー */
+        .ban-badge { display: inline-block; background: #d32f2f; color: #fff; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold; margin-left: 4px; vertical-align: middle; text-shadow: none; line-height: 1.3; }
+        .pair-ban-badge { display: inline-block; background: #fff8e1; color: #e65100; border: 1px solid #ffb74d; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: bold; margin-left: 4px; vertical-align: middle; text-shadow: none; line-height: 1.3; }
+        #deck-ban-notice {
+            display: none;
+            background-color: #fffde7;
+            color: #6d4c41;
+            border: 1px solid #ffe082;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            line-height: 1.5;
         }
 
         /* デッキ一覧テーブル等 */
@@ -125,7 +142,7 @@
         .detail-badge { display: inline-block; background: #eee; padding: 2px 6px; border-radius: 4px; margin-right: 8px; margin-bottom: 4px; font-size: 11px; color: #333; }
         .leader-border { border-bottom: 4px double #555 !important; }
         
-        /* スマホタップ判定の拡大（padding追加） */
+        /* スマホタップ判定の拡大 */
         .move-btn { background: #f0f0f0; border: 1px solid #aaa; border-radius: 3px; cursor: pointer; padding: 6px 8px; font-size: 11px; font-weight: bold; min-width: 28px; }
         .btn-delete { color: #d9534f; font-weight: bold; border: 1px solid #d43f3a; background: #fff; border-radius: 3px; cursor: pointer; padding: 6px 10px; font-size: 12px; min-width: 32px; }
         select { padding: 6px 4px; font-size: 13px; border: 1px solid #aaa; border-radius: 4px; min-height: 32px; }
@@ -137,23 +154,27 @@
         .buttons, .sim-buttons { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
         .buttons button, .sim-buttons button { padding: 8px 15px; font-size: 14px; cursor: pointer; }
 
+        /* みんなのデッキ 色フィルターチップ */
+        .comm-color-btn { border: 1px solid #bbb; background: #fff; color: #444; border-radius: 16px; padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .comm-color-btn.active { background: #333; color: #fff; border-color: #333; }
+
         /* モーダル共通表示 */
         .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
         .modal-content { background-color: #fff; margin: 5% auto; padding: 15px; border: 1px solid #888; width: 95%; max-width: 600px; border-radius: 8px; box-sizing: border-box; position: relative; }
         .close { color: #aaa; float: right; font-size: 24px; font-weight: bold; cursor: pointer; line-height: 1; padding: 5px; }
         .close:hover { color: black; }
         
-        /* ★修正：検索フィルターUI 入力枠の膨張を完璧に封じ込める */
+        /* 検索フィルターUI */
         .search-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f5f5f5; padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; }
-        .search-filters label { display: flex; flex-direction: column; font-weight: bold; color: #555; min-width: 0; } /* Grid貫通防止 */
-        .search-filters input, .search-filters select { width: 100%; box-sizing: border-box; min-width: 0; } /* 枠の膨張防止 */
+        .search-filters label { display: flex; flex-direction: column; font-weight: bold; color: #555; min-width: 0; }
+        .search-filters input, .search-filters select { width: 100%; box-sizing: border-box; min-width: 0; }
         
         .search-flex-row { display: flex; gap: 4px; margin-top: 2px; width: 100%; }
         .search-flex-row input { flex: 1; min-width: 0; }
         .search-flex-row select { width: 70px !important; flex-shrink: 0; min-width: 0; }
         .full-width { grid-column: span 2; }
         
-        /* 検索結果エリア（安定の1列表示） */
+        /* 検索結果エリア */
         #search-results {
             max-height: 50vh;
             overflow-y: auto;
@@ -205,7 +226,7 @@
         .hand-cost { font-weight: bold; font-size: 13px; margin-bottom: 2px; }
         .hand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-       /* 読み物・コラム・免責用のスタイル */
+        /* 読み物・コラム・免責用のスタイル */
         .article-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; }
         .article-header { padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fdfdfd; gap: 10px; }
         .article-header:hover { background: #f5f5f5; }
@@ -227,6 +248,10 @@
     </style>
 </head>
 <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRWP2V75"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
 
     <!-- 通知用スナックバー -->
     <div id="toast-notification"></div>
@@ -252,12 +277,16 @@
 
         <!-- デッキ構築画面 -->
         <div id="view-deck" class="view-section active">
-            <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; background: #f5f5f5; padding: 8px; border-radius: 4px; justify-content: space-between;">
+            <div style="display: flex; gap: 8px; margin-bottom: 8px; background: #f0f0f0; padding: 8px; border-radius: 6px; box-sizing: border-box;">
+                <input type="text" id="persistent-deck-name" placeholder="デッキ名を入力" style="flex: 2; font-size: 13px;" oninput="syncInput('name', this.value, 'persistent')">
+                <input type="text" id="persistent-author-name" placeholder="製作者名" style="flex: 1; font-size: 13px;" oninput="syncInput('author', this.value, 'persistent')">
+            </div>
+            <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; background: #f5f5f5; padding: 8px; border-radius: 4px; justify-content: space-between; flex-wrap: wrap;">
                 <div style="display: flex; gap: 6px; align-items: center;">
                     <span><b>並び替え:</b></span>
                     <select id="sort-key" onchange="applySortAndRender()">
                         <option value="default">手動（▲▼順）</option>
-                        <option value="cost">コスト順</option>
+                        <option value="cost" selected>コスト順</option>
                         <option value="power">パワー順</option>
                         <option value="color">色順</option>
                     </select>
@@ -266,10 +295,14 @@
                         <option value="desc">降順</option>
                     </select>
                 </div>
-                <div>
+                <div style="display: flex; gap: 6px; align-items: center;">
                     <button id="toggle-id-btn" class="toggle-btn active" onclick="toggleShowId()">型番【】表示: ON</button>
+                    <button class="toggle-btn" style="background:#fff; color:#d9534f; border-color:#d9534f;" onclick="clearCurrentDeck()">🗑️ リセット</button>
                 </div>
             </div>
+
+            <!-- 禁止・ペア禁止の注意表示（薄い黄色） -->
+            <div id="deck-ban-notice"></div>
 
             <!-- 空デッキ時のプレースホルダー -->
             <div id="empty-deck-message" style="display: none; text-align: center; padding: 30px 10px; color: #888; border: 2px dashed #ddd; border-radius: 8px; margin-bottom: 20px;">
@@ -280,13 +313,20 @@
                 <tbody id="deck-list"></tbody>
             </table>
 
-            <div class="buttons">
-                <button onclick="openSaveModal()" style="background:#333; color:#fff; border:none; border-radius:4px;">保存 / 読込 / 共有</button>
-                <button onclick="openShoppingModal()" style="background:#f39c12; color:#fff; border:none; border-radius:4px; font-weight:bold;">🛒 買うものリスト</button>
-                <button onclick="openSearch()" style="background:#4caf50; color:#fff; border:none; border-radius:4px; font-weight:bold;">＋ カードを追加</button>
+            <!-- ボタンエリア（横幅100%で綺麗に2段構成） -->
+            <div style="width: 100%; margin-bottom: 25px; display: flex; flex-direction: column; gap: 8px; clear: both;">
+                <div style="display: flex; gap: 8px; width: 100%;">
+                    <button onclick="openSaveModal()" style="background:#333; color:#fff; border:none; border-radius:4px; padding: 10px 8px; font-weight:bold; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">保存 / 読込 / 共有</button>
+                    <button onclick="openSearch()" style="background:#4caf50; color:#fff; border:none; border-radius:4px; font-weight:bold; padding: 10px 8px; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">＋ カードを追加</button>
+                    <button id="btn-gen-image" onclick="generateDeckImage()" style="background:#e91e63; color:#fff; border:none; border-radius:4px; font-weight:bold; padding: 10px 8px; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">📸 デッキ画像作成</button>
+                </div>
+                <div style="width: 100%;">
+                    <button onclick="openShoppingModal()" style="background:#f39c12; color:#fff; border:none; border-radius:4px; font-weight:bold; width: 100%; padding: 10px; cursor:pointer; font-size:14px;">🛒 買うものリスト</button>
+                </div>
             </div>
 
-            <div style="font-weight: bold; margin-bottom: 5px;">ドン!!カーブ ＆ カウンター</div>
+            <!-- グラフ・カウンターの見出し -->
+            <div style="width: 100%; font-weight: bold; margin-bottom: 8px; clear: both;">ドン!!カーブ ＆ カウンター</div>
             <div class="stats-container">
                 <div class="chart-container" id="bar-chart-area"></div>
                 <table class="counter-table">
@@ -302,7 +342,7 @@
                     <div>探す条件: 
                         <select id="calc-condition-type" onchange="updateCalcConditionValues()">
                             <option value="feature">特徴</option>
-                            <option value="attribute">属性 (打/斬/特/知)</option>
+                            <option value="attribute">属性 (打/斬/特/射/知)</option>
                             <option value="kind">種類 (キャラ/イベント等)</option>
                             <option value="counter">カウンター</option>
                         </select>
@@ -332,33 +372,47 @@
         <!-- みんなのデッキ画面 -->
         <div id="view-community" class="view-section">
             <h2 style="margin-top: 0;">みんなのデッキ</h2>
-            <p style="font-size: 13px; color: #555;">他のプレイヤーが投稿したデッキレシピです。<br>「読込」を押すと、あなたの構築画面にコピーできます。</p>
+            <p style="font-size: 13px; color: #555; margin-bottom: 10px;">他のプレイヤーが投稿したデッキレシピです。<br>「読込」を押すと、あなたの構築画面にコピーできます。</p>
+
+            <!-- 検索・色フィルター -->
+            <div style="background: #f5f5f5; padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                <input type="text" id="community-search-input" placeholder="デッキ名・リーダー名・作成者で検索..." style="width: 100%; box-sizing: border-box; margin-bottom: 8px;" oninput="filterAndRenderCommunityDecks()">
+                <div id="community-color-filters" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="comm-color-btn active" onclick="setCommunityColorFilter('', this)">すべて</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('赤', this)">赤</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('緑', this)">緑</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('青', this)">青</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('紫', this)">紫</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('黒', this)">黒</button>
+                    <button class="comm-color-btn" onclick="setCommunityColorFilter('黄', this)">黄</button>
+                </div>
+            </div>
             
             <div id="community-decks-container"></div>
         </div>
 
         <!-- 使い方・読み物画面 -->
         <div id="view-content" class="view-section">
-            <h2>OPCGvaultとは？（使い方）</h2>
-            <div style="font-size: 14px; line-height: 1.6; color: #444; margin-bottom: 30px;">
-                <p>当サイトは、ONE PIECEカードゲーム（ワンピカード）の非公式デッキ構築＆買い物リスト作成ツールです。<br>
-                動作の軽さと一覧性を重視しており、スマホからでも快適にデッキレシピの作成や、必要なカードのピックアップ（買い物リスト化）が可能です。</p>
+            <h2>OPCGvaultとは？（使い方ガイド）</h2>
+            <div style="font-size: 14px; line-height: 1.7; color: #444; margin-bottom: 30px;">
+                <p><b>OPCGvault</b>は、ONE PIECEカードゲーム（ワンピカード）の非公式デッキビルダー＆お買い物リスト作成ツールです。<br>
+                「サクサク動く軽快な操作性」と「スマホでの一覧性」にこだわり、大会向けの構築やショップでの買い出しを強力にサポートします。</p>
                 
                 <div id="pwa-guide-section" style="background: #e3f2fd; border: 1px solid #90caf9; padding: 12px; border-radius: 6px; margin: 15px 0;">
                     <b style="color: #1565c0;">📱 スマホのホーム画面に追加してアプリとして使おう！</b>
                     <ul style="margin: 5px 0 0; padding-left: 20px; font-size: 13px;">
-                        <li><b>iPhone (Safari):</b> 画面下の「共有ボタン（四角から矢印が飛び出したアイコン）」をタップし、「ホーム画面に追加」を選択。</li>
-                        <li><b>Android (Chrome):</b> 画面右上の「メニュー（︙）」をタップし、「ホーム画面に追加」を選択。</li>
+                        <li><b>iPhone (Safari):</b> 画面下の「共有ボタン（四角から矢印）」をタップ ＞「ホーム画面に追加」</li>
+                        <li><b>Android (Chrome):</b> 画面右上の「メニュー（︙）」をタップ ＞「ホーム画面に追加」</li>
                     </ul>
-                    <p style="margin: 5px 0 0; font-size: 12px; color: #555;">※URLバーが消え、全画面のネイティブアプリと同じようにサクサク動くようになります。</p>
+                    <p style="margin: 5px 0 0; font-size: 12px; color: #555;">※ブラウザのURLバーが消え、全画面の専用アプリと同じ感覚で快適に動作します。</p>
                 </div>
 
-                <p><b>■ 基本的な使い方</b></p>
+                <p><b>■ 主な機能と使い方</b></p>
                 <ul>
-                    <li>「デッキ構築」タブから「カードを追加」を押して検索し、デッキにカードを登録します。</li>
-                    <li>保存機能や、URLを利用したデッキレシピのシェア機能も搭載しています。</li>
-                    <li>デッキが完成したら「🛒 買うものリスト」ボタンを押してください。自分が持っている枚数を入力するだけで、ショップで何枚買えばいいかが自動計算されます。</li>
-                    <li>新弾のカードデータは管理人の気が向いたときに更新予定です。</li>
+                    <li><b>デッキ構築＆画像作成・Xシェア:</b> 「カードを追加」から条件検索して登録。上部の入力欄でデッキ名や製作者名を設定し、「📸 デッキ画像作成」ボタンを押すと、SNSシェアに最適なカード一覧画像を生成！そのままXへの直接ポスト・コピー・保存ができます。</li>
+                    <li><b>クラウド保存＆URL共有:</b> 保存機能で端末間連携（ID発行）を行えば、PCとスマホで同じデッキデータを同期可能。URLシェアによるテキスト形式での共有にも対応しています。</li>
+                    <li><b>🛒 買うものリスト:</b> デッキ完成後にこのボタンを押すと、所持枚数を入力するだけで「ショップであと何枚買えばいいか」を自動計算。スクショして店舗での買い出しにそのまま活用できます。</li>
+                    <li><b>確率計算＆初手シミュレーター:</b> サーチカードのヒット確率計算や、初手5枚のドロー確認で構築の精度を高められます。</li>
                 </ul>
             </div>
             
@@ -372,61 +426,112 @@
                 <button class="footer-share-btn" onclick="shareSiteToX()">𝕏 サイトをシェアする</button>
             </div>
             
-<!-- Amazonアソシエイト -->
-<div style="margin-top: 25px; padding: 15px; border-top: 1px dashed #ccc; text-align: center; width: 100%; box-sizing: border-box;">
-  
-  <!-- 👑 管理人オススメスリーブ -->
-  <p style="font-size: 0.85rem; color: #666; font-weight: bold; margin: 0 0 10px 0;">👑 管理人オススメスリーブ</p>
-  <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
-    <a href="https://link.amazon/B0fd7IRt2" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">Yanoman ハードX</a>
-    <a href="https://link.amazon/B0gz7Gift" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">Katana スリーブ</a>
-  </div>
-  <p style="font-size: 0.75rem; color: #888; margin: 0 0 15px 0;">ここから買って管理人のコーヒーを奢ってください。</p>
+            <!-- Amazonアソシエイト ＆ A8.net -->
+            <div style="margin-top: 25px; padding: 15px; border-top: 1px dashed #ccc; text-align: center; width: 100%; box-sizing: border-box;">
+                <div style="font-size: 11px; color: #999; margin-bottom: 10px;">※本コーナーはプロモーション（広告）を含みます</div>
 
-  <!-- 🎴 管理人オススメデッキケース -->
-  <div style="padding-top: 15px; border-top: 1px dotted #ddd;">
-    <p style="font-size: 0.85rem; color: #666; font-weight: bold; margin: 0 0 10px 0;">🎴 管理人オススメデッキケース</p>
-    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
-      <a href="https://link.amazon/B05XNKM5t" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">デッキ1個収納</a>
-      <a href="https://link.amazon/B049iDBKu" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">デッキ3個収納</a>
-    </div>
-  </div>
+                <!-- 👑 管理人オススメスリーブ -->
+                <p style="font-size: 0.85rem; color: #666; font-weight: bold; margin: 0 0 10px 0;">👑 管理人オススメスリーブ</p>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
+                    <a href="https://link.amazon/B0fd7IRt2" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">Yanoman ハードX</a>
+                    <a href="https://link.amazon/B0gz7Gift" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">Katana スリーブ</a>
+                </div>
 
-  <!-- A8.net バナー広告枠（縦並び） -->
-  <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dotted #ddd;">
-    <div style="max-width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px;">
-        <div>
-      <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">
-    </div>
+                <!-- 🎴 管理人オススメデッキケース -->
+                <div style="padding-top: 15px; border-top: 1px dotted #ddd;">
+                    <p style="font-size: 0.85rem; color: #666; font-weight: bold; margin: 0 0 10px 0;">🎴 管理人オススメデッキケース</p>
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
+                        <a href="https://link.amazon/B05XNKM5t" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">デッキ1個収納</a>
+                        <a href="https://link.amazon/B049iDBKu" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 16px; background-color: #ff9900; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">デッキ3個収納</a>
+                    </div>
+                </div>
 
-      <div>
-        <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www21.a8.net/svt/bgt?aid=261201426916&wid=001&eno=01&mid=s00000012789004009000&mc=1"></a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" alt="">
-      </div>
-        </div>
-  </div>
-</div>
+                <!-- A8.net バナー広告枠（縦並び） -->
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dotted #ddd;">
+                    <div style="max-width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                        <div>
+                            <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">
+                        </div>
+                        <div>
+                            <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www21.a8.net/svt/bgt?aid=261201426916&wid=001&eno=01&mid=s00000012789004009000&mc=1"></a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <!-- ★修正：全画面の末尾で常に開閉できる「スマートな免責事項（アコーディオン）」 -->
+            <!-- 免責事項アコーディオン -->
             <div class="article-card" style="margin-top: 10px; width: 100%; text-align: left;">
                 <div class="article-header" onclick="this.parentElement.classList.toggle('open')">
-                    <div class="article-title" style="color:#d32f2f; font-size:14px;">※ご利用前に必ずお読みください（免責事項等）</div>
+                    <div class="article-title" style="color:#d32f2f; font-size:14px;">※ご利用前に必ずお読みください（免責事項・著作権について）</div>
                     <div class="article-meta"><span class="article-icon">▼</span></div>
                 </div>
                 <div class="article-body" style="font-size: 12px; line-height: 1.6; color: #444; padding: 15px;">
                     <ul style="padding-left: 20px; margin: 0;">
-                        <li style="margin-bottom: 10px;"><b>非公式ツールです</b>：当サイトは個人が作成した非公式ツールであり、公式（株式会社バンダイ様等）とは一切関係ありません。</li>
-                        <li style="margin-bottom: 10px;"><b>データ・画像の取り扱いについて</b>：当サイトはサーバー等にカード画像データを一切保存・アップロードしておりません。アイコンから表示される画像プレビューは、ユーザー様のブラウザから直接公式の画像URLを参照し、一時的に表示しているだけの仕組みです。</li>
-                        <li style="margin-bottom: 10px;"><b>データ正確性の無保証</b>：カードテキストやステータスの入力ミス、データ更新の遅れがある場合があります。大会等でのトラブル防止のため、必ず公式Q&Aや実物のカードをご確認ください。</li>
-                        <li style="margin-bottom: 10px;"><b>データ消失の免責</b>：デッキデータはご利用の端末（ブラウザのLocalStorage）に保存されています。キャッシュクリア等でデータが消失した場合、復元することはできません。こまめに「URL共有」機能を利用してバックアップ（テキスト化）してください。</li>
-                        <li style="margin-bottom: 0;"><b>アフィリエイトの利用</b>：当サイトはアフィリエイトを使用しています。広告のPVやリンクを経由した買い物により、管理人に紹介料が支払われる仕組みです。</li>
+                        <li style="margin-bottom: 10px;"><b>非公式ツールについて</b>：当サイトは個人が趣味で開発・運営している非公式のファンメイドツールであり、株式会社バンダイ様および公式関係各社様とは一切関係ありません。</li>
+                        <li style="margin-bottom: 10px;"><b>カード画像・データの取り扱い</b>：当サイトのサーバーにはカード画像ファイル等を一切保存していません。プレビューや画像生成時に表示されるカード画像は、すべて公式カードリストの公開URLをブラウザから直接参照・表示しているものです。</li>
+                        <li style="margin-bottom: 10px;"><b>データ正確性と免責</b>：カードテキスト、ステータス、効果裁定などの正確性については万全を期していますが、更新の遅れや誤り等が含まれる可能性があります。公式大会等の前には必ず公式サイトや実物のカードをご確認ください。</li>
+                        <li style="margin-bottom: 10px;"><b>データの保存と消失について</b>：作成したデッキデータはご利用端末のブラウザ（LocalStorage）またはクラウド上に保存されます。ブラウザのキャッシュクリア等でデータが消失した場合の復元は致しかねますので、こまめに「URL共有」や「クラウド連携」によるバックアップをおすすめします。</li>
+                        <li style="margin-bottom: 0;"><b>広告・アフィリエイトについて</b>：当サイトは収益化の一環としてAmazonアソシエイトおよびA8.net等のアフィリエイトプログラムを利用しています。リンク経由のお買い物による紹介料は、すべてサイトの運営・維持費に充てさせていただきます。</li>
                     </ul>
                 </div>
             </div>
         </div>
     </div> <!-- コンテナ終了 -->
 
+<!-- === 画像化専用のシート（普段は画面外に隠れています） === -->
+<div id="deck-export-sheet" style="width: 1400px; background: #141414; padding: 30px; box-sizing: border-box; font-family: sans-serif; color: #fff; position: absolute; left: -9999px; top: 0;">
+  <div style="display: flex; gap: 25px; align-items: flex-start;">
+    <div style="width: 260px; flex-shrink: 0; text-align: center;">
+      <div style="margin-bottom: 14px;">
+        <img id="sheet-leader-img" crossorigin="anonymous" src="" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); display: block;" />
+      </div>
+      <div style="margin-bottom: 6px;">
+        <h2 id="sheet-deck-title" style="margin: 0; font-size: 22px; color: #ffffff; font-weight: bold; line-height: 1.3; word-break: break-word;">デッキ名</h2>
+      </div>
+      <div id="sheet-author-area" style="display: none; margin-top: 4px;">
+        <p id="sheet-author-name" style="margin: 0; font-size: 14px; color: #bbbbbb;"></p>
+      </div>
+    </div>
+    <div style="flex-grow: 1;">
+      <div id="sheet-cards-grid" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;"></div>
+    </div>
+  </div>
+  <div style="text-align: right; margin-top: 20px;">
+    <span style="font-size: 13px; color: rgba(255, 255, 255, 0.65); letter-spacing: 0.5px;">
+      Created by OPCGvault (https://hakurerez.github.io/)
+    </span>
+  </div>
+</div>
 
 <!-- モーダル群 -->
+
+<!-- デッキ画像プレビュー＆シェアモーダル -->
+<div id="deck-image-modal" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <span class="close" onclick="closeDeckImageModal()">&times;</span>
+        <h3 style="margin-top:0; margin-bottom: 8px;">📸 デッキ画像が完成しました！</h3>
+        <p style="font-size: 12px; color: #555; margin-top: 0; margin-bottom: 12px;">
+            そのままXへポストしたり、コピー・保存ができます。<br>
+            <span style="font-size: 11px; color: #888;">（※画像を長押しして保存することも可能です）</span>
+        </p>
+        <div style="background: #141414; padding: 8px; border-radius: 6px; margin-bottom: 15px;">
+            <img id="generated-deck-preview" src="" alt="生成されたデッキ画像" style="width: 100%; max-height: 55vh; object-fit: contain; border-radius: 4px; display: block; margin: 0 auto;">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button onclick="shareDeckImageToX()" style="background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;">
+                𝕏 画像付きでポストする
+            </button>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="copyDeckImageToClipboard()" style="flex: 1; background: #1e88e5; color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">
+                    📋 画像をコピー
+                </button>
+                <button onclick="downloadDeckImage()" style="flex: 1; background: #4caf50; color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">
+                    📥 画像を保存
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- 買い物リスト用モーダル -->
 <div id="shopping-modal" class="modal">
@@ -434,23 +539,37 @@
         <span class="close" onclick="closeShoppingModal()">&times;</span>
         <h3 style="margin-top:0;">🛒 買うものリスト</h3>
         <p style="font-size: 12px; color: #555; margin-bottom: 10px;">
-            「所持」に枚数を入力すると「買う枚数」が自動計算されます。<br>
+            「所持」に枚数を入力すると「買う枚数」が自動計算・端末に自動保存されます。<br>
             行をタップすると購入済み（取消線）になります。<br>
             <b>※この画面をスクショしてカードショップで活用してください。</b>
         </p>
         <div id="shopping-summary" class="shop-summary"></div>
-        <div id="shopping-list-container" style="max-height: 50vh; overflow-y: auto; padding-right: 5px;"></div>
+        <div id="shopping-list-container" style="max-height: 45vh; overflow-y: auto; padding-right: 5px;"></div>
+
+        <!-- 買い物リスト下部 A8.net バナー（上側の1つのみ） -->
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #ccc; text-align: center;">
+            <div style="font-size: 10px; color: #999; margin-bottom: 6px;">※プロモーション（広告）</div>
+            <div style="max-width: 100%; overflow: hidden;">
+                <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">
+            </div>
+        </div>
     </div>
 </div>
 
 <div id="search-modal" class="modal">
     <div class="modal-content">
         <span class="close" onclick="closeSearch()">&times;</span>
-        <h3 style="margin-top:0;">カードを追加</h3>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">カードを追加</h3>
+            <button onclick="resetSearchFilters()" style="background: #fff; color: #555; border: 1px solid #aaa; border-radius: 4px; padding: 4px 10px; font-size: 11px; font-weight: bold; cursor: pointer;">条件クリア</button>
+        </div>
         
         <div class="search-filters" oninput="executeSearch()">
             <label>名前<input type="text" id="sq-name" placeholder="例: ゾロ"></label>
             <label>収録段<select id="sq-expansion" onchange="executeSearch()"><option value="">すべて</option></select></label>
+            <label>レギュレーション
+                <select id="sq-regulation" onchange="executeSearch()"></select>
+            </label>
             <label>特徴<input type="text" id="sq-feature" placeholder="例: 超新星"></label>
             <label class="full-width">テキスト<input type="text" id="sq-text" placeholder="例: 速攻、アクティブ"></label>
             
@@ -463,6 +582,7 @@
                     <option value="打">打</option>
                     <option value="斬">斬</option>
                     <option value="特">特</option>
+                    <option value="射">射</option>
                     <option value="知">知</option>
                 </select>
             </label>
@@ -494,8 +614,8 @@
                         <option value="lte">以下</option>
                     </select>
                 </div>
-                </label>
-            <label class="full-width">カウンター
+            </label>
+            <label>カウンター
                 <select id="sq-counter" onchange="executeSearch()">
                     <option value="">指定なし</option>
                     <option value="0">カウンターなし (-)</option>
@@ -515,7 +635,7 @@
         <span class="close" onclick="closeSaveModal()">&times;</span>
         <h3 style="margin-top:0;">デッキの保存・読み込み・共有</h3>
 
-        <!-- ★追加：端末間連携エリア -->
+        <!-- 端末間連携エリア -->
         <div style="background: #f0f7ff; border: 1px solid #90caf9; border-radius: 6px; padding: 10px; margin-bottom: 15px; font-size: 12px;">
             <div style="font-weight: bold; color: #1565c0; margin-bottom: 6px;">📱 端末間でデッキを共有（クラウド連携）</div>
             
@@ -539,7 +659,7 @@
                 </div>
             </div>
 
-            <!-- ID入力フォーム（ボタンを押した時だけ開く） -->
+            <!-- ID入力フォーム -->
             <div id="sync-input-area" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #90caf9;">
                 <div style="display: flex; gap: 6px; align-items: center;">
                     <input type="text" id="sync-id-input" inputmode="numeric" maxlength="9" placeholder="例: 1234-5678" style="flex: 1; font-size: 14px; letter-spacing: 1px;">
@@ -550,8 +670,8 @@
         
         <div style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
             <div style="font-weight: bold; margin-bottom: 5px;">デッキ保存 ＆ 投稿</div>
-            <input type="text" id="deck-name-input" placeholder="デッキ名を入力" style="width: calc(100% - 90px); margin-bottom: 5px;">
-            <input type="text" id="deck-author-input" placeholder="作成者名 (※投稿用)" style="width: calc(100% - 90px); margin-bottom: 8px;">
+            <input type="text" id="deck-name-input" placeholder="デッキ名を入力" style="width: calc(100% - 90px); margin-bottom: 5px;" oninput="syncInput('name', this.value, 'modal')">
+            <input type="text" id="deck-author-input" placeholder="作成者名 (※投稿用)" style="width: calc(100% - 90px); margin-bottom: 8px;" oninput="syncInput('author', this.value, 'modal')">
             <label style="display:block; font-size:13px; font-weight:bold; margin-bottom: 10px; color:#e65100;">
                 <input type="checkbox" id="save-and-publish-check"> 同時に「みんなのデッキ」に公開する
             </label>
@@ -612,13 +732,29 @@
 <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxAEJzsKJFf_HZM0O2IuUvc22Rqx31WsLhfCRFQjhtjzQesnMdb2h8-YT-TjIy8iJ1h/exec';
     const CACHE_KEY = 'opcg_master_data_cache';
+    const WORKING_DECK_KEY = 'opcg_working_deck_v1';
+    const OWNED_CARDS_KEY = 'opcg_owned_cards_v1';
+    const BOUGHT_CARDS_KEY = 'opcg_bought_cards_v1';
 
     let masterCatalog = []; 
     let deckData = [];      
     let ownedCards = {};    
-    let currentSortKey = "default";
-    let currentSortOrder = "asc";
+    let boughtCards = {};   
+    let communityDecksList = [];
+    let selectedCommunityColor = "";
+    let currentSortKey = "cost";
+　　let currentSortOrder = "asc";
     let showCardId = true; 
+    let initialDeckLoaded = false;
+
+    // 買い物リストの所持枚数・購入済状態を復元
+    try {
+        ownedCards = JSON.parse(localStorage.getItem(OWNED_CARDS_KEY) || '{}');
+        boughtCards = JSON.parse(localStorage.getItem(BOUGHT_CARDS_KEY) || '{}');
+    } catch (e) {
+        ownedCards = {};
+        boughtCards = {};
+    }
 
     function showToast(message) {
         const toast = document.getElementById("toast-notification");
@@ -639,7 +775,7 @@
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('sw.js').then(function(registration) {
+            navigator.serviceWorker.register('sw.js').then(function() {
                 console.log('ServiceWorker registration successful');
             }, function(err) {
                 console.log('ServiceWorker registration failed: ', err);
@@ -647,8 +783,172 @@
         });
     }
 
+    // ===== 年度連動レギュレーション計算（毎年4月1日に自動切替） =====
+    function getMinStandardBlock() {
+        const now = new Date();
+        const fiscalYear = (now.getMonth() + 1 >= 4) ? now.getFullYear() : (now.getFullYear() - 1);
+        // 2026年度はブロック2〜、2027年度はブロック3〜
+        return Math.max(1, fiscalYear - 2024);
+    }
+
+    function initRegulationSelect() {
+        const minBlock = getMinStandardBlock();
+        const regSelect = document.getElementById("sq-regulation");
+        if (!regSelect) return;
+        const prevVal = regSelect.value || "standard";
+        regSelect.innerHTML = `
+            <option value="standard">スタンダード (ブロック${minBlock}〜)</option>
+            <option value="extra">エクストラ（全て）</option>
+        `;
+        regSelect.value = prevVal;
+    }
+
+    // ===== 禁止・ペア禁止の判定ヘルパー =====
+    function isBannedCard(card) {
+        if (!card || !card.ban) return false;
+        return card.ban.includes("禁止") && !card.ban.includes("ペア禁止");
+    }
+
+    function isPairBannedCard(card) {
+        if (!card || !card.ban) return false;
+        return card.ban.includes("ペア禁止");
+    }
+
+    function getPairBanTargets(card) {
+        if (!isPairBannedCard(card)) return [];
+        const parts = card.ban.split(/[:：]/);
+        if (parts.length < 2) return [];
+        return parts.slice(1).join(":").split(/[\/,、]/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function getBanBadgeHtml(card) {
+        if (isBannedCard(card)) {
+            return `<span class="ban-badge">🚫禁止</span>`;
+        }
+        if (isPairBannedCard(card)) {
+            return `<span class="pair-ban-badge">⚠️ペア禁止</span>`;
+        }
+        return "";
+    }
+
+    function renderDeckBanNotice() {
+        const noticeEl = document.getElementById("deck-ban-notice");
+        if (!noticeEl) return;
+
+        const activeCards = deckData.filter(c => c.count > 0);
+        const messages = [];
+
+        // 1. 禁止カードチェック
+        const bannedList = activeCards.filter(c => isBannedCard(c));
+        if (bannedList.length > 0) {
+            const names = bannedList.map(c => `[${c.id}] ${c.name}`).join("、");
+            messages.push(`⚠️ デッキ内に禁止カードが含まれています：<b>${names}</b>`);
+        }
+
+        // 2. ペア禁止チェック
+        const pairCards = activeCards.filter(c => isPairBannedCard(c));
+        const detectedPairs = new Set();
+        const untargetedPairCards = [];
+
+        pairCards.forEach(card => {
+            const targets = getPairBanTargets(card);
+            if (targets.length === 0) {
+                untargetedPairCards.push(card);
+            } else {
+                activeCards.forEach(other => {
+                    if (other.id === card.id) return;
+                    if (targets.some(t => other.id === t || other.name === t)) {
+                        const pairKey = [card.id, other.id].sort().join("__");
+                        if (!detectedPairs.has(pairKey)) {
+                            detectedPairs.add(pairKey);
+                            messages.push(`⚠️ ペア禁止の組み合わせが含まれています：<b>${card.name}</b> ＆ <b>${other.name}</b>`);
+                        }
+                    }
+                });
+            }
+        });
+
+        if (untargetedPairCards.length >= 2) {
+            const names = untargetedPairCards.map(c => c.name).join("、");
+            messages.push(`⚠️ ペア禁止指定のカードが複数含まれています：<b>${names}</b>`);
+        }
+
+        if (messages.length > 0) {
+            noticeEl.innerHTML = messages.join("<br>");
+            noticeEl.style.display = "block";
+        } else {
+            noticeEl.innerHTML = "";
+            noticeEl.style.display = "none";
+        }
+    }
+
+    // ===== 作業中デッキのオートセーブ・リセット =====
+    function saveWorkingDeck() {
+        if (!initialDeckLoaded) return;
+        try {
+            const payload = {
+                deckName: document.getElementById("persistent-deck-name").value || "",
+                authorName: document.getElementById("persistent-author-name").value || "",
+                cards: deckData.map(c => [c.id, c.count])
+            };
+            localStorage.setItem(WORKING_DECK_KEY, JSON.stringify(payload));
+        } catch (e) {
+            console.error("オートセーブ失敗:", e);
+        }
+    }
+
+    function loadWorkingDeck() {
+        try {
+            const raw = localStorage.getItem(WORKING_DECK_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            if (parsed.deckName) {
+                document.getElementById("persistent-deck-name").value = parsed.deckName;
+                document.getElementById("deck-name-input").value = parsed.deckName;
+            }
+            if (parsed.authorName) {
+                document.getElementById("persistent-author-name").value = parsed.authorName;
+                document.getElementById("deck-author-input").value = parsed.authorName;
+            }
+            if (Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+                const restored = [];
+                parsed.cards.forEach(item => {
+                    if (Array.isArray(item)) {
+                        const [id, count] = item;
+                        const master = masterCatalog.find(c => c.id === id);
+                        if (master) restored.push({ ...master, count: count });
+                    }
+                });
+                if (restored.length > 0) {
+                    deckData = restored;
+                    return true;
+                }
+            }
+        } catch (e) {
+            console.error("作業中デッキの復元に失敗:", e);
+        }
+        return false;
+    }
+
+    function clearCurrentDeck() {
+        if (deckData.length === 0 && !document.getElementById("persistent-deck-name").value) {
+            return showToast("デッキは既に空です");
+        }
+        if (!confirm("現在のデッキを空にしますか？\n（※保存済みのデッキは消えません）")) return;
+
+        deckData = [];
+        document.getElementById("persistent-deck-name").value = "";
+        document.getElementById("deck-name-input").value = "";
+        if (window.location.hash.includes("#deck=")) {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+        renderDeck();
+        showToast("🗑️ デッキを空にしました");
+    }
+
     async function initApp() {
         checkPwaDisplayMode(); 
+        initRegulationSelect();
         
         let hasCache = false;
         let cachedDataStr = localStorage.getItem(CACHE_KEY);
@@ -712,18 +1012,31 @@
                 attribute: getVal(['attribute', '属性']) || '-',
                 feature: getVal(['feature', '特徴']),
                 text: getVal(['effect', 'text', '効果', 'テキスト']),
-                block: getVal(['block', 'ブロック', 'ブロックアイコン', 'ブロック番号']) || '-'
+                block: getVal(['block', 'ブロック', 'ブロックアイコン', 'ブロック番号']) || '-',
+                ban: getVal(['禁止', 'ban', '制限', '禁止設定'])
             };
-        });
+        }).filter(c => c.id && c.name); // 名前が空の未入力行を除外
         
         renderArticles(articlesRawData);
-        renderCommunityDecks(communityDecksRaw);
+        communityDecksList = communityDecksRaw;
+        filterAndRenderCommunityDecks();
 
-        const loadedFromHash = loadDeckFromUrlHash();
-        if (!loadedFromHash && masterCatalog.length > 0 && deckData.length === 0) {
-        } 
+        if (!initialDeckLoaded) {
+            initialDeckLoaded = true;
+            const loadedFromHash = loadDeckFromUrlHash();
+            if (!loadedFromHash) {
+                loadWorkingDeck();
+            }
+        } else if (deckData.length > 0) {
+            // バックグラウンド同期時は編集中デッキの最新カード情報を反映
+            deckData = deckData.map(c => {
+                const latest = masterCatalog.find(mc => mc.id === c.id);
+                return latest ? { ...latest, count: c.count } : c;
+            });
+        }
 
         initExpansionSelect();
+        initRegulationSelect();
         renderDeck();
     }
 
@@ -747,7 +1060,6 @@
         const img = document.getElementById("hover-preview-img");
         const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
         
-        // ★修正: 画質(q)を30まで下げる（WebPのq=30はかなり荒いですが判別は十分可能です）
         img.src = `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=250&output=webp&q=30`;
         
         box.style.display = "block";
@@ -779,11 +1091,14 @@
         hideHoverPreview(); 
         
         const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
-        
-        // ★修正: 高さを500pxに縮小し、画質(q)を40に落とす
         const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&h=500&output=webp&q=40`;
         
         document.getElementById("expanded-image").src = proxyUrl;
+        document.getElementById("image-modal").style.display = "block";
+    }
+
+    function showImageModal(srcUrl) {
+        document.getElementById("expanded-image").src = srcUrl;
         document.getElementById("image-modal").style.display = "block";
     }
 
@@ -857,8 +1172,10 @@
     function initExpansionSelect() {
         const expansions = [...new Set(masterCatalog.map(c => c.id.split('-')[0]))].sort();
         const select = document.getElementById("sq-expansion");
+        const prev = select.value;
         select.innerHTML = '<option value="">すべて</option>';
         expansions.forEach(exp => { select.insertAdjacentHTML('beforeend', `<option value="${exp}">${exp}</option>`); });
+        if (expansions.includes(prev)) select.value = prev;
     }
 
     function switchTab(tabId) {
@@ -960,26 +1277,10 @@
         renderDeck();
     }
 
-    function renderDeck() {
-        const tbody = document.getElementById("deck-list");
-        const emptyMsg = document.getElementById("empty-deck-message");
-        
-        tbody.innerHTML = "";
-        let leader = deckData.find(c => c.kind === "リーダー");
-        let others = deckData.filter(c => c.kind !== "リーダー");
-
-        if (!leader && others.length === 0) {
-            emptyMsg.style.display = "block";
-            document.getElementById("deck-table").style.display = "none";
-            renderStats(); 
-            return;
-        } else {
-            emptyMsg.style.display = "none";
-            document.getElementById("deck-table").style.display = "table";
-        }
-
+    function getSortedOthers(othersArray) {
+        const copy = [...othersArray];
         if (currentSortKey !== "default") {
-            others.sort((a, b) => {
+            copy.sort((a, b) => {
                 let valA, valB;
                 if (currentSortKey === "cost") {
                     valA = (a.cost === "-" || a.cost === "") ? 99 : parseInt(a.cost, 10);
@@ -995,11 +1296,33 @@
                 return 0;
             });
         }
+        return copy;
+    }
+
+    function renderDeck() {
+        const tbody = document.getElementById("deck-list");
+        const emptyMsg = document.getElementById("empty-deck-message");
+        
+        tbody.innerHTML = "";
+        let leader = deckData.find(c => c.kind === "リーダー");
+        let others = getSortedOthers(deckData.filter(c => c.kind !== "リーダー"));
+
+        renderDeckBanNotice();
+        saveWorkingDeck();
+
+        if (!leader && others.length === 0) {
+            emptyMsg.style.display = "block";
+            document.getElementById("deck-table").style.display = "none";
+            renderStats(); 
+            return;
+        } else {
+            emptyMsg.style.display = "none";
+            document.getElementById("deck-table").style.display = "table";
+        }
 
         const sortedDeck = leader ? [leader, ...others] : others;
         let hasRenderedDeckHeader = false;
 
-        // ★修正：ヘッダーの並びを「移動、枚数、ｺｽﾄ、名前、パワー、種類、ﾌﾞﾛｯｸ、削除」に変更
         if (!leader && others.length > 0) {
             const dHead = document.createElement("tr");
             dHead.innerHTML = `<th>移動</th><th>枚数</th><th>ｺｽﾄ</th><th>名前</th><th>パワー</th><th>種類</th><th>ﾌﾞﾛｯｸ</th><th>削除</th>`;
@@ -1031,7 +1354,7 @@
             const cnt = (card.counter === "-" || card.counter == null) ? "-" : card.counter;
             
             const nameText = showCardId ? `[${card.id}] ${card.name}` : card.name;
-            const nameDisp = `${nameText} ${getPreviewIcon(card.id)}`;
+            const nameDisp = `${nameText}${getBanBadgeHtml(card)} ${getPreviewIcon(card.id)}`;
 
             const trMain = document.createElement("tr");
             trMain.className = `main-row ${rowCls}`;
@@ -1051,7 +1374,6 @@
 
             let moveHtml = isL ? '-' : `<div style="display:flex; justify-content:center; gap:2px;"><button class="move-btn" onclick="event.stopPropagation(); moveCard('${card.id}', -1)">▲</button><button class="move-btn" onclick="event.stopPropagation(); moveCard('${card.id}', 1)">▼</button></div>`;
 
-            // ★修正：指定された並び順でtdを出力
             trMain.innerHTML = `
                 <td>${moveHtml}</td><td>${selHtml}</td><td class="bold-cell">${isL ? card.life : card.cost}</td>
                 <td class="name-cell">${nameDisp}</td><td class="bold-cell">${pwr}</td>
@@ -1060,12 +1382,15 @@
             `;
             tbody.appendChild(trMain);
 
+            const banDetailBadge = card.ban ? `<span class="detail-badge" style="background:#fff8e1; color:#bf360c; border:1px solid #ffe082;">${card.ban}</span>` : "";
+
             const trDet = document.createElement("tr");
             trDet.id = `detail-${idx}`;
             trDet.className = `detail-row`;
             trDet.innerHTML = `<td colspan="8"><div class="detail-content">
                 <span class="detail-badge">型番: ${card.id}</span><span class="detail-badge">色: ${card.color}</span>
                 <span class="detail-badge">特徴: ${card.feature || "-"}</span><span class="detail-badge">カウンター: ${cnt}</span>
+                ${banDetailBadge}
                 <div style="margin-top: 4px;">${(card.text || "").replace(/\n/g, '<br>')}</div>
             </div></td>`;
             tbody.appendChild(trDet);
@@ -1183,13 +1508,41 @@
         document.getElementById("deck-count-display").innerText = `残り山札: ${simDeck.length}枚`;
     }
 
-    function openSearch() {
-        document.getElementById("search-modal").style.display = "block";
+    function populateSearchColorSelect() {
         const lColors = getLeaderColors();
         const colorSelect = document.getElementById("sq-color");
+        const prevColor = colorSelect.value;
         colorSelect.innerHTML = `<option value="">すべて${lColors.length > 0 ? ' (制限内)' : ''}</option>`;
-        if (lColors.length > 0) lColors.forEach(c => colorSelect.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
-        else ["赤","緑","青","紫","黒","黄"].forEach(c => colorSelect.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+        if (lColors.length > 0) {
+            lColors.forEach(c => colorSelect.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+            if (lColors.includes(prevColor)) colorSelect.value = prevColor;
+        } else {
+            ["赤","緑","青","紫","黒","黄"].forEach(c => colorSelect.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+            if (["赤","緑","青","紫","黒","黄"].includes(prevColor)) colorSelect.value = prevColor;
+        }
+    }
+
+    function resetSearchFilters() {
+        document.getElementById("sq-name").value = "";
+        document.getElementById("sq-expansion").value = "";
+        document.getElementById("sq-regulation").value = "standard";
+        document.getElementById("sq-feature").value = "";
+        document.getElementById("sq-text").value = "";
+        document.getElementById("sq-color").value = "";
+        document.getElementById("sq-attribute").value = "";
+        document.getElementById("sq-kind").value = "";
+        document.getElementById("sq-cost").value = "";
+        document.getElementById("sq-cost-op").value = "eq";
+        document.getElementById("sq-power").value = "";
+        document.getElementById("sq-power-op").value = "eq";
+        document.getElementById("sq-counter").value = "";
+        executeSearch();
+    }
+
+    function openSearch() {
+        document.getElementById("search-modal").style.display = "block";
+        initRegulationSelect();
+        populateSearchColorSelect();
         executeSearch();
     }
     
@@ -1198,6 +1551,7 @@
     function executeSearch() {
         const sName = document.getElementById("sq-name").value.toLowerCase();
         const sExpansion = document.getElementById("sq-expansion").value;
+        const sRegulation = document.getElementById("sq-regulation") ? document.getElementById("sq-regulation").value : "standard";
         const sFeature = document.getElementById("sq-feature").value.toLowerCase();
         const sText = document.getElementById("sq-text").value.toLowerCase();
         const sColor = document.getElementById("sq-color").value;
@@ -1209,6 +1563,7 @@
         const sPowerOp = document.getElementById("sq-power-op").value;
         const sCounter = document.getElementById("sq-counter").value;
         
+        const minStdBlock = getMinStandardBlock();
         const resultsDiv = document.getElementById("search-results");
         resultsDiv.innerHTML = "";
         let matchCount = 0;
@@ -1217,6 +1572,15 @@
             if(deckData.find(c => c.id === card.id)) return;
             if(!isValidColorForDeck(card.color)) return;
             if(sExpansion && !card.id.startsWith(sExpansion)) return;
+
+            // レギュレーション判定（ブロックが '-' や未入力のものは表示に含める）
+            if (sRegulation === "standard") {
+                if (card.block !== "-" && card.block !== "") {
+                    const bNum = parseInt(card.block, 10);
+                    if (!isNaN(bNum) && bNum < minStdBlock) return;
+                }
+            }
+
             if (sColor && !card.color.includes(sColor)) return;
             if (sAttribute && card.attribute !== sAttribute) return;
             if (sKind && card.kind !== sKind) return;
@@ -1248,6 +1612,7 @@
             const colorInfo = getColorClass(card.color);
             const cardCls = colorInfo.isMulti ? "color-multi-stripe" : colorInfo.className;
             const inlineStyle = colorInfo.isMulti ? colorInfo.style : "";
+            const banInfoHtml = card.ban ? `<div style="font-size:11px; margin-bottom:4px; color:#bf360c; font-weight:bold; text-shadow:none;">${card.ban}</div>` : "";
 
             const div = document.createElement("div");
             div.className = `result-card ${cardCls}`;
@@ -1258,6 +1623,7 @@
                     <div>
                         <span class="result-id">[${card.id}]</span>
                         <span class="result-title">${card.name}</span>
+                        ${getBanBadgeHtml(card)}
                         ${getPreviewIcon(card.id)}
                     </div>
                     <button class="btn-add" onclick="addCardToDeck('${card.id}')">追加</button>
@@ -1268,6 +1634,7 @@
                     <span class="result-stat-badge">種類: ${card.kind}</span><span class="result-stat-badge">ブロック: ${card.block || '-'}</span>
                 </div>
                 <div style="font-size:12px; margin-bottom:5px; color:#555; text-shadow:none;"><b>特徴:</b> ${card.feature || "-"}</div>
+                ${banInfoHtml}
                 <div class="result-text">${(card.text || "").replace(/\n/g, '<br>')}</div>
             `;
             resultsDiv.appendChild(div);
@@ -1278,9 +1645,12 @@
     function addCardToDeck(id) {
         const card = masterCatalog.find(c => c.id === id);
         if(card) {
-            if (card.kind === "リーダー") deckData = deckData.filter(c => c.kind !== "リーダー");
+            if (card.kind === "リーダー") {
+                deckData = deckData.filter(c => c.kind !== "リーダー");
+            }
             deckData.push({ ...card, count: 1 });
             renderDeck();
+            if (card.kind === "リーダー") populateSearchColorSelect();
             executeSearch(); 
             showToast(`✅ ${card.name} を追加しました`);
         }
@@ -1302,13 +1672,11 @@
         return clean;
     }
 
-    // フルデッキ配列 → 軽量ペア配列 [[id, count], ...] に変換（順番維持）
     function serializeCards(cardsArray) {
         if (!Array.isArray(cardsArray)) return [];
         const res = [];
         cardsArray.forEach(c => {
             if (!c) return;
-            // 既に [id, count] 形式ならそのまま
             if (Array.isArray(c)) {
                 if (c[1] > 0) res.push([c[0], c[1]]);
             } else if (c.id && c.count > 0) {
@@ -1318,7 +1686,6 @@
         return res;
     }
 
-    // 軽量ペア配列 [[id, count], ...] → フルデッキ配列に復元
     function hydrateCards(compactOrFullCards) {
         if (!Array.isArray(compactOrFullCards)) return [];
         const result = [];
@@ -1328,7 +1695,6 @@
                 const master = masterCatalog.find(c => c.id === id);
                 if (master) result.push({ ...master, count: count });
             } else if (item && item.id) {
-                // 旧ローカル形式の場合も最新マスタ情報と紐付け直す
                 const master = masterCatalog.find(c => c.id === item.id) || item;
                 result.push({ ...master, count: item.count });
             }
@@ -1336,7 +1702,6 @@
         return result;
     }
 
-    // ローカル保存デッキをクラウド送信用の軽量マップに変換
     function buildCompactLocalDecks() {
         const raw = localStorage.getItem(LOCAL_DECKS_KEY);
         if (!raw) return {};
@@ -1403,7 +1768,6 @@
         renderSyncStatusUI();
         renderSavedDecksList();
 
-        // 連携済みの場合は、モーダルを開いた裏で最新デッキ一覧を取得して反映
         if (getSyncId()) {
             fetchCloudDecksSilent();
         }
@@ -1413,7 +1777,6 @@
         document.getElementById("save-modal").style.display = "none";
     }
 
-    // クラウドから最新デッキ一覧を取得（モーダル表示時の自動同期用）
     async function fetchCloudDecksSilent() {
         const syncId = getSyncId();
         if (!syncId) return;
@@ -1438,7 +1801,6 @@
         }
     }
 
-    // 新規連携IDの発行（＋現在のローカルデッキを自動移行）
     async function issueSyncId() {
         const btn = document.getElementById("btn-issue-id");
         btn.disabled = true;
@@ -1456,7 +1818,7 @@
             if (data.status === "success" && data.syncId) {
                 localStorage.setItem(SYNC_ID_KEY, data.syncId);
                 localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(data.decks || {}));
-                localStorage.removeItem(LOCAL_DECKS_KEY); // 移行済みのためローカル枠をクリア
+                localStorage.removeItem(LOCAL_DECKS_KEY);
                 renderSyncStatusUI();
                 renderSavedDecksList();
                 alert(`連携ID「${formatSyncId(data.syncId)}」を発行しました！\n別端末で「別端末のIDを入力」からこの番号を入れるとデッキを共有できます。`);
@@ -1472,7 +1834,6 @@
         }
     }
 
-    // 別端末の連携IDを入力して連携（＋手元の未連携ローカルデッキがあれば自動統合）
     async function linkExistingSyncId() {
         const inputEl = document.getElementById("sync-id-input");
         const cleanId = inputEl.value.replace(/[^0-9]/g, "");
@@ -1485,7 +1846,6 @@
         btn.innerText = "連携中...";
 
         try {
-            // まだどのIDとも連携していなかった端末なら、ローカルデッキを統合対象として送る
             const hasPreviousSync = !!getSyncId();
             const localDecks = hasPreviousSync ? {} : buildCompactLocalDecks();
 
@@ -1530,7 +1890,44 @@
         }
     }
 
-    // デッキの保存（連携中ならクラウドへ直接保存、未連携ならローカル保存）
+    // ===== URL共有（短縮＆並び順維持 ＋ 旧URLへの完全後方互換） =====
+    function buildDeckShareUrl() {
+        const entries = serializeCards(deckData);
+        if (entries.length === 0) return "";
+        // 短縮＆順番維持フォーマット: "OP01-001:1,OP01-016:4"
+        const compactStr = entries.map(([id, count]) => `${id}:${count}`).join(",");
+        const encoded = btoa(unescape(encodeURIComponent(compactStr)));
+        return `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
+    }
+
+    function parseDeckEntriesFromUrl(urlOrHash) {
+        if (!urlOrHash || !urlOrHash.includes("#deck=")) return [];
+        try {
+            const encoded = urlOrHash.split("#deck=")[1].split("&")[0];
+            const decodedStr = decodeURIComponent(escape(atob(encoded)));
+            const trimmed = decodedStr.trim();
+
+            // 旧形式（JSONオブジェクト {"OP01-001":1, ...} または配列）
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                const parsed = JSON.parse(trimmed);
+                if (Array.isArray(parsed)) return parsed;
+                return Object.keys(parsed).map(id => [id, parsed[id]]);
+            }
+
+            // 新短縮形式（"OP01-001:1,OP01-016:4"）
+            const result = [];
+            trimmed.split(",").forEach(part => {
+                const [id, cntStr] = part.split(":");
+                const count = parseInt(cntStr, 10);
+                if (id && count > 0) result.push([id.trim(), count]);
+            });
+            return result;
+        } catch (e) {
+            console.error("デッキURLの解析に失敗しました:", e);
+            return [];
+        }
+    }
+
     async function saveCurrentDeck() {
         const nameInput = document.getElementById("deck-name-input");
         const authorInput = document.getElementById("deck-author-input");
@@ -1564,7 +1961,6 @@
         try {
             const syncId = getSyncId();
 
-            // 1. 個人保管庫への保存（クラウド or ローカル）
             if (syncId) {
                 const res = await fetch(GAS_API_URL, {
                     method: 'POST',
@@ -1587,14 +1983,8 @@
                 localStorage.setItem(LOCAL_DECKS_KEY, JSON.stringify(decks));
             }
 
-            // 2. 「みんなのデッキ」への同時公開チェックが入っている場合
             if (isPublish) {
-                let deckMap = {};
-                deckData.forEach(c => { if (c.count > 0) deckMap[c.id] = c.count; });
-                const jsonStr = JSON.stringify(deckMap);
-                const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-                const shareUrl = `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
-                
+                const shareUrl = buildDeckShareUrl();
                 const pubRes = await fetch(GAS_API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain' },
@@ -1616,7 +2006,8 @@
             }
 
             renderSavedDecksList();
-            nameInput.value = "";
+            document.getElementById("persistent-deck-name").value = deckName;
+            saveWorkingDeck();
 
         } catch (err) {
             console.error(err);
@@ -1662,7 +2053,8 @@
         const decks = getSavedDecks();
         if (decks[name]) {
             deckData = hydrateCards(decks[name].cards);
-            document.getElementById("deck-name-input").value = name; // 上書きしやすいようデッキ名欄にもセット
+            document.getElementById("deck-name-input").value = name;
+            document.getElementById("persistent-deck-name").value = name;
             renderDeck();
             closeSaveModal();
             showToast(`📂 デッキ「${name}」を読み込みました`);
@@ -1706,13 +2098,9 @@
     }
 
     function copyShareUrl() {
-        let deckMap = {};
-        deckData.forEach(c => { if (c.count > 0) deckMap[c.id] = c.count; });
-        if (Object.keys(deckMap).length === 0) return alert("デッキにカードがありません！");
+        const shareUrl = buildDeckShareUrl();
+        if (!shareUrl) return alert("デッキにカードがありません！");
         try {
-            const jsonStr = JSON.stringify(deckMap);
-            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-            const shareUrl = `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
             navigator.clipboard.writeText(shareUrl).then(() => {
                 alert("共有用URLをクリップボードにコピーしました。");
             }).catch(() => { prompt("以下のURLをコピーしてください:", shareUrl); });
@@ -1720,28 +2108,37 @@
     }
 
     function loadDeckFromUrlHash() {
-        const hash = window.location.hash;
-        if (!hash.includes("#deck=")) return false;
-        try {
-            const encoded = hash.split("#deck=")[1];
-            const jsonStr = decodeURIComponent(escape(atob(encoded)));
-            const deckMap = JSON.parse(jsonStr);
-            let newDeckData = [];
-            for (let id in deckMap) {
-                const count = deckMap[id];
-                const card = masterCatalog.find(c => c.id === id);
-                if (card) newDeckData.push({ ...card, count: count });
-            }
-            if (newDeckData.length > 0) { deckData = newDeckData; return true; }
-        } catch (e) { console.error("URLからのデッキ読み込みに失敗しました", e); }
+        const entries = parseDeckEntriesFromUrl(window.location.hash);
+        if (entries.length === 0) return false;
+        const restored = hydrateCards(entries);
+        if (restored.length > 0) {
+            deckData = restored;
+            return true;
+        }
         return false;
     }
 
+    // ===== 買い物リスト（所持枚数・購入済チェックの端末保存対応） =====
     function updateOwned(id, val) {
-        if (val === "") { delete ownedCards[id]; } else { ownedCards[id] = parseInt(val, 10) || 0; }
+        if (val === "") {
+            delete ownedCards[id];
+        } else {
+            ownedCards[id] = Math.max(0, parseInt(val, 10) || 0);
+        }
+        localStorage.setItem(OWNED_CARDS_KEY, JSON.stringify(ownedCards));
         renderShoppingList(); 
     }
-    function toggleBought(e, id) { if(e.target.tagName.toLowerCase() === 'input') return; e.currentTarget.classList.toggle("bought"); }
+
+    function toggleBought(e, id) {
+        if (e.target.tagName.toLowerCase() === 'input') return;
+        e.currentTarget.classList.toggle("bought");
+        if (e.currentTarget.classList.contains("bought")) {
+            boughtCards[id] = true;
+        } else {
+            delete boughtCards[id];
+        }
+        localStorage.setItem(BOUGHT_CARDS_KEY, JSON.stringify(boughtCards));
+    }
 
     function renderShoppingList() {
         const container = document.getElementById("shopping-list-container");
@@ -1773,14 +2170,14 @@
             totalReq += req; totalBuy += buy;
 
             const itemDiv = document.createElement("div");
-            itemDiv.className = "shop-item";
+            itemDiv.className = "shop-item" + (boughtCards[id] ? " bought" : "");
             itemDiv.onclick = (e) => toggleBought(e, id);
             
             itemDiv.innerHTML = `
                 <div>
                     <b>[${card.id}] ${card.name}</b>
                     ${getPreviewIcon(card.id)}<br>
-                    <span style="font-size:12px; color:#555;">必要: ${req}枚 / 買値: <b>${buy}枚</b></span>
+                    <span style="font-size:12px; color:#555;">必要: ${req}枚 / 買う枚数: <b>${buy}枚</b></span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span>所持:</span><input type="number" class="shop-input" min="0" max="99" value="${ownedDisplay}" placeholder="0" onclick="event.stopPropagation()" onchange="updateOwned('${id}', this.value)">
@@ -1840,59 +2237,29 @@
         window.open(shareUrl, '_blank', 'noopener,noreferrer');
     }
 
-    function submitDeckUrl() {
-        const deckName = document.getElementById("submit-deck-name").value.trim();
-        const author = document.getElementById("submit-deck-author").value.trim() || "名無しプレイヤー";
-        if(!deckName) return alert("デッキ名を入力してください。");
-
-        let deckMap = {};
-        deckData.forEach(c => { if (c.count > 0) deckMap[c.id] = c.count; });
-        if (Object.keys(deckMap).length === 0) return alert("デッキにカードがありません！");
-
-        const jsonStr = JSON.stringify(deckMap);
-        const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-        const shareUrl = `${window.location.origin}${window.location.pathname}#deck=${encoded}`;
-
-        const now = Date.now();
-        let reportData = JSON.parse(localStorage.getItem('opcg_report_data') || '{"date":"","count":0,"lastTime":0}');
-        if (reportData.lastTime > 0 && (now - reportData.lastTime < 5 * 60 * 1000)) {
-            return alert("連続投稿を制限しています。前回から5分以上空けて再度お試しください。");
-        }
-
-        if(!confirm(`以下のデッキを投稿しますか？\nデッキ名：${deckName}\n作成者：${author}`)) return;
-
-        fetch(GAS_API_URL, {
-            method: 'POST', headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ 
-                type: "デッキレシピ提供", 
-                deckName: deckName, 
-                author: author, 
-                url: shareUrl 
-            })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === "success") {
-                alert("デッキを送信しました！管理人の承認後にサイトへ掲載されます。");
-                reportData.lastTime = now;
-                localStorage.setItem('opcg_report_data', JSON.stringify(reportData));
-                document.getElementById("submit-deck-name").value = "";
-                document.getElementById("submit-deck-author").value = "";
-            } else { alert("送信に失敗しました: " + data.message); }
-        })
-        .catch(err => { console.error(err); alert("通信エラーが発生しました。"); });
+    // ===== みんなのデッキ（色フィルター・キーワード検索対応） =====
+    function setCommunityColorFilter(color, btnEl) {
+        selectedCommunityColor = color;
+        document.querySelectorAll("#community-color-filters .comm-color-btn").forEach(b => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        filterAndRenderCommunityDecks();
     }
 
-    function renderCommunityDecks(decks) {
+    function filterAndRenderCommunityDecks() {
         const container = document.getElementById("community-decks-container");
         if (!container) return;
-        if (!decks || decks.length === 0) {
+        if (!communityDecksList || communityDecksList.length === 0) {
             container.innerHTML = '<div style="padding:15px; color:#666;">まだ投稿されたデッキはありません。最初の投稿者になりませんか？</div>';
             return;
         }
 
+        const keywordInput = document.getElementById("community-search-input");
+        const keyword = keywordInput ? keywordInput.value.trim().toLowerCase() : "";
+
         let html = "";
-        [...decks].reverse().forEach(d => {
+        let matchCount = 0;
+
+        [...communityDecksList].reverse().forEach(d => {
             const title = d['デッキ名'] || '無題';
             const author = d['作成者'] || '名無しプレイヤー';
             const url = d['データ'] || '';
@@ -1900,37 +2267,44 @@
             if (dateStr.includes('T')) dateStr = dateStr.split('T')[0].replace(/-/g, '/');
 
             let leaderNameDisp = "リーダー未設定";
+            let leaderColor = "";
             let rowCls = "";
             let inlineStyle = "";
 
-            if (url.includes("#deck=")) {
-                try {
-                    const encoded = url.split("#deck=")[1];
-                    const jsonStr = decodeURIComponent(escape(atob(encoded)));
-                    const deckMap = JSON.parse(jsonStr);
-                    
-                    for (let id in deckMap) {
-                        const card = masterCatalog.find(c => c.id === id);
-                        if (card && card.kind === "リーダー") {
-                            const exp = id.split('-')[0]; 
-                            let expDisp = exp;
-                            if (exp.match(/^[A-Z]+\d+$/)) {
-                                expDisp = exp.replace(/([A-Z]+)(\d+)/, "$1-$2");
-                            }
-                            leaderNameDisp = `【${expDisp}】${card.name}`;
-                            
-                            const colorInfo = getColorClass(card.color);
-                            rowCls = colorInfo.isMulti ? "color-multi-stripe" : colorInfo.className;
-                            inlineStyle = colorInfo.isMulti ? colorInfo.style : "";
-                            break; 
-                        }
+            const entries = parseDeckEntriesFromUrl(url);
+            for (let i = 0; i < entries.length; i++) {
+                const [id] = entries[i];
+                const card = masterCatalog.find(c => c.id === id);
+                if (card && card.kind === "リーダー") {
+                    const exp = id.split('-')[0];
+                    let expDisp = exp;
+                    if (exp.match(/^[A-Z]+\d+$/)) {
+                        expDisp = exp.replace(/([A-Z]+)(\d+)/, "$1-$2");
                     }
-                } catch (e) {
-                    console.error("デッキデータのパースエラー", e);
+                    leaderNameDisp = `【${expDisp}】${card.name}`;
+                    leaderColor = card.color || "";
+
+                    const colorInfo = getColorClass(card.color);
+                    rowCls = colorInfo.isMulti ? "color-multi-stripe" : colorInfo.className;
+                    inlineStyle = colorInfo.isMulti ? colorInfo.style : "";
+                    break;
                 }
             }
 
+            // 色フィルター判定
+            if (selectedCommunityColor && !leaderColor.includes(selectedCommunityColor)) return;
+
+            // キーワード判定
+            if (keyword) {
+                const hay = `${title} ${author} ${leaderNameDisp}`.toLowerCase();
+                if (!hay.includes(keyword)) return;
+            }
+
+            matchCount++;
             if (!rowCls) inlineStyle += "background: #fff; border: 1px solid #e0e0e0;";
+
+            const safeUrl = url.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
             html += `<div class="${rowCls}" style="border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; ${inlineStyle}">
                         <div style="flex: 1; padding-right: 10px;">
@@ -1938,44 +2312,38 @@
                             <div style="font-weight: bold; font-size: 16px; margin-top: 4px;">${title}</div>
                             <div style="font-size: 12px; margin-top: 4px; font-weight: bold; opacity: 0.9;">${leaderNameDisp}</div>
                         </div>
-                        <button onclick="loadCommunityDeck('${url}')" style="background:#fff; color:#333; border:1px solid rgba(0,0,0,0.2); padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer; flex-shrink:0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">読込</button>
+                        <button onclick="loadCommunityDeck('${safeUrl}', '${safeTitle}')" style="background:#fff; color:#333; border:1px solid rgba(0,0,0,0.2); padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer; flex-shrink:0; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">読込</button>
                      </div>`;
         });
-        container.innerHTML = html;
-    }
 
-    function loadCommunityDeck(url) {
-        if (!url.includes("#deck=")) return alert("無効なデッキデータです。");
-        
-        if (!confirm("現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこのデッキを読み込みますか？")) return;
-
-        try {
-            const encoded = url.split("#deck=")[1];
-            const jsonStr = decodeURIComponent(escape(atob(encoded)));
-            const deckMap = JSON.parse(jsonStr);
-            
-            let newDeckData = [];
-            for (let id in deckMap) {
-                const count = deckMap[id];
-                const card = masterCatalog.find(c => c.id === id);
-                if (card) newDeckData.push({ ...card, count: count });
-            }
-            
-            if (newDeckData.length > 0) { 
-                deckData = newDeckData; 
-                switchTab('deck'); 
-                renderDeck(); 
-                alert("デッキを読み込みました！");
-            } else {
-                alert("カードデータが見つかりませんでした。");
-            }
-        } catch (e) { 
-            console.error(e); 
-            alert("デッキの読み込みに失敗しました。"); 
+        if (matchCount === 0) {
+            container.innerHTML = '<div style="padding:15px; color:#888; text-align:center;">条件に一致するデッキが見つかりませんでした。</div>';
+        } else {
+            container.innerHTML = html;
         }
     }
 
-    // ===== サーチ確率計算ツール =====
+    function loadCommunityDeck(url, title) {
+        const entries = parseDeckEntriesFromUrl(url);
+        if (entries.length === 0) return alert("無効なデッキデータです。");
+        
+        if (!confirm("現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこのデッキを読み込みますか？")) return;
+
+        const newDeckData = hydrateCards(entries);
+        if (newDeckData.length > 0) { 
+            deckData = newDeckData; 
+            if (title) {
+                document.getElementById("persistent-deck-name").value = title;
+                document.getElementById("deck-name-input").value = title;
+            }
+            switchTab('deck'); 
+            renderDeck(); 
+            showToast(`📂 デッキ「${title || '投稿デッキ'}」を読み込みました`);
+        } else {
+            alert("カードデータが見つかりませんでした。");
+        }
+    }
+
     function updateCalcConditionValues() {
         const type = document.getElementById("calc-condition-type").value;
         const valSelect = document.getElementById("calc-condition-value");
@@ -2058,6 +2426,200 @@
         }
         
         document.getElementById("calc-result-prob").innerText = probText + "%";
+    }
+
+    // ===== デッキ名・製作者名の双方向同期 ＆ 画像生成・X直接シェア機能 =====
+    let generatedImageCanvas = null;
+    let generatedDeckTitle = "マイデッキ";
+    let generatedDeckAuthor = "";
+
+    function syncInput(type, value, source) {
+        if (type === 'name') {
+            if (source !== 'modal') {
+                const modalInput = document.getElementById("deck-name-input");
+                if (modalInput) modalInput.value = value;
+            }
+            if (source !== 'persistent') {
+                const pInput = document.getElementById("persistent-deck-name");
+                if (pInput) pInput.value = value;
+            }
+        } else if (type === 'author') {
+            if (source !== 'modal') {
+                const modalAuthor = document.getElementById("deck-author-input");
+                if (modalAuthor) modalAuthor.value = value;
+            }
+            if (source !== 'persistent') {
+                const pAuthor = document.getElementById("persistent-author-name");
+                if (pAuthor) pAuthor.value = value;
+            }
+        }
+        saveWorkingDeck();
+    }
+
+    function closeDeckImageModal() {
+        document.getElementById("deck-image-modal").style.display = "none";
+    }
+
+    async function generateDeckImage() {
+        const leader = deckData.find(c => c.kind === "リーダー");
+        if (!leader) {
+            return alert("リーダーカードが設定されていません！");
+        }
+
+        const genBtn = document.getElementById("btn-gen-image");
+        if (genBtn && genBtn.disabled) return;
+        if (genBtn) {
+            genBtn.disabled = true;
+            genBtn.innerText = "⏳ 生成中...";
+        }
+
+        const sheet = document.getElementById("deck-export-sheet");
+        const leaderImg = document.getElementById("sheet-leader-img");
+        const titleEl = document.getElementById("sheet-deck-title");
+        const authorArea = document.getElementById("sheet-author-area");
+        const authorNameEl = document.getElementById("sheet-author-name");
+        const cardsGrid = document.getElementById("sheet-cards-grid");
+
+        try {
+            const rawLeaderUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${leader.id}.png`;
+            leaderImg.src = `https://wsrv.nl/?url=${encodeURIComponent(rawLeaderUrl)}&w=280&output=webp&q=80`;
+
+            generatedDeckTitle = document.getElementById("persistent-deck-name").value.trim() 
+                                || document.getElementById("deck-name-input").value.trim() 
+                                || "マイデッキ";
+            generatedDeckAuthor = document.getElementById("persistent-author-name").value.trim() 
+                              || document.getElementById("deck-author-input").value.trim();
+            
+            titleEl.textContent = generatedDeckTitle;
+
+            if (generatedDeckAuthor) {
+                authorNameEl.textContent = `製作者: ${generatedDeckAuthor}`;
+                authorArea.style.display = "block";
+            } else {
+                authorArea.style.display = "none";
+            }
+
+            cardsGrid.innerHTML = "";
+            const sortedOthers = getSortedOthers(deckData.filter(c => c.kind !== "リーダー" && c.kind !== "ドン!!" && c.count > 0));
+            const imageElements = [leaderImg];
+
+            sortedOthers.forEach(card => {
+                for (let i = 0; i < card.count; i++) {
+                    const rawCardUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${card.id}.png`;
+                    const proxyCardUrl = `https://wsrv.nl/?url=${encodeURIComponent(rawCardUrl)}&w=150&output=webp&q=75`;
+                    
+                    const img = document.createElement("img");
+                    img.crossOrigin = "anonymous";
+                    img.src = proxyCardUrl;
+                    img.style.width = "100%";
+                    img.style.borderRadius = "3px";
+                    img.style.display = "block";
+                    cardsGrid.appendChild(img);
+                    imageElements.push(img);
+                }
+            });
+
+            showToast("📸 カード画像を読み込み中...");
+
+            // 全画像のロード完了（または最大8秒）を待ってから撮影
+            const waitPromises = imageElements.map(img => {
+                if (img.complete && img.naturalHeight !== 0) return Promise.resolve();
+                return new Promise(resolve => {
+                    img.onload = resolve;
+                    img.onerror = resolve;
+                });
+            });
+
+            await Promise.race([
+                Promise.all(waitPromises),
+                new Promise(resolve => setTimeout(resolve, 8000))
+            ]);
+
+            generatedImageCanvas = await html2canvas(sheet, {
+                useCORS: true,
+                backgroundColor: "#141414",
+                scale: 1.5
+            });
+
+            const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
+            document.getElementById("generated-deck-preview").src = dataUrl;
+            document.getElementById("deck-image-modal").style.display = "block";
+            showToast("✅ 画像の生成が完了しました！");
+        } catch (err) {
+            console.error(err);
+            alert("画像生成に失敗しました。電波状況をご確認の上、再度お試しください。");
+        } finally {
+            if (genBtn) {
+                genBtn.disabled = false;
+                genBtn.innerText = "📸 デッキ画像作成";
+            }
+        }
+    }
+
+    function downloadDeckImage() {
+        if (!generatedImageCanvas) return;
+        const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
+        const link = document.createElement('a');
+        link.download = `${generatedDeckTitle}.jpg`;
+        link.href = dataUrl;
+        link.click();
+        showToast("📥 画像を保存しました");
+    }
+
+    async function copyDeckImageToClipboard() {
+        if (!generatedImageCanvas) return;
+        try {
+            const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
+            await navigator.clipboard.write([
+                new ClipboardItem({ "image/png": pngBlob })
+            ]);
+            showToast("📋 画像をクリップボードにコピーしました！");
+            return true;
+        } catch (err) {
+            console.error("画像コピー失敗:", err);
+            alert("お使いのブラウザは画像の直接コピーに非対応です。「画像を保存」をご利用ください。");
+            return false;
+        }
+    }
+
+    async function shareDeckImageToX() {
+        if (!generatedImageCanvas) return;
+
+        const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
+        const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
+        const shareText = `デッキ「${generatedDeckTitle}」を作成しました！\n${authorLine}👇このレシピをOPCGvaultで開く\n${shareUrl}\n\n#ワンピカード #OPCGvault`;
+
+        try {
+            const jpegBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/jpeg", 0.88));
+            const file = new File([jpegBlob], `${generatedDeckTitle}.jpg`, { type: "image/jpeg" });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    text: shareText
+                });
+                return;
+            }
+        } catch (err) {
+            if (err.name === "AbortError") return;
+            console.warn("Web Share API フォールバック実行:", err);
+        }
+
+        try {
+            const pngBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/png"));
+            await navigator.clipboard.write([
+                new ClipboardItem({ "image/png": pngBlob })
+            ]);
+            showToast("📋 画像をコピーしました！Xの投稿画面で貼り付けてください");
+        } catch (clipErr) {
+            downloadDeckImage();
+            showToast("📥 画像を保存しました！Xの投稿画面で画像を添付してください");
+        }
+
+        setTimeout(() => {
+            const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+            window.open(intentUrl, '_blank', 'noopener,noreferrer');
+        }, 600);
     }
 
     initApp();
