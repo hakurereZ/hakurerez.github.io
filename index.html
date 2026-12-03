@@ -245,6 +245,11 @@
         .footer-report-btn { padding: 12px 20px; background-color: #1e88e5; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
         .footer-share-btn { padding: 12px 20px; background-color: #000; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
         .report-form { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+
+/* 忍者AdMax 中央配置・はみ出し防止 */
+        .admax-wrapper { margin: 20px auto 0; text-align: center; width: 100%; max-width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+        .admax-wrapper .admax-ads, .admax-wrapper iframe, .admax-wrapper ins { margin: 0 auto !important; max-width: 100% !important; }
+
     </style>
 </head>
 <body>
@@ -421,15 +426,15 @@
 
 
 <!-- 忍者AdMax 広告枠（邪魔にならないフッター手前） -->
-<div style="margin: 20px auto 0; text-align: center; max-width: 100%; overflow: hidden;">
+<div class="admax-wrapper">
     <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
 
     <!-- admax -->
-<div class="admax-ads" data-admax-id="fb8a7e54c67a9e018e99fe966dc5f3ab" style="display:inline-block;"></div>
-<script type="text/javascript">(admaxads = window.admaxads || []).push({admax_id: "fb8a7e54c67a9e018e99fe966dc5f3ab",type: "banner"});</script>
-<script type="text/javascript" charset="utf-8" src="https://adm.shinobi.jp/st/t.js" async></script>
-<!-- admax -->
-</div> <!-- ← ★ここに閉じタグ「</div>」を追加してしっかり独立させる -->
+    <div class="admax-ads" data-admax-id="fb8a7e54c67a9e018e99fe966dc5f3ab" style="display:block; margin:0 auto;"></div>
+    <script type="text/javascript">(admaxads = window.admaxads || []).push({admax_id: "fb8a7e54c67a9e018e99fe966dc5f3ab",type: "banner"});</script>
+    <script type="text/javascript" charset="utf-8" src="https://adm.shinobi.jp/st/t.js" async></script>
+    <!-- admax -->
+</div>
 
 <!-- フッター -->
 <div class="footer-disclaimer">
@@ -530,9 +535,13 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <!-- スマホ向けシェアボタン -->
+            <!-- スマホ向けシェアボタン（OS共有メニュー経由で画像自動添付） -->
             <button id="btn-share-mobile" onclick="shareDeckImageToX()" style="background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer;">
-                𝕏 画像付きでポストする
+                𝕏 共有メニューからXにポスト <span style="font-size:11px; font-weight:normal; display:block; opacity:0.85;">(一覧から「X」を選ぶと画像が自動添付されます)</span>
+            </button>
+            <!-- スマホ向け直接X遷移ボタン -->
+            <button id="btn-share-mobile-direct" onclick="saveAndOpenXDirect()" style="background: #222; color: #fff; border: 1px solid #444; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">
+                📥 画像を保存して直接Xを開く
             </button>
             <!-- PC向けコピー＆Xオープンボタン（初期状態では非表示、JSで自動切替） -->
             <button id="btn-share-pc" onclick="shareDeckImageToX()" style="display: none; background: #000; color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer;">
@@ -2296,29 +2305,17 @@ function parseDeckEntriesFromUrl(urlOrHash) {
     }
 
     function shareSiteToX() {
-    const siteUrl = "https://hakurerez.github.io/"; 
-    const text = "サクサク動くワンピカード非公式デッキビルダー＆買い物リスト作成ツール「OPCGvault」\nスマホのホーム画面に追加(PWA)でネイティブアプリのように使えます。\n";
-    const hashtags = "ワンピカード,OPCGvault";
+        const siteUrl = "https://hakurerez.github.io/"; 
+        const text = "サクサク動くワンピカード非公式デッキビルダー＆買い物リスト作成ツール「OPCGvault」\nスマホのホーム画面に追加(PWA)でネイティブアプリのように使えます。\n";
+        const hashtags = "ワンピカード,OPCGvault";
+        const webIntentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(siteUrl)}&hashtags=${encodeURIComponent(hashtags)}`;
 
-    // Web版の投稿用URL
-    const webIntentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(siteUrl)}&hashtags=${encodeURIComponent(hashtags)}`;
-    
-    // スマホアプリ直接起動用のカスタムスキームURL
-    const appIntentUrl = `twitter://post?message=${encodeURIComponent(text + " " + siteUrl + " #" + hashtags.replace(/,/g, " #"))}`;
-
-    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // スマホの場合：アプリ起動を試みる
-        window.location.href = appIntentUrl;
-
-        // アプリが入っていない・起動しなかった場合のフォールバック（数秒後にWeb版へ飛ばす）
-        setTimeout(() => {
+        if (isMobileDevice()) {
+            window.location.href = webIntentUrl;
+        } else {
             window.open(webIntentUrl, '_blank', 'noopener,noreferrer');
-        }, 1000);
-    } else {
-        // PCの場合：そのままWeb版を別タブで開く
-        window.open(webIntentUrl, '_blank', 'noopener,noreferrer');
+        }
     }
-}
 
     // ===== みんなのデッキ（色フィルター・キーワード検索対応） =====
     function setCommunityColorFilter(color, btnEl) {
@@ -2633,12 +2630,15 @@ async function generateDeckImage() {
 
         // ★ここでPCとスマホでメインボタンの表示を自動切り替え
         const btnMobile = document.getElementById("btn-share-mobile");
+        const btnMobileDirect = document.getElementById("btn-share-mobile-direct");
         const btnPc = document.getElementById("btn-share-pc");
         if (isMobileDevice()) {
             if (btnMobile) btnMobile.style.display = "block";
+            if (btnMobileDirect) btnMobileDirect.style.display = "block";
             if (btnPc) btnPc.style.display = "none";
         } else {
             if (btnMobile) btnMobile.style.display = "none";
+            if (btnMobileDirect) btnMobileDirect.style.display = "none";
             if (btnPc) btnPc.style.display = "block";
         }
 
@@ -2681,6 +2681,24 @@ async function copyDeckImageToClipboard() {
     }
 }
 
+function saveAndOpenXDirect() {
+    if (!generatedImageCanvas) return;
+    downloadDeckImage();
+    const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
+    const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
+    const shareText = `デッキ「${generatedDeckTitle}」を作成しました！\n${authorLine}👇このレシピをOPCGvaultで開く\n${shareUrl}\n\n#ワンピカード #OPCGvault`;
+    const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+
+    showToast("📥 画像を保存しました！Xの投稿画面で画像を添付してください");
+    setTimeout(() => {
+        if (isMobileDevice()) {
+            window.location.href = intentUrl;
+        } else {
+            window.open(intentUrl, '_blank', 'noopener,noreferrer');
+        }
+    }, 600);
+}
+
 async function shareDeckImageToX() {
     if (!generatedImageCanvas) return;
 
@@ -2689,7 +2707,7 @@ async function shareDeckImageToX() {
     const shareText = `デッキ「${generatedDeckTitle}」を作成しました！\n${authorLine}👇このレシピをOPCGvaultで開く\n${shareUrl}\n\n#ワンピカード #OPCGvault`;
 
     // === スマホ（モバイル端末）の場合のみ Web Share API を試みる ===
-    if (isMobileDevice() && navigator.canShare && navigator.clipboard && window.ClipboardItem) {
+    if (isMobileDevice() && navigator.canShare) {
         try {
             const jpegBlob = await new Promise(resolve => generatedImageCanvas.toBlob(resolve, "image/jpeg", 0.88));
             const file = new File([jpegBlob], `${generatedDeckTitle}.jpg`, { type: "image/jpeg" });
