@@ -247,9 +247,9 @@
         .report-form { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
 
 /* 忍者AdMax 中央配置・はみ出し防止 */
-        .admax-wrapper { margin: 20px auto 0; text-align: center; width: 100%; max-width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
-        .admax-wrapper .admax-ads, .admax-wrapper iframe, .admax-wrapper ins { margin: 0 auto !important; max-width: 100% !important; }
-
+        .admax-wrapper { margin: 20px auto 0; text-align: center; width: 100%; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+        .admax-wrapper .admax-ads { display: inline-block !important; margin: 0 auto !important; max-width: 100% !important; }
+        .admax-wrapper iframe, .admax-wrapper ins, .admax-wrapper div { max-width: 100% !important; box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -430,7 +430,7 @@
     <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
 
     <!-- admax -->
-    <div class="admax-ads" data-admax-id="fb8a7e54c67a9e018e99fe966dc5f3ab" style="display:block; margin:0 auto;"></div>
+    <div class="admax-ads" data-admax-id="fb8a7e54c67a9e018e99fe966dc5f3ab" style="display:inline-block;"></div>
     <script type="text/javascript">(admaxads = window.admaxads || []).push({admax_id: "fb8a7e54c67a9e018e99fe966dc5f3ab",type: "banner"});</script>
     <script type="text/javascript" charset="utf-8" src="https://adm.shinobi.jp/st/t.js" async></script>
     <!-- admax -->
