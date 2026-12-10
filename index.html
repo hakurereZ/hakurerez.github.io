@@ -44,6 +44,29 @@
         .tab-btn { flex: 1; padding: 12px 0; text-align: center; cursor: pointer; font-weight: bold; font-size: 14px; border: none; background: #eee; color: #777; outline: none; }
         .tab-btn.active { background: #333; color: #fff; }
         
+
+        /* 環境ダッシュボード MVP */
+        .meta-note { background:#fff8e1; border:1px solid #ffe082; color:#6d4c41; border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.6; margin-bottom:12px; }
+        .meta-periods { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+        .meta-period-btn { border:1px solid #bbb; background:#fff; color:#555; border-radius:999px; padding:7px 12px; font-weight:bold; cursor:pointer; }
+        .meta-period-btn.active { background:#333; color:#fff; border-color:#333; }
+        .meta-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
+        .meta-card { background:#f5f5f5; border:1px solid #ddd; border-radius:8px; padding:10px 6px; text-align:center; }
+        .meta-card b { display:block; font-size:20px; line-height:1.2; }
+        .meta-card span { font-size:11px; color:#666; }
+        .meta-rank-row { display:grid; grid-template-columns:34px 1fr 76px; gap:8px; align-items:center; padding:9px 8px; border-bottom:1px solid #eee; cursor:pointer; }
+        .meta-rank-row:hover, .meta-rank-row.selected { background:#f7f7f7; }
+        .meta-rank-num { font-weight:bold; text-align:center; color:#666; }
+        .meta-leader-name { font-weight:bold; font-size:14px; }
+        .meta-bar { height:7px; background:#eee; border-radius:999px; overflow:hidden; margin-top:5px; }
+        .meta-bar-fill { height:100%; background:#333; border-radius:999px; }
+        .meta-count { text-align:right; font-weight:bold; }
+        .meta-count small { display:block; color:#777; font-weight:normal; }
+        .meta-report { display:flex; justify-content:space-between; gap:10px; padding:10px 8px; border-bottom:1px solid #eee; font-size:13px; }
+        .meta-report a { color:#1565c0; font-weight:bold; text-decoration:none; white-space:nowrap; }
+        .meta-muted { color:#777; font-size:12px; }
+        @media (max-width:520px){ .meta-summary{grid-template-columns:repeat(2,1fr);} .tab-btn{font-size:12px;} }
+
         .view-section { display: none; }
         .view-section.active { display: block; }
 
@@ -264,8 +287,9 @@
     <!-- タブ切り替えボタン -->
     <div class="tab-bar">
         <button class="tab-btn active" id="btn-tab-deck" onclick="switchTab('deck')">デッキ構築</button>
+        <button class="tab-btn" id="btn-tab-meta" onclick="switchTab('meta')">環境</button>
         <button class="tab-btn" id="btn-tab-community" onclick="switchTab('community')">みんなのデッキ</button>
-        <button class="tab-btn" id="btn-tab-content" onclick="switchTab('content')">使い方・読み物</button>
+        <button class="tab-btn" id="btn-tab-content" onclick="switchTab('content')">読み物</button>
     </div>
 
     <div class="container">
@@ -382,6 +406,28 @@
                 <div class="hand-cards" id="hand-display"><div style="color: #888;">ボタンを押すと手札が表示されます</div></div>
                 <div style="margin-top:10px; font-size:12px; color:#555;" id="deck-count-display"></div>
             </div>
+        </div>
+
+
+        <!-- 環境ダッシュボード画面 -->
+        <div id="view-meta" class="view-section">
+            <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
+            <div class="meta-note" id="meta-note">
+                Xで確認できたフラッグシップバトル優勝報告の試験集計です。全大会の使用率・優勝率ではありません。<br>
+                対象期間: 2026年11月11日〜12月10日 / 確認できた報告: 29件 / 最終更新: 2026年12月10日
+            </div>
+            <div class="meta-periods" id="meta-periods">
+                <button class="meta-period-btn active" onclick="setMetaPeriod('30d', this)">直近30日</button>
+                <button class="meta-period-btn" onclick="setMetaPeriod('7d', this)">直近7日</button>
+                <button class="meta-period-btn" onclick="setMetaPeriod('after', this)">制限改定後</button>
+                <button class="meta-period-btn" onclick="setMetaPeriod('before', this)">制限改定前</button>
+            </div>
+            <div class="meta-summary" id="meta-summary"></div>
+            <h3>リーダー別 優勝報告数</h3>
+            <div id="meta-ranking"></div>
+            <h3 id="meta-reports-title">優勝報告一覧</h3>
+            <div id="meta-reports"></div>
+            <p class="meta-muted">※ 2026年12月2日の緑ルフィと青ロックスは同じX投稿IDが引用元として記録されていたため、本番では要確認対象です。</p>
         </div>
 
         <!-- みんなのデッキ画面 -->
@@ -1018,6 +1064,7 @@
         let cardsRawData = Array.isArray(resultsData) ? resultsData : (resultsData.cards || []);
         let articlesRawData = Array.isArray(resultsData) ? [] : (resultsData.content || []);
         let communityDecksRaw = Array.isArray(resultsData) ? [] : (resultsData.decks || []);
+        if (!Array.isArray(resultsData) && Array.isArray(resultsData.meta_reports)) applyMetaReports(resultsData.meta_reports);
 
         masterCatalog = cardsRawData.map(row => {
             const getVal = (keys) => {
@@ -1206,7 +1253,7 @@
     }
 
     function switchTab(tabId) {
-        ['deck', 'content', 'community'].forEach(id => {
+        ['deck', 'meta', 'content', 'community'].forEach(id => {
             const btn = document.getElementById('btn-tab-' + id);
             const view = document.getElementById('view-' + id);
             if (btn) btn.classList.remove('active');
@@ -2748,6 +2795,128 @@ async function shareDeckImageToX() {
         window.open(intentUrl, '_blank', 'noopener,noreferrer');
     }, 600);
 }
+
+
+    // ===== 環境ダッシュボード MVP =====
+    let META_REPORTS = [
+        {date:'2026-11-11', leader:'青ロックス', participants:15, postId:'2120481054402478278'},
+        {date:'2026-11-12', leader:'黄緑ロビン', participants:21, postId:'2120869537080107072'},
+        {date:'2026-11-14', leader:'青バギー', participants:null, postId:'2121580103033553033'},
+        {date:'2026-11-18', leader:'青バギー', participants:12, postId:'2122950763651772637'},
+        {date:'2026-11-20', leader:'青緑ルフィ', participants:17, postId:'2123753398843654267'},
+        {date:'2026-11-21', leader:'紫カイドウ', participants:null, postId:'2124035659124093179'},
+        {date:'2026-11-21', leader:'赤緑ルフィ', participants:null, postId:'2124043668315398154'},
+        {date:'2026-11-21', leader:'青ロックス', participants:null, postId:'2124009934002311403'},
+        {date:'2026-11-22', leader:'紫カイドウ', participants:null, postId:'2124393114358190286'},
+        {date:'2026-11-25', leader:'紫カイドウ', participants:null, postId:'2125585410948841821'},
+        {date:'2026-11-28', leader:'青バギー', participants:null, postId:'2126567457016156375'},
+        {date:'2026-11-28', leader:'紫エネル', participants:20, postId:'2126565483021554156'},
+        {date:'2026-11-28', leader:'赤ロー', participants:12, postId:'2126574553380135108'},
+        {date:'2026-11-29', leader:'青バギー', participants:23, postId:'2126925845143192023'},
+        {date:'2026-11-29', leader:'黒黄スパンダム', participants:26, postId:'2126927085474291900'},
+        {date:'2026-11-29', leader:'赤紫シュガー', participants:null, postId:'2126924491335102590'},
+        {date:'2026-11-29', leader:'青ロックス', participants:null, postId:'2126983769437745189'},
+        {date:'2026-11-29', leader:'黒黄コアラ', participants:null, postId:'2126992539056218146'},
+        {date:'2026-11-30', leader:'緑シャンクス', participants:null, postId:'2127226567638335512'},
+        {date:'2026-11-30', leader:'紫黒軍子', participants:null, postId:'2127332580240642464'},
+        {date:'2026-12-02', leader:'緑ルフィ', participants:42, postId:'2128078864035496326', needsReview:true},
+        {date:'2026-12-02', leader:'青ロックス', participants:42, postId:'2128078864035496326', needsReview:true},
+        {date:'2026-12-02', leader:'赤紫シュガー', participants:null, postId:'2128084521153417696'},
+        {date:'2026-12-03', leader:'緑紫フランキー', participants:null, postId:'2128379102151520761'},
+        {date:'2026-12-05', leader:'青バギー', participants:null, postId:'2129132601592152213'},
+        {date:'2026-12-05', leader:'緑紫フランキー', participants:null, postId:'2129110777105981569'},
+        {date:'2026-12-06', leader:'紫黒軍子', participants:16, postId:'2129451127725084823'},
+        {date:'2026-12-06', leader:'赤黒サボ', participants:16, postId:'2129431385731653880'},
+        {date:'2026-12-06', leader:'赤紫ルフィ', participants:18, postId:'2129448589449638128'}
+    ];
+    let metaPeriod = '30d';
+    let selectedMetaLeader = '';
+
+    function applyMetaReports(rows) {
+        const normalized = rows.map(row => ({
+            date: String(row.event_date || row.date || '').trim(),
+            leader: String(row.leader_name || row.leader || '').trim(),
+            leaderId: String(row.leader_id || row.leaderId || '').trim(),
+            participants: Number(row.participants) > 0 ? Number(row.participants) : null,
+            sourceUrl: /^https:\/\/x\.com\//.test(String(row.source_url || '')) ? String(row.source_url) : '',
+            postId: String(row.x_post_id || row.postId || '').trim(),
+            needsReview: row.needs_review === true || String(row.needs_review || '').toUpperCase() === 'TRUE',
+            collectedAt: String(row.collected_at || '').trim()
+        })).filter(row => row.date && row.leader);
+        if (normalized.length) {
+            META_REPORTS = normalized;
+            selectedMetaLeader = '';
+            renderMetaDashboard();
+        }
+    }
+    function metaDateOffset(dateString, days) {
+        const d = new Date(dateString + 'T00:00:00+09:00');
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0,10);
+    }
+    function getMetaReports() {
+        if (!META_REPORTS.length) return [];
+        const anchor = META_REPORTS.map(r=>r.date).sort().slice(-1)[0];
+        if (metaPeriod === '7d') return META_REPORTS.filter(r => r.date >= metaDateOffset(anchor,-6));
+        if (metaPeriod === '30d') return META_REPORTS.filter(r => r.date >= metaDateOffset(anchor,-29));
+        if (metaPeriod === 'after') return META_REPORTS.filter(r => r.date >= '2026-11-28');
+        if (metaPeriod === 'before') return META_REPORTS.filter(r => r.date < '2026-11-28');
+        return META_REPORTS.slice();
+    }
+    function setMetaPeriod(period, btn) {
+        metaPeriod = period;
+        selectedMetaLeader = '';
+        document.querySelectorAll('.meta-period-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderMetaDashboard();
+    }
+    function selectMetaLeader(leader) {
+        selectedMetaLeader = selectedMetaLeader === leader ? '' : leader;
+        renderMetaDashboard();
+    }
+    function median(values) {
+        if (!values.length) return null;
+        const sorted = values.slice().sort((a,b)=>a-b);
+        const mid = Math.floor(sorted.length/2);
+        return sorted.length % 2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+    }
+    function renderMetaDashboard() {
+        const reports = getMetaReports();
+        const counts = {};
+        reports.forEach(r => counts[r.leader] = (counts[r.leader] || 0) + 1);
+        const ranking = Object.entries(counts).map(([leader,count])=>({leader,count})).sort((a,b)=>b.count-a.count || a.leader.localeCompare(b.leader,'ja'));
+        const participantValues = reports.map(r=>r.participants).filter(v=>Number.isFinite(v));
+        const med = median(participantValues);
+        const latest = reports.length ? reports.map(r=>r.date).sort().slice(-1)[0] : '-';
+        const allDates = META_REPORTS.map(r=>r.date).sort();
+        const collectedDates = META_REPORTS.map(r=>r.collectedAt).filter(Boolean).sort();
+        const noteEl = document.getElementById('meta-note');
+        if (noteEl && allDates.length) noteEl.innerHTML = `Xで確認できたフラッグシップバトル優勝報告の集計です。全大会の使用率・優勝率ではありません。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 確認できた報告: ${META_REPORTS.length}件${collectedDates.length ? ' / 最終収集: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''}`;
+        document.getElementById('meta-summary').innerHTML = `
+            <div class="meta-card"><b>${reports.length}件</b><span>優勝報告</span></div>
+            <div class="meta-card"><b>${ranking.length}種</b><span>リーダー</span></div>
+            <div class="meta-card"><b>${med === null ? '-' : med + '人'}</b><span>参加人数中央値</span></div>
+            <div class="meta-card"><b>${latest.slice(5).replace('-','/')}</b><span>最新報告日</span></div>`;
+        let rank = 0, prevCount = null;
+        document.getElementById('meta-ranking').innerHTML = ranking.map((row,index)=>{
+            if (row.count !== prevCount) rank = index + 1;
+            prevCount = row.count;
+            const share = reports.length ? row.count / reports.length * 100 : 0;
+            return `<div class="meta-rank-row ${selectedMetaLeader===row.leader?'selected':''}" onclick="selectMetaLeader(decodeURIComponent('${encodeURIComponent(row.leader)}'))">
+                <div class="meta-rank-num">${rank}</div>
+                <div><div class="meta-leader-name">${row.leader}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
+                <div class="meta-count">${row.count}件<small>${share.toFixed(1)}%</small></div>
+            </div>`;
+        }).join('') || '<p class="meta-muted">対象期間の報告はありません。</p>';
+        const visible = reports.filter(r=>!selectedMetaLeader || r.leader===selectedMetaLeader).slice().sort((a,b)=>b.date.localeCompare(a.date));
+        document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? `${selectedMetaLeader} の優勝報告` : '優勝報告一覧';
+        document.getElementById('meta-reports').innerHTML = visible.map(r=>`
+            <div class="meta-report">
+                <div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${r.needsReview ? ' / 要確認' : ''}</span></div>
+                <a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>
+            </div>`).join('');
+    }
+    renderMetaDashboard();
 
     initApp();
 </script>
