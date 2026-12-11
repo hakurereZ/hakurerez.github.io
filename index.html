@@ -29,7 +29,6 @@
     <link rel="apple-touch-icon" href="icon.png">
 
     <!-- 外部ライブラリ等 -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9440141990162646" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
@@ -73,6 +72,11 @@
 .meta-shop-btn { background:#f39c12; color:#fff; border:none; border-radius:4px; padding:7px 10px; font-weight:bold; cursor:pointer; font-size:12px; white-space:nowrap;}
 .meta-adoption { background:#fbfbf7; border:1px solid #e6e2c8; border-radius:8px; padding:12px; margin:12px 0; font-size:13px; line-height:1.7;}
 .meta-adoption h3 { margin:0 0 6px; font-size:15px;}
+.meta-search { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 4px; }
+.meta-search input, .meta-search select { padding:8px; border:1px solid #bbb; border-radius:4px; font-size:13px; box-sizing:border-box; }
+.meta-search input { flex:1 1 140px; min-width:0; }
+.meta-search select { flex:0 1 auto; }
+.meta-clear-btn { background:#fff; color:#333; border:1px solid #bbb; border-radius:4px; padding:8px 10px; font-weight:bold; cursor:pointer; font-size:12px; }
         @media (max-width:520px){ .meta-summary{grid-template-columns:repeat(2,1fr);} .tab-btn{font-size:12px;} }
 
         .view-section { display: none; }
@@ -425,8 +429,8 @@
                 対象期間: 2026年11月11日〜12月10日 / 優勝報告: 28件 / 最終更新: 2026年12月10日
             </div>
             <div class="meta-periods" id="meta-periods">
-                <button class="meta-period-btn active" onclick="setMetaPeriod('30d', this)">直近30日</button>
-                <button class="meta-period-btn" onclick="setMetaPeriod('7d', this)">直近7日</button>
+                <button class="meta-period-btn" onclick="setMetaPeriod('30d', this)">直近30日</button>
+                <button class="meta-period-btn active" onclick="setMetaPeriod('7d', this)">直近7日</button>
                 <button class="meta-period-btn" onclick="setMetaPeriod('after', this)">制限改定後</button>
                 <button class="meta-period-btn" onclick="setMetaPeriod('before', this)">制限改定前</button>
             </div>
@@ -436,6 +440,18 @@
             <div id="meta-ranking"></div>
             <div class="meta-adoption" id="meta-adoption" style="display:none;"></div>
  <h3 id="meta-reports-title">優勝報告一覧</h3>
+            <div class="meta-search">
+                <input type="text" id="meta-search-leader" list="meta-leader-list" placeholder="リーダー名で検索" oninput="setMetaSearch('leader', this.value)">
+                <datalist id="meta-leader-list"></datalist>
+                <input type="text" id="meta-search-card" placeholder="採用カード名・IDで検索" oninput="setMetaSearch('card', this.value)">
+                <select id="meta-search-scale" onchange="setMetaSearch('scale', this.value)">
+                    <option value="0">大会規模：すべて</option>
+                    <option value="16">16人以上</option>
+                    <option value="32">32人以上</option>
+                </select>
+                <button class="meta-clear-btn" onclick="clearMetaSearch()">クリア</button>
+            </div>
+            <div class="meta-muted" id="meta-search-count"></div>
             <div id="meta-reports"></div>
         </div>
 
@@ -2838,8 +2854,11 @@ async function shareDeckImageToX() {
         {date:'2026-12-06', leader:'赤黒サボ', participants:16, postId:'2129431385731653880'},
         {date:'2026-12-06', leader:'赤紫ルフィ', participants:18, postId:'2129448589449638128'}
     ];
-    let metaPeriod = '30d';
+    let metaPeriod = '7d';
     let selectedMetaLeader = '';
+    let metaSearchLeader = '';
+    let metaSearchCard = '';
+    let metaSearchScale = 0;
 
     function applyMetaReports(rows) {
         const normalized = rows.map(row => ({
@@ -2973,6 +2992,38 @@ renderDeck();
 showToast(`📂 優勝デッキ「${title}」を読み込みました`);
 if (openShopping) openShoppingModal();
 }
+function setMetaSearch(kind, value) {
+if (kind === 'leader') metaSearchLeader = String(value || '').trim();
+if (kind === 'card') metaSearchCard = String(value || '').trim();
+if (kind === 'scale') metaSearchScale = Number(value) || 0;
+renderMetaDashboard();
+}
+function clearMetaSearch() {
+metaSearchLeader = ''; metaSearchCard = ''; metaSearchScale = 0;
+const l = document.getElementById('meta-search-leader'); if (l) l.value = '';
+const c = document.getElementById('meta-search-card'); if (c) c.value = '';
+const sc = document.getElementById('meta-search-scale'); if (sc) sc.value = '0';
+renderMetaDashboard();
+}
+function metaNormalizeText(text) {
+return String(text || '').toLowerCase().replace(/[\s\-ー・]/g, '');
+}
+function metaReportMatchesCard(report, query) {
+const q = metaNormalizeText(query);
+if (!q) return true;
+const ids = [report.leaderId].concat((report.deck || []).map(d => d.id));
+return ids.some(id => {
+if (metaNormalizeText(id).includes(q)) return true;
+const card = masterCatalog.find(c => c.id === id);
+return card && metaNormalizeText(card.name).includes(q);
+});
+}
+function metaReportMatchesSearch(report) {
+if (metaSearchLeader && !metaNormalizeText(report.leader).includes(metaNormalizeText(metaSearchLeader))) return false;
+if (metaSearchScale && !(report.participants >= metaSearchScale)) return false;
+if (metaSearchCard && !metaReportMatchesCard(report, metaSearchCard)) return false;
+return true;
+}
 function nextMetaUpdateLabel() {
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -3017,9 +3068,13 @@ return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
         }).join('') || '<p class="meta-muted">対象期間の報告はありません。</p>';
         renderMetaWeekly();
  renderMetaAdoption(reports);
- const visible = reports.filter(r=>!selectedMetaLeader || r.leader===selectedMetaLeader).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ const leaderList = document.getElementById('meta-leader-list');
+        if (leaderList) leaderList.innerHTML = [...new Set(META_REPORTS.map(r=>r.leader))].sort((a,b)=>a.localeCompare(b,'ja')).map(name=>`<option value="${name}"></option>`).join('');
+        const visible = reports.filter(r=>(!selectedMetaLeader || r.leader===selectedMetaLeader) && metaReportMatchesSearch(r)).slice().sort((a,b)=>b.date.localeCompare(a.date));
+        const countEl = document.getElementById('meta-search-count');
+        if (countEl) countEl.textContent = (metaSearchLeader || metaSearchCard || metaSearchScale || selectedMetaLeader) ? visible.length + '件が条件に一致' : '';
         document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? `${selectedMetaLeader} の優勝報告` : '優勝報告一覧';
-        document.getElementById('meta-reports').innerHTML = visible.map(r=>{
+        document.getElementById('meta-reports').innerHTML = visible.length ? visible.map(r=>{
 const hasDeck = metaDeckTotal(r) === 50;
 return `<div class="meta-report">
 <div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
@@ -3029,7 +3084,7 @@ ${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noope
 <a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>
 </div>
 </div>`;
-}).join('');
+}).join('') : '<p class="meta-muted">条件に一致する優勝報告はありません。</p>';
     }
     renderMetaDashboard();
 
