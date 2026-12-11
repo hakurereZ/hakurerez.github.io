@@ -65,6 +65,15 @@
         .meta-report { display:flex; justify-content:space-between; gap:10px; padding:10px 8px; border-bottom:1px solid #eee; font-size:13px; }
         .meta-report a { color:#1565c0; font-weight:bold; text-decoration:none; white-space:nowrap; }
         .meta-muted { color:#777; font-size:12px; }
+.meta-weekly { background:#f7f9fc; border:1px solid #d7e3f2; border-radius:8px; padding:12px; margin:12px 0; font-size:13px; line-height:1.7;}
+.meta-weekly h3 { margin:0 0 6px; font-size:15px;}
+.meta-weekly ul { margin:4px 0 8px; padding-left:20px;}
+.meta-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
+.meta-load-btn { background:#333; color:#fff; border:none; border-radius:4px; padding:7px 10px; font-weight:bold; cursor:pointer; font-size:12px; white-space:nowrap;}
+.meta-shop-btn { background:#f39c12; color:#fff; border:none; border-radius:4px; padding:7px 10px; font-weight:bold; cursor:pointer; font-size:12px; white-space:nowrap;}
+.meta-copy-btn { background:#fff; color:#333; border:1px solid #bbb; border-radius:4px; padding:6px 10px; font-weight:bold; cursor:pointer; font-size:12px;}
+.meta-adoption { background:#fbfbf7; border:1px solid #e6e2c8; border-radius:8px; padding:12px; margin:12px 0; font-size:13px; line-height:1.7;}
+.meta-adoption h3 { margin:0 0 6px; font-size:15px;}
         @media (max-width:520px){ .meta-summary{grid-template-columns:repeat(2,1fr);} .tab-btn{font-size:12px;} }
 
         .view-section { display: none; }
@@ -414,7 +423,7 @@
             <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
             <div class="meta-note" id="meta-note">
                 Xで確認できたフラッグシップバトル優勝報告の試験集計です。全大会の使用率・優勝率ではありません。<br>
-                対象期間: 2026年11月11日〜12月10日 / 確認できた報告: 29件 / 最終更新: 2026年12月10日
+                対象期間: 2026年11月11日〜12月10日 / 確認できた報告: 28件 / 最終更新: 2026年12月10日
             </div>
             <div class="meta-periods" id="meta-periods">
                 <button class="meta-period-btn active" onclick="setMetaPeriod('30d', this)">直近30日</button>
@@ -422,12 +431,14 @@
                 <button class="meta-period-btn" onclick="setMetaPeriod('after', this)">制限改定後</button>
                 <button class="meta-period-btn" onclick="setMetaPeriod('before', this)">制限改定前</button>
             </div>
-            <div class="meta-summary" id="meta-summary"></div>
+            <div class="meta-weekly" id="meta-weekly"></div>
+ <div class="meta-summary" id="meta-summary"></div>
             <h3>リーダー別 優勝報告数</h3>
             <div id="meta-ranking"></div>
-            <h3 id="meta-reports-title">優勝報告一覧</h3>
+            <div class="meta-adoption" id="meta-adoption" style="display:none;"></div>
+ <h3 id="meta-reports-title">優勝報告一覧</h3>
             <div id="meta-reports"></div>
-            <p class="meta-muted">※ 2026年12月2日の緑ルフィと青ロックスは同じX投稿IDが引用元として記録されていたため、本番では要確認対象です。</p>
+            <p class="meta-muted">※ 2026年12月2日のGirafull（42人）は青ロックスが優勝、緑ルフィが準優勝のため、優勝報告には青ロックスのみを計上しています。<br>※ 優勝デッキのレシピは、引用元X投稿と照合したうえでcardrush.media掲載のレシピを登録しています。各報告の「レシピ出典」から元ページを確認できます。</p>
         </div>
 
         <!-- みんなのデッキ画面 -->
@@ -1109,9 +1120,10 @@
             });
         }
 
-        initExpansionSelect();
-        initRegulationSelect();
-        renderDeck();
+ initExpansionSelect();
+initRegulationSelect();
+renderDeck();
+if (typeof renderMetaDashboard === 'function') renderMetaDashboard();
     }
 
     function toggleArticle(element) {
@@ -2819,8 +2831,7 @@ async function shareDeckImageToX() {
         {date:'2026-11-29', leader:'黒黄コアラ', participants:null, postId:'2126992539056218146'},
         {date:'2026-11-30', leader:'緑シャンクス', participants:null, postId:'2127226567638335512'},
         {date:'2026-11-30', leader:'紫黒軍子', participants:null, postId:'2127332580240642464'},
-        {date:'2026-12-02', leader:'緑ルフィ', participants:42, postId:'2128078864035496326', needsReview:true},
-        {date:'2026-12-02', leader:'青ロックス', participants:42, postId:'2128078864035496326', needsReview:true},
+        {date:'2026-12-02', leader:'青ロックス', participants:42, postId:'2128078864035496326'},
         {date:'2026-12-02', leader:'赤紫シュガー', participants:null, postId:'2128084521153417696'},
         {date:'2026-12-03', leader:'緑紫フランキー', participants:null, postId:'2128379102151520761'},
         {date:'2026-12-05', leader:'青バギー', participants:null, postId:'2129132601592152213'},
@@ -2840,8 +2851,11 @@ async function shareDeckImageToX() {
             participants: Number(row.participants) > 0 ? Number(row.participants) : null,
             sourceUrl: /^https:\/\/x\.com\//.test(String(row.source_url || '')) ? String(row.source_url) : '',
             postId: String(row.x_post_id || row.postId || '').trim(),
-            needsReview: row.needs_review === true || String(row.needs_review || '').toUpperCase() === 'TRUE',
-            collectedAt: String(row.collected_at || '').trim()
+ needsReview: row.needs_review === true || String(row.needs_review || '').toUpperCase() === 'TRUE',
+collectedAt: String(row.collected_at || '').trim(),
+reportId: String(row.report_id || '').trim(),
+recipeSourceUrl: /^https:\/\/cardrush\.media\//.test(String(row.recipe_source_url || ''))? String(row.recipe_source_url): '',
+deck: Array.isArray(row.deck)? row.deck.map(d => Array.isArray(d)? {id: String(d[0] || ''), count: Number(d[1]) || 0}: {id: String((d && d.id) || ''), count: Number(d && d.count) || 0}).filter(d => d.id && d.count > 0): []
         })).filter(row => row.date && row.leader);
         if (normalized.length) {
             META_REPORTS = normalized;
@@ -2850,10 +2864,11 @@ async function shareDeckImageToX() {
         }
     }
     function metaDateOffset(dateString, days) {
-        const d = new Date(dateString + 'T00:00:00+09:00');
-        d.setDate(d.getDate() + days);
-        return d.toISOString().slice(0,10);
-    }
+const parts = dateString.split('-').map(Number);
+const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+d.setUTCDate(d.getUTCDate() + days);
+return d.toISOString().slice(0,10);
+}
     function getMetaReports() {
         if (!META_REPORTS.length) return [];
         const anchor = META_REPORTS.map(r=>r.date).sort().slice(-1)[0];
@@ -2880,7 +2895,97 @@ async function shareDeckImageToX() {
         const mid = Math.floor(sorted.length/2);
         return sorted.length % 2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
     }
-    function renderMetaDashboard() {
+   
+function metaDeckTotal(report) {
+return (report.deck || []).reduce((sum, d) => sum + d.count, 0);
+}
+function metaLeaderCounts(reports) {
+const counts = {};
+reports.forEach(r => counts[r.leader] = (counts[r.leader] || 0) + 1);
+return counts;
+}
+function buildMetaWeeklyText() {
+if (!META_REPORTS.length) return '';
+const anchor = META_REPORTS.map(r => r.date).sort().slice(-1)[0];
+const thisWeek = META_REPORTS.filter(r => r.date >= metaDateOffset(anchor, -6) && r.date <= anchor);
+const prevWeek = META_REPORTS.filter(r => r.date >= metaDateOffset(anchor, -13) && r.date <= metaDateOffset(anchor, -7));
+const thisCounts = metaLeaderCounts(thisWeek);
+const prevCounts = metaLeaderCounts(prevWeek);
+const ranking = Object.entries(thisCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+const rising = ranking.map(([leader, count]) => ({leader, count, diff: count - (prevCounts[leader] || 0)})).filter(x => x.diff > 0).sort((a, b) => b.diff - a.diff || b.count - a.count).slice(0, 3);
+const newcomers = ranking.filter(([leader]) =>!prevCounts[leader]).map(([leader]) => leader);
+const fmt = d => d.slice(5).replace('-', '/');
+const lines = [];
+lines.push(`【フラシ優勝報告 直近7日】${fmt(metaDateOffset(anchor, -6))}〜${fmt(anchor)}：${thisWeek.length}件（前週${prevWeek.length}件）`);
+if (ranking.length) lines.push('上位：' + ranking.slice(0, 3).map(([leader, count]) => `${leader} ${count}件`).join(' / '));
+if (rising.length) lines.push('前週より増加：' + rising.map(x => `${x.leader} +${x.diff}`).join(' / '));
+if (newcomers.length) lines.push('前週になかった優勝リーダー：' + newcomers.join(' / '));
+lines.push('※優勝率ではなく、確認できた優勝報告数の集計です。');
+return lines.join('\n');
+}
+function renderMetaWeekly() {
+const el = document.getElementById('meta-weekly');
+if (!el) return;
+if (!META_REPORTS.length) { el.style.display = 'none'; return;}
+el.style.display = '';
+const text = buildMetaWeeklyText();
+const items = text.split('\n').slice(1).map(line => `<li>${line}</li>`).join('');
+el.innerHTML = `<h3>直近7日の要点</h3><div>${text.split('\n')[0]}</div><ul>${items}</ul><button class="meta-copy-btn" onclick="copyMetaWeeklyText()">X投稿用の文面をコピー</button>`;
+}
+function copyMetaWeeklyText() {
+const text = buildMetaWeeklyText();
+if (!text) return;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(() => showToast('📋 週次レポート文面をコピーしました')).catch(() => prompt('以下の文面をコピーしてください:', text));
+} else {
+prompt('以下の文面をコピーしてください:', text);
+}
+}
+function renderMetaAdoption(reports) {
+const el = document.getElementById('meta-adoption');
+if (!el) return;
+if (!selectedMetaLeader) { el.style.display = 'none'; el.innerHTML = ''; return;}
+const withDeck = reports.filter(r => r.leader === selectedMetaLeader && metaDeckTotal(r) === 50);
+if (withDeck.length < 2) { el.style.display = 'none'; el.innerHTML = ''; return;}
+const stats = {};
+withDeck.forEach(r => {
+const seen = {};
+r.deck.forEach(d => {
+if (!stats[d.id]) stats[d.id] = {decks: 0, copies: 0};
+if (!seen[d.id]) { stats[d.id].decks += 1; seen[d.id] = true;}
+stats[d.id].copies += d.count;
+});
+});
+const rows = Object.entries(stats).sort((a, b) => b[1].decks - a[1].decks || b[1].copies - a[1].copies).slice(0, 10);
+el.style.display = '';
+el.innerHTML = `<h3>${selectedMetaLeader} の定番カード（レシピ${withDeck.length}件から集計）</h3>` + rows.map(([id, st]) => {
+const card = masterCatalog.find(c => c.id === id);
+const name = card? card.name: id;
+const avg = (st.copies / st.decks).toFixed(1);
+return `<div>[${id}] ${name}：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）</div>`;
+}).join('') + '<div class="meta-muted">※優勝報告に紐付いたレシピだけの集計です。母数が小さいうちは参考値です。</div>';
+}
+function loadMetaDeck(postId, openShopping) {
+const report = META_REPORTS.find(r => r.postId === postId);
+if (!report || metaDeckTotal(report)!== 50) return alert('この報告のレシピはまだ登録されていません。');
+if (!masterCatalog.length) return alert('カードデータを読み込み中です。少し待ってからもう一度押してください。');
+if (deckData.length > 0 &&!confirm('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？')) return;
+const entries = [];
+if (report.leaderId) entries.push({id: report.leaderId, count: 1});
+report.deck.forEach(d => entries.push({id: d.id, count: d.count}));
+const hydrated = hydrateCards(entries);
+const total = hydrated.reduce((sum, c) => sum + c.count, 0);
+if (total!== entries.reduce((sum, c) => sum + c.count, 0)) return alert('カードマスターにないカードが含まれているため、読み込みを中止しました。');
+deckData = hydrated;
+const title = `${report.leader} フラシ優勝 ${report.date.slice(5).replace('-', '/')}`;
+document.getElementById('persistent-deck-name').value = title;
+document.getElementById('deck-name-input').value = title;
+switchTab('deck');
+renderDeck();
+showToast(`📂 優勝デッキ「${title}」を読み込みました`);
+if (openShopping) openShoppingModal();
+}
+ function renderMetaDashboard() {
         const reports = getMetaReports();
         const counts = {};
         reports.forEach(r => counts[r.leader] = (counts[r.leader] || 0) + 1);
@@ -2908,13 +3013,21 @@ async function shareDeckImageToX() {
                 <div class="meta-count">${row.count}件<small>${share.toFixed(1)}%</small></div>
             </div>`;
         }).join('') || '<p class="meta-muted">対象期間の報告はありません。</p>';
-        const visible = reports.filter(r=>!selectedMetaLeader || r.leader===selectedMetaLeader).slice().sort((a,b)=>b.date.localeCompare(a.date));
+        renderMetaWeekly();
+ renderMetaAdoption(reports);
+ const visible = reports.filter(r=>!selectedMetaLeader || r.leader===selectedMetaLeader).slice().sort((a,b)=>b.date.localeCompare(a.date));
         document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? `${selectedMetaLeader} の優勝報告` : '優勝報告一覧';
-        document.getElementById('meta-reports').innerHTML = visible.map(r=>`
-            <div class="meta-report">
-                <div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${r.needsReview ? ' / 要確認' : ''}</span></div>
-                <a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>
-            </div>`).join('');
+        document.getElementById('meta-reports').innerHTML = visible.map(r=>{
+const hasDeck = metaDeckTotal(r) === 50;
+return `<div class="meta-report">
+<div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${r.needsReview ? ' / 要確認' : ''}${hasDeck ? '' : ' / レシピ未登録'}</span></div>
+<div class="meta-actions">
+${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.postId}', true)">買うもの</button>` : ''}
+${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
+<a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>
+</div>
+</div>`;
+}).join('');
     }
     renderMetaDashboard();
 
