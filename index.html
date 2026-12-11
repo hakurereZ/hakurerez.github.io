@@ -71,7 +71,6 @@
 .meta-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
 .meta-load-btn { background:#333; color:#fff; border:none; border-radius:4px; padding:7px 10px; font-weight:bold; cursor:pointer; font-size:12px; white-space:nowrap;}
 .meta-shop-btn { background:#f39c12; color:#fff; border:none; border-radius:4px; padding:7px 10px; font-weight:bold; cursor:pointer; font-size:12px; white-space:nowrap;}
-.meta-copy-btn { background:#fff; color:#333; border:1px solid #bbb; border-radius:4px; padding:6px 10px; font-weight:bold; cursor:pointer; font-size:12px;}
 .meta-adoption { background:#fbfbf7; border:1px solid #e6e2c8; border-radius:8px; padding:12px; margin:12px 0; font-size:13px; line-height:1.7;}
 .meta-adoption h3 { margin:0 0 6px; font-size:15px;}
         @media (max-width:520px){ .meta-summary{grid-template-columns:repeat(2,1fr);} .tab-btn{font-size:12px;} }
@@ -422,8 +421,8 @@
         <div id="view-meta" class="view-section">
             <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
             <div class="meta-note" id="meta-note">
-                Xで確認できたフラッグシップバトル優勝報告の試験集計です。全大会の使用率・優勝率ではありません。<br>
-                対象期間: 2026年11月11日〜12月10日 / 確認できた報告: 28件 / 最終更新: 2026年12月10日
+                フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>
+                対象期間: 2026年11月11日〜12月10日 / 優勝報告: 28件 / 最終更新: 2026年12月10日
             </div>
             <div class="meta-periods" id="meta-periods">
                 <button class="meta-period-btn active" onclick="setMetaPeriod('30d', this)">直近30日</button>
@@ -438,7 +437,6 @@
             <div class="meta-adoption" id="meta-adoption" style="display:none;"></div>
  <h3 id="meta-reports-title">優勝報告一覧</h3>
             <div id="meta-reports"></div>
-            <p class="meta-muted">※ 2026年12月2日のGirafull（42人）は青ロックスが優勝、緑ルフィが準優勝のため、優勝報告には青ロックスのみを計上しています。<br>※ 優勝デッキのレシピは、引用元X投稿と照合したうえでcardrush.media掲載のレシピを登録しています。各報告の「レシピ出典」から元ページを確認できます。</p>
         </div>
 
         <!-- みんなのデッキ画面 -->
@@ -2920,7 +2918,6 @@ lines.push(`【フラシ優勝報告 直近7日】${fmt(metaDateOffset(anchor, -
 if (ranking.length) lines.push('上位：' + ranking.slice(0, 3).map(([leader, count]) => `${leader} ${count}件`).join(' / '));
 if (rising.length) lines.push('前週より増加：' + rising.map(x => `${x.leader} +${x.diff}`).join(' / '));
 if (newcomers.length) lines.push('前週になかった優勝リーダー：' + newcomers.join(' / '));
-lines.push('※優勝率ではなく、確認できた優勝報告数の集計です。');
 return lines.join('\n');
 }
 function renderMetaWeekly() {
@@ -2930,16 +2927,7 @@ if (!META_REPORTS.length) { el.style.display = 'none'; return;}
 el.style.display = '';
 const text = buildMetaWeeklyText();
 const items = text.split('\n').slice(1).map(line => `<li>${line}</li>`).join('');
-el.innerHTML = `<h3>直近7日の要点</h3><div>${text.split('\n')[0]}</div><ul>${items}</ul><button class="meta-copy-btn" onclick="copyMetaWeeklyText()">X投稿用の文面をコピー</button>`;
-}
-function copyMetaWeeklyText() {
-const text = buildMetaWeeklyText();
-if (!text) return;
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).then(() => showToast('📋 週次レポート文面をコピーしました')).catch(() => prompt('以下の文面をコピーしてください:', text));
-} else {
-prompt('以下の文面をコピーしてください:', text);
-}
+el.innerHTML = `<h3>直近7日の要点</h3><div>${text.split('\n')[0]}</div><ul>${items}</ul>`;
 }
 function renderMetaAdoption(reports) {
 const el = document.getElementById('meta-adoption');
@@ -2963,7 +2951,7 @@ const card = masterCatalog.find(c => c.id === id);
 const name = card? card.name: id;
 const avg = (st.copies / st.decks).toFixed(1);
 return `<div>[${id}] ${name}：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）</div>`;
-}).join('') + '<div class="meta-muted">※優勝報告に紐付いたレシピだけの集計です。母数が小さいうちは参考値です。</div>';
+}).join('') + '<div class="meta-muted">※優勝レシピのみの集計です。</div>';
 }
 function loadMetaDeck(postId, openShopping) {
 const report = META_REPORTS.find(r => r.postId === postId);
@@ -2985,6 +2973,20 @@ renderDeck();
 showToast(`📂 優勝デッキ「${title}」を読み込みました`);
 if (openShopping) openShoppingModal();
 }
+function nextMetaUpdateLabel() {
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const dow = today.getDay();
+let add = (8 - dow) % 7;
+const collected = META_REPORTS.map(r => r.collectedAt).filter(Boolean).sort();
+const lastCollected = collected.length ? collected[collected.length - 1] : '';
+const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+if (add === 0 && lastCollected >= todayStr) add = 7;
+const next = new Date(today);
+next.setDate(next.getDate() + add);
+const label = (next.getMonth() + 1) + '月' + next.getDate() + '日（月）午前';
+return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
+}
  function renderMetaDashboard() {
         const reports = getMetaReports();
         const counts = {};
@@ -2996,7 +2998,7 @@ if (openShopping) openShoppingModal();
         const allDates = META_REPORTS.map(r=>r.date).sort();
         const collectedDates = META_REPORTS.map(r=>r.collectedAt).filter(Boolean).sort();
         const noteEl = document.getElementById('meta-note');
-        if (noteEl && allDates.length) noteEl.innerHTML = `Xで確認できたフラッグシップバトル優勝報告の集計です。全大会の使用率・優勝率ではありません。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 確認できた報告: ${META_REPORTS.length}件${collectedDates.length ? ' / 最終収集: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''}`;
+        if (noteEl && allDates.length) noteEl.innerHTML = `フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / 次回更新予定: ${nextMetaUpdateLabel()}`;
         document.getElementById('meta-summary').innerHTML = `
             <div class="meta-card"><b>${reports.length}件</b><span>優勝報告</span></div>
             <div class="meta-card"><b>${ranking.length}種</b><span>リーダー</span></div>
@@ -3020,7 +3022,7 @@ if (openShopping) openShoppingModal();
         document.getElementById('meta-reports').innerHTML = visible.map(r=>{
 const hasDeck = metaDeckTotal(r) === 50;
 return `<div class="meta-report">
-<div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${r.needsReview ? ' / 要確認' : ''}${hasDeck ? '' : ' / レシピ未登録'}</span></div>
+<div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
 <div class="meta-actions">
 ${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.postId}', true)">買うもの</button>` : ''}
 ${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
