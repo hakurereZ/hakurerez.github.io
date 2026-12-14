@@ -364,6 +364,9 @@
                 <div style="width: 100%;">
                     <button onclick="openShoppingModal()" style="background:#f39c12; color:#fff; border:none; border-radius:4px; font-weight:bold; width: 100%; padding: 10px; cursor:pointer; font-size:14px;">🛒 買うものリスト</button>
                 </div>
+                <div style="width: 100%; text-align: center;">
+                    <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YRHE" rel="nofollow" target="_blank" style="display:inline-block; width: 32%; box-sizing: border-box; background:#ff0211; color:#fff; border-radius:4px; font-weight:bold; padding: 10px 8px; font-size:13px; text-decoration:none; text-align:center; white-space:nowrap;">メルカリで探す</a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YRHE" alt="">
+                </div>
             </div>
 
             <!-- グラフ・カウンターの見出し -->
@@ -402,7 +405,15 @@
 <div class="admax-wrapper" style="margin-bottom: 20px;">
 <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
 <!-- admax -->
-<script src="https://adm.shinobi.jp/s/5bff6c4f384bb4107bffa0efcff733b4"></script>
+<script>
+/* PWA(standalone)ではAdMaxが配信されないため、A8バナーへ差し替える */
+window.__isPwa = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+window.__adSlot = function(admaxUrl, a8Html) {
+  if (window.__isPwa) { document.write(a8Html); }
+  else { document.write('<script src="' + admaxUrl + '"><\/script>'); }
+};
+</script>
+<script>window.__adSlot('https://adm.shinobi.jp/s/5bff6c4f384bb4107bffa0efcff733b4', '<a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">');</script>
 <!-- admax -->
 </div>
 
@@ -442,8 +453,13 @@
             <div class="admax-wrapper" style="margin: 16px 0;">
                 <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
                 <!-- admax -->
-                <script src="https://adm.shinobi.jp/s/3f7ca67f7abb7dfea7d68593bb450b18"></script>
+                <script>window.__adSlot('https://adm.shinobi.jp/s/3f7ca67f7abb7dfea7d68593bb450b18', '<a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">');</script>
                 <!-- admax -->
+            </div>
+
+            <div style="margin: 0 0 16px; text-align:center;">
+                <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" rel="nofollow" target="_blank" style="display:inline-block; width: 32%; box-sizing: border-box; background:#ff0211; color:#fff; border-radius:4px; font-weight:bold; padding: 10px 8px; font-size:13px; text-decoration:none; text-align:center; white-space:nowrap;">メルカリで探す</a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" alt="">
+                <div style="font-size: 10px; color: #999; margin-top: 4px;">※プロモーション（広告）</div>
             </div>
 
             <div class="meta-adoption" id="meta-adoption" style="display:none;"></div>
@@ -514,7 +530,7 @@
             <div class="admax-wrapper" style="margin: 16px 0;">
                 <div style="font-size: 10px; color: #999; margin-bottom: 4px;">スポンサーリンク</div>
                 <!-- admax -->
-                <script src="https://adm.shinobi.jp/s/49a4aeb2d8f484aa7ea995de6fd93cbc"></script>
+                <script>window.__adSlot('https://adm.shinobi.jp/s/49a4aeb2d8f484aa7ea995de6fd93cbc', '<a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www21.a8.net/svt/bgt?aid=261201426916&wid=001&eno=01&mid=s00000012789004009000&mc=1"></a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIGB6+F5D2WI+2QOI+NV9N5" alt="">');</script>
                 <!-- admax -->
             </div>
             <div id="dynamic-articles-container"></div>
@@ -559,6 +575,7 @@
                     </div>
                 </div>
             </div>
+
 
             <!-- 免責事項アコーディオン -->
             <div class="article-card" style="margin-top: 10px; width: 100%; text-align: left;">
@@ -664,6 +681,7 @@
             <div style="max-width: 100%; overflow: hidden;">
                 <a href="https://px.a8.net/svt/ejp?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" rel="nofollow"><img border="0" width="320" height="50" alt="" src="https://www25.a8.net/svt/bgt?aid=261201426887&wid=001&eno=01&mid=s00000012789008022000&mc=1"></a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIGB6+EO3ICY+2QOI+1BRE5D" alt="">
             </div>
+            <div style="margin-top: 10px;"><a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YRHE" rel="nofollow" target="_blank" style="display: inline-block; padding: 8px 16px; background-color: #ff0211; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: bold; border-radius: 4px;">メルカリで探す</a><img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YRHE" alt=""></div>
         </div>
     </div>
 </div>
