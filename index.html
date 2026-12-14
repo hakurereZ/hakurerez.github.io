@@ -2987,8 +2987,8 @@ const avg = (st.copies / st.decks).toFixed(1);
 return `<div>[${id}] ${name}：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）</div>`;
 }).join('') + '<div class="meta-muted">※優勝レシピのみの集計です。</div>';
 }
-function loadMetaDeck(postId, openShopping) {
-const report = META_REPORTS.find(r => r.postId === postId);
+function loadMetaDeck(key, openShopping) {
+const report = META_REPORTS.find(r => (r.reportId && r.reportId === key) || (r.postId && r.postId === key));
 if (!report || metaDeckTotal(report)!== 50) return alert('この報告のレシピはまだ登録されていません。');
 if (!masterCatalog.length) return alert('カードデータを読み込み中です。少し待ってからもう一度押してください。');
 if (deckData.length > 0 &&!confirm('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？')) return;
@@ -3050,7 +3050,7 @@ const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padSta
 if (add === 0 && lastCollected >= todayStr) add = 7;
 const next = new Date(today);
 next.setDate(next.getDate() + add);
-const label = (next.getMonth() + 1) + '月' + next.getDate() + '日（月）午前';
+const label = (next.getMonth() + 1) + '月' + next.getDate() + '日（月）午後';
 return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
 }
  function renderMetaDashboard() {
@@ -3094,9 +3094,9 @@ const hasDeck = metaDeckTotal(r) === 50;
 return `<div class="meta-report">
 <div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
 <div class="meta-actions">
-${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.postId}', true)">買うもの</button>` : ''}
+${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', true)">買うもの</button>` : ''}
 ${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
-<a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>
+${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>` : ''}
 </div>
 </div>`;
 }).join('') : '<p class="meta-muted">条件に一致する優勝報告はありません。</p>';
