@@ -2904,6 +2904,7 @@ async function shareDeckImageToX() {
  needsReview: row.needs_review === true || String(row.needs_review || '').toUpperCase() === 'TRUE',
 collectedAt: String(row.collected_at || '').trim(),
 reportId: String(row.report_id || '').trim(),
+note: String(row.note || ''),
 recipeSourceUrl: /^https:\/\/(cardrush\.media|x\.com)\//.test(String(row.recipe_source_url || ''))? String(row.recipe_source_url): '',
 deck: Array.isArray(row.deck)? row.deck.map(d => Array.isArray(d)? {id: String(d[0] || ''), count: Number(d[1]) || 0}: {id: String((d && d.id) || ''), count: Number(d && d.count) || 0}).filter(d => d.id && d.count > 0): []
         })).filter(row => row.date && row.leader);
@@ -2948,6 +2949,9 @@ return d.toISOString().slice(0,10);
    
 function metaDeckTotal(report) {
 return (report.deck || []).reduce((sum, d) => sum + d.count, 0);
+}
+function metaHasRecipe(report) {
+return metaDeckTotal(report) === 50 || !!report.recipeSourceUrl || String(report.note || '').includes('レシピ掲載（一覧表示）') || report.recipeSourceUrl === undefined;
 }
 function metaLeaderCounts(reports) {
 const counts = {};
@@ -3082,7 +3086,7 @@ return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
         const allDates = META_REPORTS.map(r=>r.date).sort();
         const collectedDates = META_REPORTS.map(r=>r.collectedAt).filter(Boolean).sort();
         const noteEl = document.getElementById('meta-note');
-        const recipeListedCount = META_REPORTS.filter(r => metaDeckTotal(r) === 50 || r.recipeSourceUrl || r.recipeSourceUrl === undefined).length;
+        const recipeListedCount = META_REPORTS.filter(r => metaHasRecipe(r)).length;
         if (noteEl && allDates.length) noteEl.innerHTML = `フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件（レシピ掲載${recipeListedCount}件）${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / 次回更新予定: ${nextMetaUpdateLabel()}<br>レシピが確認できない報告も集計には含み、一覧にはレシピ掲載分のみ表示しています。`;
         document.getElementById('meta-summary').innerHTML = `
             <div class="meta-card"><b>${reports.length}件</b><span>優勝報告</span></div>
@@ -3104,7 +3108,7 @@ return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
  renderMetaAdoption(reports);
  const leaderList = document.getElementById('meta-leader-list');
         if (leaderList) leaderList.innerHTML = [...new Set(META_REPORTS.map(r=>r.leader))].sort((a,b)=>a.localeCompare(b,'ja')).map(name=>`<option value="${name}"></option>`).join('');
-        const visible = reports.filter(r=>(metaDeckTotal(r) === 50 || r.recipeSourceUrl || r.recipeSourceUrl === undefined) && (!selectedMetaLeader || r.leader===selectedMetaLeader) && metaReportMatchesSearch(r)).slice().sort((a,b)=>b.date.localeCompare(a.date));
+        const visible = reports.filter(r=>metaHasRecipe(r) && (!selectedMetaLeader || r.leader===selectedMetaLeader) && metaReportMatchesSearch(r)).slice().sort((a,b)=>b.date.localeCompare(a.date));
         const countEl = document.getElementById('meta-search-count');
         if (countEl) countEl.textContent = (metaSearchLeader || metaSearchCard || metaSearchScale || selectedMetaLeader) ? visible.length + '件が条件に一致' : '';
         document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? `${selectedMetaLeader} の優勝報告` : '優勝報告一覧';
