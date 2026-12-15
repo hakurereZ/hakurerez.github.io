@@ -57,6 +57,7 @@
         .meta-rank-row:hover, .meta-rank-row.selected { background:#f7f7f7; }
         .meta-rank-num { font-weight:bold; text-align:center; color:#666; }
         .meta-leader-name { font-weight:bold; font-size:14px; }
+        .meta-leader-badge { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:bold; font-size:14px; line-height:1.5; text-shadow:0 1px 2px rgba(0,0,0,.35); }
         .meta-bar { height:7px; background:#eee; border-radius:999px; overflow:hidden; margin-top:5px; }
         .meta-bar-fill { height:100%; background:#333; border-radius:999px; }
         .meta-count { text-align:right; font-weight:bold; }
@@ -3075,11 +3076,23 @@ next.setDate(next.getDate() + add);
 const label = (next.getMonth() + 1) + '月' + next.getDate() + '日（月）午後';
 return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
 }
+
+function leaderBadge(name, leaderId) {
+const colors = {'赤':'#c0392b','緑':'#1e8449','青':'#2471a3','紫':'#6c3483','黒':'#2c3e50','黄':'#b7950b'};
+let cols = [];
+const master = leaderId ? masterCatalog.find(c => c.id === leaderId) : null;
+if (master && master.color) cols = [...String(master.color)].filter(ch => colors[ch]).slice(0, 2).map(ch => colors[ch]);
+if (!cols.length) { for (const ch of String(name||'')) { if (colors[ch] && cols.length < 2) cols.push(colors[ch]); else break; } }
+if (!cols.length) return `<span class="meta-leader-badge" style="background:#666;color:#fff">${name}</span>`;
+const bg = cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols[0]} 0 50%, ${cols[1]} 50% 100%)`;
+return `<span class="meta-leader-badge" style="background:${bg};color:#fff">${name}</span>`;
+}
  function renderMetaDashboard() {
         const reports = getMetaReports();
         const counts = {};
         reports.forEach(r => counts[r.leader] = (counts[r.leader] || 0) + 1);
-        const ranking = Object.entries(counts).map(([leader,count])=>({leader,count})).sort((a,b)=>b.count-a.count || a.leader.localeCompare(b.leader,'ja'));
+        const leaderIdByName = {}; reports.forEach(r => { if (r.leaderId) leaderIdByName[r.leader] = r.leaderId; });
+        const ranking = Object.entries(counts).map(([leader,count])=>({leader,count,leaderId:leaderIdByName[leader]||''})).sort((a,b)=>b.count-a.count || a.leader.localeCompare(b.leader,'ja'));
         const participantValues = reports.map(r=>r.participants).filter(v=>Number.isFinite(v));
         const med = median(participantValues);
         const latest = reports.length ? reports.map(r=>r.date).sort().slice(-1)[0] : '-';
@@ -3100,7 +3113,7 @@ return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
             const share = reports.length ? row.count / reports.length * 100 : 0;
             return `<div class="meta-rank-row ${selectedMetaLeader===row.leader?'selected':''}" onclick="selectMetaLeader(decodeURIComponent('${encodeURIComponent(row.leader)}'))">
                 <div class="meta-rank-num">${rank}</div>
-                <div><div class="meta-leader-name">${row.leader}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
+                <div><div>${leaderBadge(row.leader, row.leaderId)}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
                 <div class="meta-count">${row.count}件<small>${share.toFixed(1)}%</small></div>
             </div>`;
         }).join('') || '<p class="meta-muted">対象期間の報告はありません。</p>';
@@ -3115,7 +3128,7 @@ return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
         document.getElementById('meta-reports').innerHTML = visible.length ? visible.map(r=>{
 const hasDeck = metaDeckTotal(r) === 50;
 return `<div class="meta-report">
-<div><b>${r.leader}</b><br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
+<div>${leaderBadge(r.leader, r.leaderId)}<br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
 <div class="meta-actions">
 ${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', true)">買うもの</button>` : ''}
 ${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
