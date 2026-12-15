@@ -3063,18 +3063,7 @@ if (metaSearchCard && !metaReportMatchesCard(report, metaSearchCard)) return fal
 return true;
 }
 function nextMetaUpdateLabel() {
-const now = new Date();
-const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-const dow = today.getDay();
-let add = (8 - dow) % 7;
-const collected = META_REPORTS.map(r => r.collectedAt).filter(Boolean).sort();
-const lastCollected = collected.length ? collected[collected.length - 1] : '';
-const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-if (add === 0 && lastCollected >= todayStr) add = 7;
-const next = new Date(today);
-next.setDate(next.getDate() + add);
-const label = (next.getMonth() + 1) + '月' + next.getDate() + '日（月）午後';
-return add === 0 ? '本日' + label.slice(label.indexOf('（')) : label;
+return '毎週月曜更新';
 }
 
 function leaderBadge(name, leaderId) {
@@ -3100,7 +3089,7 @@ return `<span class="meta-leader-badge" style="background:${bg};color:#fff">${na
         const collectedDates = META_REPORTS.map(r=>r.collectedAt).filter(Boolean).sort();
         const noteEl = document.getElementById('meta-note');
         const recipeListedCount = META_REPORTS.filter(r => metaHasRecipe(r)).length;
-        if (noteEl && allDates.length) noteEl.innerHTML = `フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件（レシピ掲載${recipeListedCount}件）${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / 次回更新予定: ${nextMetaUpdateLabel()}<br>レシピが確認できない報告も集計には含み、一覧にはレシピ掲載分のみ表示しています。`;
+        if (noteEl && allDates.length) noteEl.innerHTML = `フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件（レシピ掲載${recipeListedCount}件）${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / ${nextMetaUpdateLabel()}<br>レシピが確認できない報告も集計には含み、一覧にはレシピ掲載分のみ表示しています。`;
         document.getElementById('meta-summary').innerHTML = `
             <div class="meta-card"><b>${reports.length}件</b><span>優勝報告</span></div>
             <div class="meta-card"><b>${ranking.length}種</b><span>リーダー</span></div>
