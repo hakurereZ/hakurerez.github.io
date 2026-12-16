@@ -20,6 +20,8 @@
     <meta property="og:description" content="サクサク動くワンピカード非公式デッキビルダー＆買い物リスト作成ツール！スマホのホーム画面に追加(PWA)でネイティブアプリのように使えます。">
     <meta property="og:image" content="https://hakurerez.github.io/icon.png">
     <meta name="twitter:card" content="summary">
+    <link rel="alternate" hreflang="ja" href="https://hakurerez.github.io/?lang=ja">
+    <link rel="alternate" hreflang="en" href="https://hakurerez.github.io/?lang=en">
     
     <!-- PWA用の設定 -->
     <link rel="manifest" href="manifest.json">
@@ -40,7 +42,8 @@
         
         /* 上部タブ切り替えメニュー UI */
         .tab-bar { display: flex; width: 100%; border-bottom: 2px solid #333; margin-bottom: 15px; position: sticky; top: 0; background: #fff; z-index: 5; }
-        .tab-btn { flex: 1; padding: 12px 0; text-align: center; cursor: pointer; font-weight: bold; font-size: 14px; border: none; background: #eee; color: #777; outline: none; }
+        .tab-btn { flex: 1; padding: 8px 0; text-align: center; cursor: pointer; font-weight: bold; font-size: 14px; line-height: 1.15; border: none; background: #eee; color: #777; outline: none; }
+        .tab-btn-sub { display: block; font-size: 10px; font-weight: normal; letter-spacing: .02em; }
         .tab-btn.active { background: #333; color: #fff; }
         
 
@@ -300,7 +303,7 @@
     <!-- タブ切り替えボタン -->
     <div class="tab-bar">
         <button class="tab-btn active" id="btn-tab-deck" onclick="switchTab('deck')">デッキ構築</button>
-        <button class="tab-btn" id="btn-tab-meta" onclick="switchTab('meta')">環境</button>
+        <button class="tab-btn" id="btn-tab-meta" onclick="switchTab('meta')">環境<span class="tab-btn-sub">Metagame</span></button>
         <button class="tab-btn" id="btn-tab-community" onclick="switchTab('community')">みんなのデッキ</button>
         <button class="tab-btn" id="btn-tab-content" onclick="switchTab('content')">読み物</button>
     </div>
@@ -435,6 +438,9 @@ window.__adSlot = function(admaxUrl, a8Html) {
 
         <!-- 環境ダッシュボード画面 -->
         <div id="view-meta" class="view-section">
+    <div id="language-switch" style="background:#1565c0;color:#fff;text-align:center;padding:10px 8px;font-size:16px;font-weight:bold;width:50%;margin:8px auto;border-radius:6px;box-sizing:border-box;">
+        <a href="?lang=en" style="color:#fff;text-decoration:none;display:block;">🌐 View in English<br><span style="font-size:13px;font-weight:normal;">Japan Flagship Metagame</span></a>
+    </div>
             <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
             <div class="meta-note" id="meta-note">
                 フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>
@@ -2893,6 +2899,63 @@ async function shareDeckImageToX() {
     let metaSearchLeader = '';
     let metaSearchCard = '';
     let metaSearchScale = 0;
+    const META_LANG = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ja';
+    const META_LEADER_EN = {
+        'OP15-058':'Purple Enel','OP17-058':'Purple Kaido','OP18-060':'Purple/Black Gunko',
+        'OP17-020':'Green Shanks','OP18-022':'Green Luffy','OP18-021':'Green/Purple Franky',
+        'EB05-010':'Green/Yellow Robin','OP14-001':'Red Law','OP10-003':'Red/Purple Sugar',
+        'ST10-002':'Red/Purple Luffy','OP13-001':'Red/Green Luffy','ST30-001':'Red/Green Luffy & Ace',
+        'OP13-002':'Red/Blue Ace','OP13-004':'Red/Black Sabo','OP09-042':'Blue Buggy',
+        'OP17-039':'Blue Rocks','OP16-022':'Blue/Green Luffy','OP14-041':'Blue/Yellow Hancock',
+        'OP05-098':'Yellow Enel','OP09-081':'Black Teach','OP12-081':'Black/Yellow Koala',
+        'OP18-079':'Black/Yellow Spandam'
+    };
+    function metaT(ja, en) { return META_LANG === 'en' ? en : ja; }
+    function metaLeaderLabel(name, leaderId) {
+        if (META_LANG !== 'en') return name;
+        return META_LEADER_EN[leaderId] || name;
+    }
+    function applyMetaLanguage() {
+        const metaView = document.getElementById('view-meta');
+        if (!metaView) return;
+        const languageSwitch = document.getElementById('language-switch');
+        if (languageSwitch) {
+            const params = new URLSearchParams(window.location.search);
+            params.set('lang', META_LANG === 'en' ? 'ja' : 'en');
+            const href = '?' + params.toString();
+            if (META_LANG === 'en') {
+                languageSwitch.innerHTML = '<a href="' + href + '" style="color:#fff;text-decoration:none;display:block;">🌐 日本語に戻る</a>';
+            } else {
+                const link = languageSwitch.querySelector('a'); if (link) link.href = href;
+            }
+        }
+        if (META_LANG !== 'en') return;
+        document.documentElement.lang = 'en';
+        document.title = 'OPCGvault - Japan Flagship Metagame';
+        const tab = document.getElementById('btn-tab-meta'); if (tab) tab.innerHTML = 'Metagame<span class="tab-btn-sub">環境</span>';
+        const deckTab = document.getElementById('btn-tab-deck'); if (deckTab) deckTab.textContent = 'Deck Builder';
+        const communityTab = document.getElementById('btn-tab-community'); if (communityTab) communityTab.textContent = 'Community Decks';
+        const contentTab = document.getElementById('btn-tab-content'); if (contentTab) contentTab.textContent = 'Articles';
+        const pwaBanner = document.getElementById('pwa-install-banner'); if (pwaBanner) pwaBanner.style.display = 'none';
+        const loading = document.getElementById('loading-status'); if (loading) loading.textContent = 'Loading data...';
+        metaView.querySelectorAll('div').forEach(el => {
+            if (el.textContent.trim() === 'スポンサーリンク') el.textContent = 'Sponsored';
+            if (el.textContent.trim() === '※プロモーション（広告）') el.textContent = 'Promotion';
+        });
+        const ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.content = 'OPCGvault - Japan Flagship Metagame';
+        const ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.content = 'Reported Flagship Battle wins and winning deck recipes from Japan, updated every Monday.';
+        const h2 = metaView.querySelector('h2'); if (h2) h2.textContent = 'Japan Flagship Winning Reports';
+        const periods = metaView.querySelectorAll('.meta-period-btn');
+        ['Last 30 days','Last 7 days','After restriction update','Before restriction update'].forEach((label,i)=>{ if(periods[i]) periods[i].textContent=label; });
+        const headings = metaView.querySelectorAll('h3');
+        if (headings[0]) headings[0].textContent = 'Winning reports by leader';
+        const leaderInput = document.getElementById('meta-search-leader'); if (leaderInput) leaderInput.placeholder = 'Search by leader';
+        const cardInput = document.getElementById('meta-search-card'); if (cardInput) cardInput.placeholder = 'Search by card name or ID';
+        const scale = document.getElementById('meta-search-scale');
+        if (scale) ['Event size: All','16+ players','32+ players'].forEach((label,i)=>{ if(scale.options[i]) scale.options[i].textContent=label; });
+        const clear = metaView.querySelector('.meta-clear-btn'); if (clear) clear.textContent = 'Clear';
+        metaView.querySelectorAll('a').forEach(a=>{ if(a.textContent.trim()==='メルカリで探す') a.textContent='Search on Mercari'; });
+    }
 
     function applyMetaReports(rows) {
         const normalized = rows.map(row => ({
@@ -2971,10 +3034,10 @@ const rising = ranking.map(([leader, count]) => ({leader, count, diff: count - (
 const newcomers = ranking.filter(([leader]) =>!prevCounts[leader]).map(([leader]) => leader);
 const fmt = d => d.slice(5).replace('-', '/');
 const lines = [];
-lines.push(`【フラシ優勝報告 直近7日】${fmt(metaDateOffset(anchor, -6))}〜${fmt(anchor)}：${thisWeek.length}件（前週${prevWeek.length}件）`);
-if (ranking.length) lines.push('上位：' + ranking.slice(0, 3).map(([leader, count]) => `${leader} ${count}件`).join(' / '));
-if (rising.length) lines.push('前週より増加：' + rising.map(x => `${x.leader} +${x.diff}`).join(' / '));
-if (newcomers.length) lines.push('前週になかった優勝リーダー：' + newcomers.join(' / '));
+lines.push(metaT(`【フラシ優勝報告 直近7日】${fmt(metaDateOffset(anchor, -6))}〜${fmt(anchor)}：${thisWeek.length}件（前週${prevWeek.length}件）`, `[Japan Flagship Winning Reports: Last 7 Days] ${fmt(metaDateOffset(anchor, -6))}-${fmt(anchor)}: ${thisWeek.length} reports (previous week: ${prevWeek.length})`));
+if (ranking.length) lines.push(metaT('上位：' + ranking.slice(0, 3).map(([leader, count]) => `${leader} ${count}件`).join(' / '), 'Top leaders: ' + ranking.slice(0, 3).map(([leader, count]) => `${metaLeaderLabel(leader, (thisWeek.find(r=>r.leader===leader)||{}).leaderId)} ${count}`).join(' / ')));
+if (rising.length) lines.push(metaT('前週より増加：' + rising.map(x => `${x.leader} +${x.diff}`).join(' / '), 'Up from last week: ' + rising.map(x => `${metaLeaderLabel(x.leader, (thisWeek.find(r=>r.leader===x.leader)||{}).leaderId)} +${x.diff}`).join(' / ')));
+if (newcomers.length) lines.push(metaT('前週になかった優勝リーダー：' + newcomers.join(' / '), 'New winning leaders: ' + newcomers.map(leader => metaLeaderLabel(leader, (thisWeek.find(r=>r.leader===leader)||{}).leaderId)).join(' / ')));
 return lines.join('\n');
 }
 function renderMetaWeekly() {
@@ -2984,7 +3047,7 @@ if (!META_REPORTS.length) { el.style.display = 'none'; return;}
 el.style.display = '';
 const text = buildMetaWeeklyText();
 const items = text.split('\n').slice(1).map(line => `<li>${line}</li>`).join('');
-el.innerHTML = `<h3>直近7日の要点</h3><div>${text.split('\n')[0]}</div><ul>${items}</ul>`;
+el.innerHTML = `<h3>${metaT('直近7日の要点','Last 7 days at a glance')}</h3><div>${text.split('\n')[0]}</div><ul>${items}</ul>`;
 }
 function renderMetaAdoption(reports) {
 const el = document.getElementById('meta-adoption');
@@ -3003,31 +3066,31 @@ stats[d.id].copies += d.count;
 });
 const rows = Object.entries(stats).sort((a, b) => b[1].decks - a[1].decks || b[1].copies - a[1].copies).slice(0, 10);
 el.style.display = '';
-el.innerHTML = `<h3>${selectedMetaLeader} の定番カード（レシピ${withDeck.length}件から集計）</h3>` + rows.map(([id, st]) => {
+el.innerHTML = `<h3>${metaT(`${selectedMetaLeader} の定番カード（レシピ${withDeck.length}件から集計）`, `Common cards in ${metaLeaderLabel(selectedMetaLeader, (withDeck[0]||{}).leaderId)} decks (${withDeck.length} recipes)`)}</h3>` + rows.map(([id, st]) => {
 const card = masterCatalog.find(c => c.id === id);
 const name = card? card.name: id;
 const avg = (st.copies / st.decks).toFixed(1);
-return `<div>[${id}] ${name}：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）</div>`;
-}).join('') + '<div class="meta-muted">※優勝レシピのみの集計です。</div>';
+return `<div>[${id}] ${name}${metaT(`：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）`, `: in ${st.decks}/${withDeck.length} decks (avg. ${avg} copies)`)}</div>`;
+}).join('') + metaT('<div class="meta-muted">※優勝レシピのみの集計です。</div>','<div class="meta-muted">Based only on reported winning recipes. Card names are shown in Japanese.</div>');
 }
 function loadMetaDeck(key, openShopping) {
 const report = META_REPORTS.find(r => (r.reportId && r.reportId === key) || (r.postId && r.postId === key));
-if (!report || metaDeckTotal(report)!== 50) return alert('この報告のレシピはまだ登録されていません。');
-if (!masterCatalog.length) return alert('カードデータを読み込み中です。少し待ってからもう一度押してください。');
-if (deckData.length > 0 &&!confirm('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？')) return;
+if (!report || metaDeckTotal(report)!== 50) return alert(metaT('この報告のレシピはまだ登録されていません。','The recipe for this report has not been registered yet.'));
+if (!masterCatalog.length) return alert(metaT('カードデータを読み込み中です。少し待ってからもう一度押してください。','Card data is still loading. Please wait a moment and try again.'));
+if (deckData.length > 0 &&!confirm(metaT('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？','Your current deck will be overwritten.\n(Save it first if needed.)\n\nLoad this winning deck?'))) return;
 const entries = [];
 if (report.leaderId) entries.push({id: report.leaderId, count: 1});
 report.deck.forEach(d => entries.push({id: d.id, count: d.count}));
 const hydrated = hydrateCards(entries);
 const total = hydrated.reduce((sum, c) => sum + c.count, 0);
-if (total!== entries.reduce((sum, c) => sum + c.count, 0)) return alert('カードマスターにないカードが含まれているため、読み込みを中止しました。');
+if (total!== entries.reduce((sum, c) => sum + c.count, 0)) return alert(metaT('カードマスターにないカードが含まれているため、読み込みを中止しました。','Loading was cancelled because the recipe contains a card not found in the card database.'));
 deckData = hydrated;
-const title = `${report.leader} フラシ優勝 ${report.date.slice(5).replace('-', '/')}`;
+const title = metaT(`${report.leader} フラシ優勝 ${report.date.slice(5).replace('-', '/')}`, `${metaLeaderLabel(report.leader, report.leaderId)} Flagship Winner ${report.date.slice(5).replace('-', '/')}`);
 document.getElementById('persistent-deck-name').value = title;
 document.getElementById('deck-name-input').value = title;
 switchTab('deck');
 renderDeck();
-showToast(`📂 優勝デッキ「${title}」を読み込みました`);
+showToast(metaT(`📂 優勝デッキ「${title}」を読み込みました`, `📂 Loaded winning deck: ${title}`));
 if (openShopping) openShoppingModal();
 }
 function setMetaSearch(kind, value) {
@@ -3057,13 +3120,13 @@ return card && metaNormalizeText(card.name).includes(q);
 });
 }
 function metaReportMatchesSearch(report) {
-if (metaSearchLeader && !metaNormalizeText(report.leader).includes(metaNormalizeText(metaSearchLeader))) return false;
+if (metaSearchLeader && !metaNormalizeText(report.leader).includes(metaNormalizeText(metaSearchLeader)) && !metaNormalizeText(metaLeaderLabel(report.leader, report.leaderId)).includes(metaNormalizeText(metaSearchLeader))) return false;
 if (metaSearchScale && !(report.participants >= metaSearchScale)) return false;
 if (metaSearchCard && !metaReportMatchesCard(report, metaSearchCard)) return false;
 return true;
 }
 function nextMetaUpdateLabel() {
-return '毎週月曜更新';
+return metaT('毎週月曜更新','Updated every Monday');
 }
 
 function leaderBadge(name, leaderId) {
@@ -3089,12 +3152,12 @@ return `<span class="meta-leader-badge" style="background:${bg};color:#fff">${na
         const collectedDates = META_REPORTS.map(r=>r.collectedAt).filter(Boolean).sort();
         const noteEl = document.getElementById('meta-note');
         const recipeListedCount = META_REPORTS.filter(r => metaHasRecipe(r)).length;
-        if (noteEl && allDates.length) noteEl.innerHTML = `フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件（レシピ掲載${recipeListedCount}件）${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / ${nextMetaUpdateLabel()}<br>レシピが確認できない報告も集計には含み、一覧にはレシピ掲載分のみ表示しています。`;
+        if (noteEl && allDates.length) noteEl.innerHTML = metaT(`フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>対象期間: ${allDates[0].replaceAll('-','/')}〜${allDates[allDates.length-1].replaceAll('-','/')} / 優勝報告: ${META_REPORTS.length}件（レシピ掲載${recipeListedCount}件）${collectedDates.length ? ' / 最終更新: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / ${nextMetaUpdateLabel()}<br>レシピが確認できない報告も集計には含み、一覧にはレシピ掲載分のみ表示しています。`, `Unofficial tracker of reported Flagship Battle wins in Japan. This is not a win rate across all events. The deck builder and card names are currently in Japanese.<br>Period: ${allDates[0].replaceAll('-','/')}-${allDates[allDates.length-1].replaceAll('-','/')} / Winning reports: ${META_REPORTS.length} (${recipeListedCount} with recipes)${collectedDates.length ? ' / Last updated: ' + collectedDates[collectedDates.length-1].replaceAll('-','/') : ''} / ${nextMetaUpdateLabel()}<br>Reports without a confirmed recipe are included in the totals, but only reports with recipes are listed below.`);
         document.getElementById('meta-summary').innerHTML = `
-            <div class="meta-card"><b>${reports.length}件</b><span>優勝報告</span></div>
-            <div class="meta-card"><b>${ranking.length}種</b><span>リーダー</span></div>
-            <div class="meta-card"><b>${med === null ? '-' : med + '人'}</b><span>参加人数中央値</span></div>
-            <div class="meta-card"><b>${latest.slice(5).replace('-','/')}</b><span>最新報告日</span></div>`;
+            <div class="meta-card"><b>${reports.length}${metaT('件','')}</b><span>${metaT('優勝報告','Winning reports')}</span></div>
+            <div class="meta-card"><b>${ranking.length}${metaT('種','')}</b><span>${metaT('リーダー','Leaders')}</span></div>
+            <div class="meta-card"><b>${med === null ? '-' : med + metaT('人','')}</b><span>${metaT('参加人数中央値','Median players')}</span></div>
+            <div class="meta-card"><b>${latest.slice(5).replace('-','/')}</b><span>${metaT('最新報告日','Latest report')}</span></div>`;
         let rank = 0, prevCount = null;
         document.getElementById('meta-ranking').innerHTML = ranking.map((row,index)=>{
             if (row.count !== prevCount) rank = index + 1;
@@ -3102,33 +3165,35 @@ return `<span class="meta-leader-badge" style="background:${bg};color:#fff">${na
             const share = reports.length ? row.count / reports.length * 100 : 0;
             return `<div class="meta-rank-row ${selectedMetaLeader===row.leader?'selected':''}" onclick="selectMetaLeader(decodeURIComponent('${encodeURIComponent(row.leader)}'))">
                 <div class="meta-rank-num">${rank}</div>
-                <div><div>${leaderBadge(row.leader, row.leaderId)}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
-                <div class="meta-count">${row.count}件<small>${share.toFixed(1)}%</small></div>
+                <div><div>${leaderBadge(metaLeaderLabel(row.leader, row.leaderId), row.leaderId)}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
+                <div class="meta-count">${row.count}${metaT('件','')}<small>${share.toFixed(1)}%</small></div>
             </div>`;
-        }).join('') || '<p class="meta-muted">対象期間の報告はありません。</p>';
+        }).join('') || `<p class="meta-muted">${metaT('対象期間の報告はありません。','No reports in this period.')}</p>`;
         renderMetaWeekly();
  renderMetaAdoption(reports);
  const leaderList = document.getElementById('meta-leader-list');
-        if (leaderList) leaderList.innerHTML = [...new Set(META_REPORTS.map(r=>r.leader))].sort((a,b)=>a.localeCompare(b,'ja')).map(name=>`<option value="${name}"></option>`).join('');
+        if (leaderList) leaderList.innerHTML = [...new Map(META_REPORTS.map(r=>[r.leader, metaLeaderLabel(r.leader, r.leaderId)])).values()].sort((a,b)=>a.localeCompare(b, META_LANG === 'en' ? 'en' : 'ja')).map(name=>`<option value="${name}"></option>`).join('');
         const visible = reports.filter(r=>metaHasRecipe(r) && (!selectedMetaLeader || r.leader===selectedMetaLeader) && metaReportMatchesSearch(r)).slice().sort((a,b)=>b.date.localeCompare(a.date));
         const countEl = document.getElementById('meta-search-count');
-        if (countEl) countEl.textContent = (metaSearchLeader || metaSearchCard || metaSearchScale || selectedMetaLeader) ? visible.length + '件が条件に一致' : '';
-        document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? `${selectedMetaLeader} の優勝報告` : '優勝報告一覧';
+        if (countEl) countEl.textContent = (metaSearchLeader || metaSearchCard || metaSearchScale || selectedMetaLeader) ? visible.length + metaT('件が条件に一致',' matching reports') : '';
+        document.getElementById('meta-reports-title').textContent = selectedMetaLeader ? metaT(`${selectedMetaLeader} の優勝報告`, `${metaLeaderLabel(selectedMetaLeader, (META_REPORTS.find(r=>r.leader===selectedMetaLeader)||{}).leaderId)} winning reports`) : metaT('優勝報告一覧','Winning reports');
         document.getElementById('meta-reports').innerHTML = visible.length ? visible.map(r=>{
 const hasDeck = metaDeckTotal(r) === 50;
 return `<div class="meta-report">
-<div>${leaderBadge(r.leader, r.leaderId)}<br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+'人参加' : '参加人数不明'}${hasDeck ? '' : ' / レシピ準備中'}</span></div>
+<div>${leaderBadge(metaLeaderLabel(r.leader, r.leaderId), r.leaderId)}<br><span class="meta-muted">${r.date.replaceAll('-','/')} / ${r.participants ? r.participants+metaT('人参加',' players') : metaT('参加人数不明','Players unknown')}${hasDeck ? '' : metaT(' / レシピ準備中',' / Recipe pending')}</span></div>
 <div class="meta-actions">
-${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', true)">買うもの</button>` : ''}
-${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
-${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>` : ''}
+${hasDeck ? `<button class="meta-load-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', false)">${metaT('デッキ読込','Load deck')}</button><button class="meta-shop-btn" onclick="loadMetaDeck('${r.reportId || r.postId}', true)">${metaT('買うもの','Shopping list')}</button>` : ''}
+${r.recipeSourceUrl ? `<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">${metaT('レシピ出典','Recipe source')}</a>` : ''}
+${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">${metaT('Xで見る','View on X')}</a>` : ''}
 </div>
 </div>`;
-}).join('') : '<p class="meta-muted">条件に一致する優勝報告はありません。</p>';
+}).join('') : `<p class="meta-muted">${metaT('条件に一致する優勝報告はありません。','No winning reports match these filters.')}</p>`;
     }
+    applyMetaLanguage();
     renderMetaDashboard();
 
     initApp();
+    if (META_LANG === 'en') switchTab('meta');
 </script>
 </body>
 </html>
