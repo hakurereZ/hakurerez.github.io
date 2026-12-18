@@ -442,6 +442,12 @@ window.__adSlot = function(admaxUrl, a8Html) {
         <a href="?lang=en" style="color:#fff;text-decoration:none;display:block;">🌐 View in English<br><span style="font-size:13px;font-weight:normal;">Japan Flagship Metagame</span></a>
     </div>
             <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
+            <a id="leader-pages-banner" href="/meta/" style="display:block;margin:12px 0 16px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#0d2b52,#1565c0);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(21,101,192,.35);">
+                <div id="leader-pages-banner-kicker" style="font-size:12px;font-weight:bold;letter-spacing:.08em;color:#ffd54f;">NEW｜リーダー別ページ</div>
+                <div id="leader-pages-banner-title" style="font-size:17px;font-weight:bold;margin:4px 0 6px;">気になるリーダーの優勝レシピをチェック</div>
+                <div id="leader-pages-banner-desc" style="font-size:13px;line-height:1.6;color:#e3f2fd;">定番カード・最新の優勝レシピ・デッキ読込まで、リーダーごとにまとめました。</div>
+                <div id="leader-pages-banner-btn" style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#1565c0;font-weight:bold;font-size:14px;">全リーダーを見る →</div>
+            </a>
             <div class="meta-note" id="meta-note">
                 フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>
                 対象期間: 2026年11月11日〜12月10日 / 優勝報告: 28件 / 最終更新: 2026年12月10日
@@ -454,10 +460,10 @@ window.__adSlot = function(admaxUrl, a8Html) {
             </div>
             <div class="meta-weekly" id="meta-weekly"></div>
  <div class="meta-summary" id="meta-summary"></div>
-            <h3>リーダー別 優勝報告数</h3>
+            <h3>リーダー別 優勝報告数 <span id="meta-ranking-hint" style="font-size:12px;color:#1565c0;font-weight:bold;">リーダー名タップで詳細へ</span></h3>
             <div id="meta-ranking"></div>
             <div style="margin:12px 0 4px;text-align:center;">
-                <a href="/meta/" style="display:inline-block;padding:10px 18px;border:1px solid #1565c0;border-radius:6px;color:#1565c0;font-weight:bold;text-decoration:none;">リーダー別の優勝レシピ一覧を見る →</a>
+                <a href="/meta/" style="display:block;padding:14px 18px;border-radius:10px;background:#1565c0;color:#fff;font-weight:bold;font-size:16px;text-decoration:none;box-shadow:0 3px 10px rgba(21,101,192,.3);">リーダー別の優勝レシピ一覧を見る →</a>
             </div>
             <!-- 忍者AdMax 広告枠 -->
             <div class="admax-wrapper" style="margin: 16px 0;">
@@ -2915,6 +2921,11 @@ async function shareDeckImageToX() {
         'OP18-079':'Black/Yellow Spandam'
     };
     function metaT(ja, en) { return META_LANG === 'en' ? en : ja; }
+    function metaLeaderPageUrl(leaderId) {
+        const en = META_LEADER_EN[leaderId];
+        if (!en || !leaderId) return '';
+        return '/meta/' + en.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '-' + leaderId.toLowerCase() + '/';
+    }
     function metaLeaderLabel(name, leaderId) {
         if (META_LANG !== 'en') return name;
         return META_LEADER_EN[leaderId] || name;
@@ -2948,11 +2959,18 @@ async function shareDeckImageToX() {
         });
         const ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.content = 'OPCGvault - Japan Flagship Metagame';
         const ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.content = 'Reported Flagship Battle wins and winning deck recipes from Japan, updated every Monday.';
+        const lpBanner = document.getElementById('leader-pages-banner');
+        if (lpBanner) {
+            document.getElementById('leader-pages-banner-kicker').textContent = 'NEW | Leader pages';
+            document.getElementById('leader-pages-banner-title').textContent = 'Check winning recipes by leader';
+            document.getElementById('leader-pages-banner-desc').textContent = 'Common cards, latest winning recipes and deck loading for each leader (pages in Japanese).';
+            document.getElementById('leader-pages-banner-btn').textContent = 'View all leaders →';
+        }
         const h2 = metaView.querySelector('h2'); if (h2) h2.textContent = 'Japan Flagship Winning Reports';
         const periods = metaView.querySelectorAll('.meta-period-btn');
         ['Last 30 days','Last 7 days','After restriction update','Before restriction update'].forEach((label,i)=>{ if(periods[i]) periods[i].textContent=label; });
         const headings = metaView.querySelectorAll('h3');
-        if (headings[0]) headings[0].textContent = 'Winning reports by leader';
+        if (headings[0]) headings[0].innerHTML = 'Winning reports by leader <span style="font-size:12px;color:#1565c0;font-weight:bold;">Tap a leader for details</span>';
         const leaderInput = document.getElementById('meta-search-leader'); if (leaderInput) leaderInput.placeholder = 'Search by leader';
         const cardInput = document.getElementById('meta-search-card'); if (cardInput) cardInput.placeholder = 'Search by card name or ID';
         const scale = document.getElementById('meta-search-scale');
@@ -3209,7 +3227,7 @@ return `<span class="meta-leader-badge" style="background:${bg};color:#fff">${na
             const share = reports.length ? row.count / reports.length * 100 : 0;
             return `<div class="meta-rank-row ${selectedMetaLeader===row.leader?'selected':''}" onclick="selectMetaLeader(decodeURIComponent('${encodeURIComponent(row.leader)}'))">
                 <div class="meta-rank-num">${rank}</div>
-                <div><div>${leaderBadge(metaLeaderLabel(row.leader, row.leaderId), row.leaderId)}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
+                <div><div>${metaLeaderPageUrl(row.leaderId) ? `<a href="${metaLeaderPageUrl(row.leaderId)}" onclick="event.stopPropagation()" title="${metaT('リーダー別ページを見る','View leader page')}" style="text-decoration:none;">${leaderBadge(metaLeaderLabel(row.leader, row.leaderId), row.leaderId)}<span style="color:#1565c0;font-weight:bold;margin-left:4px;">›</span></a>` : leaderBadge(metaLeaderLabel(row.leader, row.leaderId), row.leaderId)}</div><div class="meta-bar"><div class="meta-bar-fill" style="width:${share.toFixed(1)}%"></div></div></div>
                 <div class="meta-count">${row.count}${metaT('件','')}<small>${share.toFixed(1)}%</small></div>
             </div>`;
         }).join('') || `<p class="meta-muted">${metaT('対象期間の報告はありません。','No reports in this period.')}</p>`;
