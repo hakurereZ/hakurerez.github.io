@@ -324,8 +324,8 @@ ${NINJA_AD}
 ${latestRecipes.length ? latestRecipes.map(r=>reportHtml(r,leader)).join('') : '<p>レシピ掲載はまだありません。優勝報告の集計には含まれています。</p>'}
 ${latestRecipes.filter(r=>r.deck.length).slice(0,3).map(r=>deckDetails(r,cards)).join('')}
 </section>
-${MERCARI_AD}
 <nav class="card" aria-label="他のリーダー"><h2>他のリーダーの優勝報告</h2><div class="chips">${otherLinks}</div></nav>
+${MERCARI_AD}
 </article>`;
     files.set(`meta/${leader.slug}/index.html`,shell({title,description,canonical,noindex:!leader.indexable,ogImage:image,body}));
   }
