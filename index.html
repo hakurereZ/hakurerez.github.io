@@ -1178,6 +1178,7 @@ window.__adSlot = function(admaxUrl, a8Html) {
 initRegulationSelect();
 renderDeck();
 if (typeof renderMetaDashboard === 'function') renderMetaDashboard();
+if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     }
 
     function toggleArticle(element) {
@@ -3073,17 +3074,17 @@ const avg = (st.copies / st.decks).toFixed(1);
 return `<div>[${id}] ${name}${metaT(`：${st.decks}/${withDeck.length}デッキ採用（平均${avg}枚）`, `: in ${st.decks}/${withDeck.length} decks (avg. ${avg} copies)`)}</div>`;
 }).join('') + metaT('<div class="meta-muted">※優勝レシピのみの集計です。</div>','<div class="meta-muted">Based only on reported winning recipes. Card names are shown in Japanese.</div>');
 }
-function loadMetaDeck(key, openShopping) {
+function loadMetaDeck(key, openShopping, options = {}) {
 const report = META_REPORTS.find(r => (r.reportId && r.reportId === key) || (r.postId && r.postId === key));
-if (!report || metaDeckTotal(report)!== 50) return alert(metaT('この報告のレシピはまだ登録されていません。','The recipe for this report has not been registered yet.'));
-if (!masterCatalog.length) return alert(metaT('カードデータを読み込み中です。少し待ってからもう一度押してください。','Card data is still loading. Please wait a moment and try again.'));
-if (deckData.length > 0 &&!confirm(metaT('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？','Your current deck will be overwritten.\n(Save it first if needed.)\n\nLoad this winning deck?'))) return;
+if (!report || metaDeckTotal(report)!== 50) { alert(metaT('この報告のレシピはまだ登録されていません。','The recipe for this report has not been registered yet.')); return false; }
+if (!masterCatalog.length) { alert(metaT('カードデータを読み込み中です。少し待ってからもう一度押してください。','Card data is still loading. Please wait a moment and try again.')); return false; }
+if (!options.skipConfirm && deckData.length > 0 &&!confirm(metaT('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？','Your current deck will be overwritten.\n(Save it first if needed.)\n\nLoad this winning deck?'))) return false;
 const entries = [];
 if (report.leaderId) entries.push({id: report.leaderId, count: 1});
 report.deck.forEach(d => entries.push({id: d.id, count: d.count}));
 const hydrated = hydrateCards(entries);
 const total = hydrated.reduce((sum, c) => sum + c.count, 0);
-if (total!== entries.reduce((sum, c) => sum + c.count, 0)) return alert(metaT('カードマスターにないカードが含まれているため、読み込みを中止しました。','Loading was cancelled because the recipe contains a card not found in the card database.'));
+if (total!== entries.reduce((sum, c) => sum + c.count, 0)) { alert(metaT('カードマスターにないカードが含まれているため、読み込みを中止しました。','Loading was cancelled because the recipe contains a card not found in the card database.')); return false; }
 deckData = hydrated;
 const title = metaT(`${report.leader} フラシ優勝 ${report.date.slice(5).replace('-', '/')}`, `${metaLeaderLabel(report.leader, report.leaderId)} Flagship Winner ${report.date.slice(5).replace('-', '/')}`);
 document.getElementById('persistent-deck-name').value = title;
@@ -3092,6 +3093,46 @@ switchTab('deck');
 renderDeck();
 showToast(metaT(`📂 優勝デッキ「${title}」を読み込みました`, `📂 Loaded winning deck: ${title}`));
 if (openShopping) openShoppingModal();
+window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({ event: 'leader_deck_load_success', leader_id: report.leaderId || '', report_id: report.reportId || '' });
+return true;
+}
+let metaReportParamHandled = false;
+let metaReportParamTimer = null;
+function handleMetaReportParam() {
+    if (metaReportParamHandled) return;
+    const reportId = new URLSearchParams(window.location.search).get('meta_report');
+    if (!reportId || !masterCatalog.length || !META_REPORTS.length) return;
+    const report = META_REPORTS.find(r => r.reportId === reportId);
+    switchTab('meta');
+    if (!report || metaDeckTotal(report) !== 50) {
+        // キャッシュ適用時点では未収録でも、最新データ適用後に見つかる場合がある。
+        if (!metaReportParamTimer) {
+            metaReportParamTimer = setTimeout(() => {
+                metaReportParamTimer = null;
+                if (metaReportParamHandled) return;
+                if (new URLSearchParams(window.location.search).get('meta_report') !== reportId) return;
+                const latest = META_REPORTS.find(r => r.reportId === reportId);
+                if (latest && metaDeckTotal(latest) === 50) { handleMetaReportParam(); return; }
+                metaReportParamHandled = true;
+                const url = new URL(window.location.href);
+                url.searchParams.delete('meta_report');
+                history.replaceState(null, '', url.pathname + url.search + url.hash);
+                alert(metaT('指定された優勝レシピが見つかりませんでした。環境タブで最新の優勝報告を確認してください。', 'The requested winning recipe was not found. Please check the latest reports in the Metagame tab.'));
+            }, 8000);
+        }
+        return;
+    }
+    metaReportParamHandled = true;
+    if (metaReportParamTimer) { clearTimeout(metaReportParamTimer); metaReportParamTimer = null; }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('meta_report');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    selectedMetaLeader = report.leader;
+    renderMetaDashboard();
+    const overwriteNote = deckData.length > 0 ? metaT('\n現在の構築中のデッキは上書きされます。', '\nYour current deck will be overwritten.') : '';
+    const ok = confirm(metaT(`${report.leader} の優勝デッキ（${report.date.replaceAll('-', '/')}）を読み込みますか？${overwriteNote}`, `Load this ${metaLeaderLabel(report.leader, report.leaderId)} winning deck (${report.date.replaceAll('-', '/')})?${overwriteNote}`));
+    if (ok) loadMetaDeck(report.reportId, false, { skipConfirm: true });
 }
 function setMetaSearch(kind, value) {
 if (kind === 'leader') metaSearchLeader = String(value || '').trim();
@@ -3193,7 +3234,7 @@ ${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status
     renderMetaDashboard();
 
     initApp();
-    if (META_LANG === 'en') switchTab('meta');
+    if (META_LANG === 'en' || new URLSearchParams(window.location.search).get('tab') === 'meta') switchTab('meta');
 </script>
 </body>
 </html>
