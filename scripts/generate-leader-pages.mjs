@@ -125,6 +125,12 @@ const NINJA_AD = `<section class="ads" aria-label="広告">
 const MERCARI_AD = `<section class="ads mercari-ad" aria-label="広告">
 <div class="mercari"><a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" rel="nofollow sponsored" target="_blank">メルカリで探す</a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" alt=""><div class="ad-note">※プロモーション（広告）</div></div>
 </section>`;
+const DIAGNOSIS_CTA = `<a class="diagnosis-cta" href="/diagnosis/?utm_source=meta&utm_medium=leader_pages">
+<div class="kicker">NEW｜8問で診断</div>
+<div class="title">あなたに合うリーダー診断</div>
+<div class="desc">戦い方の好みから、合うリーダーと優勝レシピを見つけよう。</div>
+<span class="btn">診断する →</span>
+</a>`;
 const CTA_SCRIPT = `<script>
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-leader-deck-load]'); if(!a) return;
@@ -150,6 +156,7 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .deck-list{columns:2;column-gap:28px;margin:10px 0;padding-left:20px;font-size:14px}.deck-list li{break-inside:avoid;margin:3px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:5px 10px;text-decoration:none;font-size:13px}
 .leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
+.diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
@@ -177,7 +184,7 @@ ${GTM_HEAD}
 </head>
 <body>
 ${GTM_BODY}
-<header class="site-head"><div class="inner"><a href="/">OPCGvault</a><nav><a href="/meta/">リーダー別優勝報告</a><a href="/?tab=meta">環境タブ</a></nav></div></header>
+<header class="site-head"><div class="inner"><a href="/">OPCGvault</a><nav><a href="/diagnosis/">リーダー診断</a><a href="/meta/">リーダー別優勝報告</a><a href="/?tab=meta">環境タブ</a></nav></div></header>
 <main class="wrap">${body}</main>
 <footer>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
 ${CTA_SCRIPT}
@@ -284,6 +291,7 @@ async function main() {
 <p class="lead">フラッグシップバトルの優勝報告をリーダー別にまとめています。対象期間は${fmtDate(reports[0].date)}〜${fmtDate(anchor)}、優勝報告は${reports.length}件です。</p>
 <p class="muted">公開投稿で確認できた優勝報告の集計であり、全大会の結果ではありません。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
 <p><a href="/?tab=meta">OPCGvaultの環境タブで全体のランキングを見る</a></p></section>
+${DIAGNOSIS_CTA}
 ${NINJA_AD}
 <section class="card"><h2>リーダー一覧</h2><div class="leader-grid">${indexCards}</div></section>
 ${MERCARI_AD}`
@@ -325,13 +333,14 @@ ${NINJA_AD}
 ${latestRecipes.length ? latestRecipes.map(r=>reportHtml(r,leader)).join('') : '<p>レシピ掲載はまだありません。優勝報告の集計には含まれています。</p>'}
 ${latestRecipes.filter(r=>r.deck.length).slice(0,3).map(r=>deckDetails(r,cards)).join('')}
 </section>
+${DIAGNOSIS_CTA}
 <nav class="card" aria-label="他のリーダー"><h2>他のリーダーの優勝報告</h2><div class="chips">${otherLinks}</div></nav>
 ${MERCARI_AD}
 </article>`;
     files.set(`meta/${leader.slug}/index.html`,shell({title,description,canonical,noindex:!leader.indexable,ogImage:image,body}));
   }
 
-  const sitemapUrls=[`${args.baseUrl}/meta/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`)];
+  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/meta/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`)];
   files.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u=>`  <url><loc>${esc(u)}</loc><lastmod>${lastUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   files.set('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${args.baseUrl}/sitemap.xml\n`);
 
