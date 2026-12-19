@@ -35,7 +35,7 @@ export const LEADERS = [
     reason:'盤面の圧力で相手を縛り、じわじわ主導権を握るタイプ。派手さより支配感を楽しみたい人に向いています。' },
   { id:'OP18-021', name:'緑紫フランキー', slug:'green-purple-franky-op18-021', type:'仲間を並べて押し切る型', colors:['#1e8449','#6c3483'], profile:[1,3,1,0,2,1],
     reason:'キャラを並べて盤面を厚くし、中盤から押し切るタイプ。仲間との連携で勝ちたい人に向いています。' },
-  { id:'OP18-060', name:'紫黒軍子', slug:'purple-black-gunko-op18-060', type:'除去と支配で詰める型', colors:['#6c3483','#2c3e50'], profile:[0,0,1,3,2,1],
+  { id:'OP18-060', name:'紫黒軍子宮', slug:'purple-black-gunko-op18-060', type:'除去と支配で詰める型', colors:['#6c3483','#2c3e50'], profile:[0,0,1,3,2,1],
     reason:'相手の動きを止め、リソース差で詰めていくタイプ。読み合いと支配感が好きな人に向いています。' },
   { id:'EB05-010', name:'緑黄ロビン', slug:'green-yellow-robin-eb05-010', type:'粘って立て直す型', colors:['#1e8449','#b7950b'], profile:[0,2,0,1,3,1],
     reason:'手札と盤面を整えながら粘り、劣勢から立て直すタイプ。長期戦を落ち着いて戦いたい人に向いています。' },
