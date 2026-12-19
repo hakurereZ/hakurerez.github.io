@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=600, user-scalable=yes">
+    <link rel="preconnect" href="https://wsrv.nl" crossorigin>
+    <link rel="dns-prefetch" href="https://wsrv.nl">
     <title>OPCGvault - ワンピカードデッキビルダー</title>
 
     <!-- Google Tag Manager -->
@@ -1204,8 +1206,56 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         card.classList.toggle('open');
     }
 
+    const cardImageCache = new Map();
+    const cardImageQueue = [];
+    let cardImageLoading = 0;
+    const cardImageObserver = ("IntersectionObserver" in window) ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                preloadCardImage(entry.target.dataset.cardId);
+                cardImageObserver.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: "600px 0px" }) : null;
+
+    function cardImageUrl(cardId) {
+        const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
+        return `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=320&output=webp&q=40&maxage=31d`;
+    }
+
+    function preloadCardImage(cardId) {
+        if (!cardId || cardImageCache.has(cardId)) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        cardImageCache.set(cardId, img);
+        cardImageQueue.push(img);
+        pumpCardImageQueue();
+    }
+
+    function pumpCardImageQueue() {
+        while (cardImageLoading < 4 && cardImageQueue.length) {
+            const img = cardImageQueue.shift();
+            const cardId = [...cardImageCache.entries()].find(([, v]) => v === img)?.[0];
+            cardImageLoading++;
+            const done = () => { cardImageLoading--; pumpCardImageQueue(); };
+            img.onload = done;
+            img.onerror = done;
+            img.src = cardImageUrl(cardId);
+        }
+    }
+
+    function schedulePreviewPreloads(root = document) {
+        root.querySelectorAll(".preview-icon[data-card-id]").forEach(icon => {
+            if (cardImageObserver) cardImageObserver.observe(icon);
+            else preloadCardImage(icon.dataset.cardId);
+        });
+    }
+
     function getPreviewIcon(cardId) {
-        return `<span class="preview-icon" 
+        return `<span class="preview-icon" data-card-id="${cardId}"
+            onpointerenter="preloadCardImage('${cardId}')"
+            ontouchstart="preloadCardImage('${cardId}')"
             onmouseenter="this.style.filter='grayscale(0%)'; showHoverPreview(event, '${cardId}')" 
             onmousemove="moveHoverPreview(event)"
             onmouseleave="this.style.filter='grayscale(100%)'; hideHoverPreview()"
@@ -1217,10 +1267,12 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     function showHoverPreview(e, cardId) {
         const box = document.getElementById("hover-preview-box");
         const img = document.getElementById("hover-preview-img");
-        const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
-        
-        img.src = `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=250&output=webp&q=30`;
-        
+        preloadCardImage(cardId);
+        img.decoding = "async";
+        if (img.dataset.cardId !== cardId) {
+            img.dataset.cardId = cardId;
+            img.src = cardImageUrl(cardId);
+        }
         box.style.display = "block";
         moveHoverPreview(e);
     }
@@ -1242,17 +1294,16 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     
     function hideHoverPreview() {
         document.getElementById("hover-preview-box").style.display = "none";
-        document.getElementById("hover-preview-img").src = "";
     }
     
     function openCardPreview(e, cardId) {
         e.stopPropagation();
         hideHoverPreview(); 
         
-        const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
-        const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&h=500&output=webp&q=40`;
-        
-        document.getElementById("expanded-image").src = proxyUrl;
+        preloadCardImage(cardId);
+        const expanded = document.getElementById("expanded-image");
+        expanded.decoding = "async";
+        expanded.src = cardImageUrl(cardId);
         document.getElementById("image-modal").style.display = "block";
     }
 
@@ -1555,6 +1606,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             tbody.appendChild(trDet);
         });
         renderStats();
+        schedulePreviewPreloads(tbody);
     }
 
     function renderStats() {
@@ -1799,6 +1851,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             resultsDiv.appendChild(div);
         });
         document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件`;
+        schedulePreviewPreloads(resultsDiv);
     }
 
     function addCardToDeck(id) {
@@ -2392,6 +2445,7 @@ function parseDeckEntriesFromUrl(urlOrHash) {
             container.appendChild(itemDiv);
         });
         summaryDiv.innerText = `総必要枚数: ${totalReq}枚 ／ 合計買う枚数: ${totalBuy}枚`;
+        schedulePreviewPreloads(container);
     }
 
     function openReportModal() { document.getElementById("report-modal").style.display = "block"; }
