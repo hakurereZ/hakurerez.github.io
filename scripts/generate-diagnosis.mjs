@@ -124,6 +124,7 @@ ${noindex?'<meta name="robots" content="noindex,follow">\n':''}<meta property="o
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(ogImage)}">
 ${gtm}
 <style>${css}</style>
 </head>
@@ -227,7 +228,7 @@ for (const leader of LEADERS) {
 const stats=statsFor(leader);
 const resultUrl=`${args.baseUrl}/diagnosis/result/${leader.slug}/`;
 const shareText=`診断結果は${leader.name}でした！\n${leader.type}。あなたに合うリーダーは？\n#ワンピースカード #ワンピカード #OPCGvault`;
-const shareUrl=`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(resultUrl)}`;
+const shareUrl=`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(resultUrl+"?v=2")}`;
 const body=`
 <section class="card">
 <div class="hero">
