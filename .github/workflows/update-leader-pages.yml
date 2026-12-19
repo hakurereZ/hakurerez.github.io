@@ -28,15 +28,18 @@ jobs:
       - name: Generate leader pages from Apps Script JSON
         run: node scripts/generate-leader-pages.mjs --out . --merge
 
+      - name: Generate leader diagnosis pages from Apps Script JSON
+        run: node scripts/generate-diagnosis.mjs --out . --merge
+
       - name: Commit generated pages when changed
         shell: bash
         run: |
-          if [ -z "$(git status --porcelain -- meta sitemap.xml robots.txt)" ]; then
-            echo "No leader-page changes."
+          if [ -z "$(git status --porcelain -- meta diagnosis sitemap.xml robots.txt)" ]; then
+            echo "No leader-page or diagnosis changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add meta sitemap.xml robots.txt
-          git commit -m "Update leader metagame pages"
+          git add meta diagnosis sitemap.xml robots.txt
+          git commit -m "Update leader metagame and diagnosis pages"
           git push
