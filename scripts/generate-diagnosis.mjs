@@ -290,7 +290,7 @@ await mkdir(dir,{recursive:true});
 await writeFile(path.join(dir,'index.html'),page({
 title:`診断結果：${leader.name} | あなたに合うリーダー診断 | OPCGvault`,
 description:`診断結果は${leader.name}。${leader.type}。優勝レシピと最新の優勝デッキを確認できます。`,
-canonical:resultUrl,
+canonical:resultUrl+"?v=2",
 ogImage:`${args.baseUrl}/diagnosis/ogp/${leader.slug}.png?v=2`,
 noindex:true,
 body,
