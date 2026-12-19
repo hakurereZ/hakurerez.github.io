@@ -226,7 +226,7 @@ script:diagnosisScript,
 for (const leader of LEADERS) {
 const stats=statsFor(leader);
 const resultUrl=`${args.baseUrl}/diagnosis/result/${leader.slug}/`;
-const shareText=`診断結果はでした！\n${leader.type}。あなたに合うリーダーは？\n#ワンピースカード #ワンピカード #OPCGvault`;
+const shareText=`診断結果は${leader.name}でした！\n${leader.type}。あなたに合うリーダーは？\n#ワンピースカード #ワンピカード #OPCGvault`;
 const shareUrl=`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(resultUrl)}`;
 const body=`
 <section class="card">
