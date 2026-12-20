@@ -874,9 +874,9 @@ window.__adSlot = function(admaxUrl, a8Html) {
 
 <!-- クリックで大きく表示する用のモーダル -->
 <div id="image-modal" class="modal" onclick="closeImageModal()" style="z-index: 10000;">
-    <div class="modal-content" style="background: transparent; border: none; box-shadow: none; text-align: center; margin: 10% auto; padding: 0;" onclick="event.stopPropagation()">
+    <div class="modal-content" style="background: transparent; border: none; box-shadow: none; text-align: center; margin: 3vh auto; padding: 0; width: min(94vw, 560px); max-width: 560px;" onclick="event.stopPropagation()">
         <span class="close" onclick="closeImageModal()" style="color: #fff; text-shadow: 1px 1px 2px #000; position: absolute; right: 10px; top: -30px;">&times;</span>
-        <img id="expanded-image" src="" alt="拡大画像" style="max-width: 100%; max-height: 80vh; border-radius: 8px;" referrerpolicy="no-referrer">
+        <img id="expanded-image" src="" alt="拡大画像" style="width: min(94vw, 560px); max-width: 100%; max-height: 88vh; object-fit: contain; border-radius: 8px;" referrerpolicy="no-referrer">
     </div>
 </div>
 
@@ -1218,9 +1218,20 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         });
     }, { rootMargin: "600px 0px" }) : null;
 
-    function cardImageUrl(cardId) {
+    function cardImageUrl(cardId, width = 320, quality = 40) {
         const targetUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${cardId}.png`;
-        return `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=320&output=webp&q=40&maxage=31d`;
+        return `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=${width}&output=webp&q=${quality}&maxage=31d`;
+    }
+
+    const largeCardImageCache = new Map();
+    function preloadLargeCardImage(cardId) {
+        if (!cardId || largeCardImageCache.has(cardId)) return largeCardImageCache.get(cardId);
+        const img = new Image();
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.src = cardImageUrl(cardId, 720, 60);
+        largeCardImageCache.set(cardId, img);
+        return img;
     }
 
     function preloadCardImage(cardId) {
@@ -1255,6 +1266,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     function getPreviewIcon(cardId) {
         return `<span class="preview-icon" data-card-id="${cardId}"
             onpointerenter="preloadCardImage('${cardId}')"
+            onpointerdown="preloadLargeCardImage('${cardId}')"
             ontouchstart="preloadCardImage('${cardId}')"
             onmouseenter="this.style.filter='grayscale(0%)'; showHoverPreview(event, '${cardId}')" 
             onmousemove="moveHoverPreview(event)"
@@ -1303,8 +1315,17 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         preloadCardImage(cardId);
         const expanded = document.getElementById("expanded-image");
         expanded.decoding = "async";
+        expanded.dataset.cardId = cardId;
         expanded.src = cardImageUrl(cardId);
         document.getElementById("image-modal").style.display = "block";
+        const large = preloadLargeCardImage(cardId);
+        const swap = () => {
+            if (expanded.dataset.cardId === cardId && document.getElementById("image-modal").style.display !== "none") {
+                expanded.src = large.src;
+            }
+        };
+        if (large.complete && large.naturalWidth) swap();
+        else large.addEventListener("load", swap, { once: true });
     }
 
     function showImageModal(srcUrl) {
