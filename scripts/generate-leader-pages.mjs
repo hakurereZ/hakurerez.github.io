@@ -340,7 +340,7 @@ ${MERCARI_AD}
     files.set(`meta/${leader.slug}/index.html`,shell({title,description,canonical,noindex:!leader.indexable,ogImage:image,body}));
   }
 
-  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/meta/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`)];
+  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`)];
   files.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u=>`  <url><loc>${esc(u)}</loc><lastmod>${lastUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   files.set('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${args.baseUrl}/sitemap.xml\n`);
 
@@ -364,8 +364,14 @@ ${MERCARI_AD}
       const metaBackup=path.join(parent,`.meta.old-${process.pid}`);
       await rm(metaBackup,{recursive:true,force:true});
       try { await rename(path.join(out,'meta'),metaBackup); } catch (e) { if (e.code!=='ENOENT') throw e; }
+      // Preserve hand-maintained meta/japan-vs-global/ across regeneration.
+      const jvgBackup=path.join(parent,`.japan-vs-global.old-${process.pid}`);
+      await rm(jvgBackup,{recursive:true,force:true});
+      let jvgPreserved=false;
+      try { await rename(path.join(metaBackup,'japan-vs-global'),jvgBackup); jvgPreserved=true; } catch (e) { if (e.code!=='ENOENT') throw e; }
       try {
         await rename(path.join(tmp,'meta'),path.join(out,'meta'));
+        if (jvgPreserved) await rename(jvgBackup,path.join(out,'meta','japan-vs-global'));
         await rename(path.join(tmp,'sitemap.xml'),path.join(out,'sitemap.xml'));
         await rename(path.join(tmp,'robots.txt'),path.join(out,'robots.txt'));
       } catch (e) {

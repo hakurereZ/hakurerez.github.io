@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本フラシ優勝報告 × 海外オンライン大会 リーダー比較 | OPCGvault</title>
+<meta name="description" content="日本のフラッグシップバトル優勝報告と、海外オンライン大会の参加者リーダーを並べて比較するOPCGvaultの集計ページ。">
+<link rel="canonical" href="https://hakurerez.github.io/meta/japan-vs-global/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPCGvault">
+<meta property="og:title" content="日本フラシ優勝報告 × 海外オンライン大会 リーダー比較 | OPCGvault">
+<meta property="og:description" content="日本のフラッグシップバトル優勝報告182件と、海外オンライン大会10大会・参加者830人のリーダーを並べて比較。上位4リーダーは完全一致、でも順番が違います。">
+<meta property="og:url" content="https://hakurerez.github.io/meta/japan-vs-global/">
+<meta property="og:image" content="https://wsrv.nl/?url=https%3A%2F%2Fwww.onepiece-cardgame.com%2Fimages%2Fcardlist%2Fcard%2FOP09-042.png&amp;w=360&amp;output=webp&amp;q=80">
+<meta name="twitter:card" content="summary">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
+<!-- End Google Tag Manager -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Hiragino Kaku Gothic ProN","MS PGothic",sans-serif; background:#f7f9fc; color:#222; }
+  header { background:linear-gradient(135deg,#0d2b52,#1565c0); color:#fff; padding:20px 16px 16px; }
+  header .site { font-size:13px; opacity:.85; letter-spacing:.05em; }
+  header h1 { font-size:21px; line-height:1.45; margin:6px 0 8px; }
+  header p { font-size:13px; line-height:1.7; margin:0; opacity:.95; }
+  main { max-width:760px; margin:0 auto; padding:14px 12px 28px; }
+  .card { background:#fff; border:1px solid #e3e8ef; border-radius:10px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-size:16px; margin:0 0 10px; }
+  .periods { display:flex; gap:10px; }
+  .period { flex:1; background:#f0f7ff; border-radius:8px; padding:10px; font-size:12.5px; line-height:1.7; }
+  .period b { display:block; font-size:13.5px; }
+  .note { font-size:12.5px; line-height:1.8; color:#444; }
+  .warn { background:#fff8e1; border:1px solid #f0dfa8; border-radius:8px; padding:10px 12px; font-size:12.5px; line-height:1.8; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 4px; border-bottom:1px solid #edf0f4; vertical-align:middle; }
+  th { font-size:11.5px; color:#555; text-align:left; }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  .badge { display:inline-block; min-width:64px; text-align:center; color:#fff; font-weight:bold; font-size:12px;
+           border-radius:6px; padding:4px 6px; line-height:1.3; }
+  .bar { height:6px; background:#edf0f4; border-radius:3px; margin-top:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#1e88e5; border-radius:3px; }
+  .bar.os i { background:#f39c12; }
+  .share { font-weight:bold; }
+  .sub { color:#777; font-size:11px; }
+  ul.points { margin:0; padding-left:1.2em; font-size:13.5px; line-height:1.9; }
+  footer { font-size:12px; color:#666; line-height:1.9; padding:0 4px; }
+  a { color:#1565c0; }
+  @media (max-width:480px){
+    header h1{font-size:19px}
+    .periods{flex-direction:column}
+    .badge{min-width:56px;font-size:11.5px}
+    table{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRWP2V75" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header>
+  <div class="site">OPCGvault 環境レポート</div>
+  <h1>日本フラシ優勝報告 ×<br>海外オンライン大会 リーダー比較</h1>
+  <p>日本で優勝しているリーダーと、海外オンライン大会で多く使われているリーダーを並べてみました。</p>
+</header>
+<main>
+  <section class="card">
+    <div class="periods">
+      <div class="period"><b>🇯🇵 日本フラシ優勝報告</b><span id="jpPeriod"></span><br><span id="jpTotal"></span></div>
+      <div class="period"><b>🌍 海外オンライン大会</b><span id="osPeriod"></span><br><span id="osTotal"></span></div>
+    </div>
+    <p class="warn" style="margin:12px 0 0">日本は「優勝報告の中で何割を占めたか」、海外は「参加者の中で何割が使ったか」で、<b>％の意味が違います</b>。順位と顔ぶれの比較として見てください。</p>
+  </section>
+
+  <section class="card">
+    <h2>リーダー別 並び比較</h2>
+    <table>
+      <thead><tr>
+        <th>リーダー</th>
+        <th class="num">日本<br>優勝報告内シェア</th>
+        <th class="num">海外<br>参加者シェア</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note" style="margin:10px 0 0">海外の優勝回数は10大会中、青バギーが3回で最多でした。</p>
+  </section>
+
+  <section aria-label="広告" style="text-align:center;margin:0 0 14px;overflow-x:auto;">
+    <div style="font-size:10px;color:#999;">スポンサーリンク</div>
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/913927e4e63655592b1e1e3119a0700d"></script>
+    <!-- admax -->
+  </section>
+
+  <section class="card">
+    <h2>見どころ</h2>
+    <ul class="points">
+      <li><b>上位4リーダーは日・海外で完全一致。</b>青バギー、青ロックス、緑紫フランキー、紫黒軍子宮が両方で上位4位を占めています。ただし順番は違います。</li>
+      <li><b>日本は青バギーが首位、でも接戦です。</b>優勝報告内シェアは青バギー20.3%、青ロックス17.6%、緑紫フランキー15.9%と上位3リーダーが並んでいます。</li>
+      <li><b>海外では緑黄ロビンと紫エネルも多め。</b>参加者シェアは緑黄ロビン7.5%・紫エネル6.3%で、日本の優勝報告内シェア（3.3%・1.6%）より上位に入っています。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>集計について</h2>
+    <p class="note" style="margin:0">
+      日本側は、X等で確認できたフラッグシップバトルの優勝報告をOPCGvaultが集計したものです（全大会の結果ではありません）。
+      海外側は、Limitless TCGの大会プラットフォームで開催されたオンライン大会（32人以上）の参加者リーダーを集計したものです。
+      発売前のカードが使われている大会は集計から除いています。プレイヤー名は掲載していません。<br>
+      出典：<a href="https://play.limitlesstcg.com/" rel="noopener">Limitless TCG</a>／
+      <a href="https://docs.limitlesstcg.com/developer.html" rel="noopener">公開APIドキュメント</a>
+    </p>
+  </section>
+
+  <footer>
+    <a href="https://hakurerez.github.io/">OPCGvaultトップへ戻る</a><br>
+    非公式ファンサイトです。カード名・リーダー名は各権利者に帰属します。
+  </footer>
+</main>
+
+<script id="meta-data" type="application/json">
+{
+  "japan": {
+    "periodLabel": "2026年11月23日〜12月20日",
+    "totalLabel": "優勝報告 182件",
+    "total": 182,
+    "leaders": [
+      {
+        "leader_id": "OP09-042",
+        "name": "青バギー",
+        "colors": [
+          "#1e88e5"
+        ],
+        "count": 37
+      },
+      {
+        "leader_id": "OP17-039",
+        "name": "青ロックス",
+        "colors": [
+          "#1e88e5"
+        ],
+        "count": 32
+      },
+      {
+        "leader_id": "OP18-021",
+        "name": "緑紫フランキー",
+        "colors": [
+          "#4caf50",
+          "#7b1fa2"
+        ],
+        "count": 29
+      },
+      {
+        "leader_id": "OP18-060",
+        "name": "紫黒軍子宮",
+        "colors": [
+          "#7b1fa2",
+          "#333333"
+        ],
+        "count": 19
+      },
+      {
+        "leader_id": "ST10-002",
+        "name": "赤紫ルフィ",
+        "colors": [
+          "#e53935",
+          "#7b1fa2"
+        ],
+        "count": 12
+      },
+      {
+        "leader_id": "OP18-079",
+        "name": "黒黄スパンダム",
+        "colors": [
+          "#333333",
+          "#f9a825"
+        ],
+        "count": 11
+      },
+      {
+        "leader_id": "EB05-010",
+        "name": "緑黄ロビン",
+        "colors": [
+          "#4caf50",
+          "#f9a825"
+        ],
+        "count": 6
+      },
+      {
+        "leader_id": "OP14-001",
+        "name": "赤ロー",
+        "colors": [
+          "#e53935"
+        ],
+        "count": 4
+      },
+      {
+        "leader_id": "OP13-004",
+        "name": "赤黒サボ",
+        "colors": [
+          "#e53935",
+          "#333333"
+        ],
+        "count": 4
+      },
+      {
+        "leader_id": "OP13-001",
+        "name": "赤緑ルフィ",
+        "colors": [
+          "#e53935",
+          "#4caf50"
+        ],
+        "count": 4
+      },
+      {
+        "leader_id": "OP15-058",
+        "name": "紫エネル",
+        "colors": [
+          "#7b1fa2"
+        ],
+        "count": 3
+      }
+    ]
+  },
+  "overseas": {
+    "periodLabel": "2026年11月23日〜12月14日",
+    "totalLabel": "10大会・参加者 830人",
+    "total": 830,
+    "leaders": [
+      {
+        "leader_id": "OP17-039",
+        "name": "青ロックス",
+        "colors": [
+          "#1e88e5"
+        ],
+        "count": 121
+      },
+      {
+        "leader_id": "OP18-021",
+        "name": "緑紫フランキー",
+        "colors": [
+          "#4caf50",
+          "#7b1fa2"
+        ],
+        "count": 91
+      },
+      {
+        "leader_id": "OP09-042",
+        "name": "青バギー",
+        "colors": [
+          "#1e88e5"
+        ],
+        "count": 88
+      },
+      {
+        "leader_id": "OP18-060",
+        "name": "紫黒軍子宮",
+        "colors": [
+          "#7b1fa2",
+          "#333333"
+        ],
+        "count": 79
+      },
+      {
+        "leader_id": "EB05-010",
+        "name": "緑黄ロビン",
+        "colors": [
+          "#4caf50",
+          "#f9a825"
+        ],
+        "count": 62
+      },
+      {
+        "leader_id": "OP15-058",
+        "name": "紫エネル",
+        "colors": [
+          "#7b1fa2"
+        ],
+        "count": 52
+      },
+      {
+        "leader_id": "ST10-002",
+        "name": "赤紫ルフィ",
+        "colors": [
+          "#e53935",
+          "#7b1fa2"
+        ],
+        "count": 51
+      },
+      {
+        "leader_id": "OP18-079",
+        "name": "黒黄スパンダム",
+        "colors": [
+          "#333333",
+          "#f9a825"
+        ],
+        "count": 42
+      },
+      {
+        "leader_id": "OP14-001",
+        "name": "赤ロー",
+        "colors": [
+          "#e53935"
+        ],
+        "count": 38
+      }
+    ]
+  }
+}
+</script>
+<script>
+(function(){
+  var data = JSON.parse(document.getElementById('meta-data').textContent);
+  document.getElementById('jpPeriod').textContent = data.japan.periodLabel;
+  document.getElementById('jpTotal').textContent = data.japan.totalLabel;
+  document.getElementById('osPeriod').textContent = data.overseas.periodLabel;
+  document.getElementById('osTotal').textContent = data.overseas.totalLabel;
+
+  function index(side){
+    var m = {};
+    side.leaders.forEach(function(l,i){ m[l.leader_id] = {count:l.count, rank:i+1, name:l.name, colors:l.colors}; });
+    return m;
+  }
+  var jp = index(data.japan), os = index(data.overseas);
+  var ids = Object.keys(jp).concat(Object.keys(os).filter(function(id){ return !jp[id]; }));
+  // 日本順位優先、日本に無いリーダーは海外順位順で後ろへ
+  ids.sort(function(a,b){
+    var ra = jp[a] ? jp[a].rank : 100 + (os[a] ? os[a].rank : 99);
+    var rb = jp[b] ? jp[b].rank : 100 + (os[b] ? os[b].rank : 99);
+    return ra - rb;
+  });
+  var maxJp = Math.max.apply(null, data.japan.leaders.map(function(l){return l.count/data.japan.total;}));
+  var maxOs = Math.max.apply(null, data.overseas.leaders.map(function(l){return l.count/data.overseas.total;}));
+
+  function badge(l){
+    var bg = l.colors.length > 1
+      ? 'linear-gradient(90deg,' + l.colors[0] + ' 50%,' + l.colors[1] + ' 50%)'
+      : l.colors[0];
+    return '<span class="badge" style="background:' + bg + '">' + l.name + '</span>';
+  }
+  function cell(entry, total, max, unit, cls){
+    if(!entry) return '<td class="num"><span class="sub">上位外</span></td>';
+    var share = entry.count / total * 100;
+    return '<td class="num"><span class="share">' + share.toFixed(1) + '%</span> ' +
+      '<span class="sub">' + entry.rank + '位・' + entry.count + unit + '</span>' +
+      '<div class="bar ' + cls + '"><i style="width:' + (share/100/max*100).toFixed(1) + '%"></i></div></td>';
+  }
+  document.getElementById('rows').innerHTML = ids.map(function(id){
+    var l = jp[id] || os[id];
+    return '<tr><td>' + badge(l) + '</td>' +
+      cell(jp[id], data.japan.total, maxJp, '件', '') +
+      cell(os[id], data.overseas.total, maxOs, '人', 'os') + '</tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
