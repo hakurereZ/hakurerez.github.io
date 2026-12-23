@@ -14,6 +14,14 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
     <!-- End Google Tag Manager -->
+    <!-- GA4 custom event only (page_view stays with GTM) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0W3LDBXCJV"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-0W3LDBXCJV', { send_page_view: false });
+    </script>
 
     <!-- OGP・Twitterカード設定 -->
     <meta property="og:url" content="https://hakurerez.github.io/">
@@ -3239,7 +3247,7 @@ renderDeck();
 showToast(metaT(`📂 優勝デッキ「${title}」を読み込みました`, `📂 Loaded winning deck: ${title}`));
 if (openShopping) openShoppingModal();
 window.dataLayer = window.dataLayer || [];
-window.dataLayer.push({ event: 'leader_deck_load_success', leader_id: report.leaderId || '', report_id: report.reportId || '' });
+window.dataLayer.push({ event: 'leader_deck_load_success', leader_id: report.leaderId || '', report_id: report.reportId || '' }); if (typeof gtag === 'function') gtag('event', 'leader_deck_load_success', { leader_id: report.leaderId || '', report_id: report.reportId || '', open_shopping: !!openShopping });
 return true;
 }
 let metaReportParamHandled = false;
