@@ -37,6 +37,9 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
 .diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
+.cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}.spec div{background:#f7f9fc;border:1px solid #dbe5f1;border-radius:8px;padding:8px;text-align:center}.spec b{display:block;font-size:16px}.spec span{font-size:11px;color:#555}
+.effect{background:#fcfcfc;border:1px solid #e5e5e5;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14px;white-space:pre-line}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
 </style>
@@ -53,6 +56,12 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <div class="title">あなたに合うリーダー診断</div>
 <div class="desc">戦い方の好みから、合うリーダーと優勝レシピを見つけよう。</div>
 <span class="btn">診断する →</span>
+</a>
+<a class="cards-cta" href="/meta/cards/?utm_source=meta&utm_medium=leader_pages">
+<div class="kicker">NEW｜カード別データ</div>
+<div class="title">カード別 優勝レシピ採用ランキング</div>
+<div class="desc">優勝レシピによく入っているカードを、採用デッキ数の多い順に確認できます。</div>
+<span class="btn">ランキングを見る →</span>
 </a>
 <section class="ads" aria-label="広告">
 <div class="ad-label">スポンサーリンク</div>
@@ -94,7 +103,8 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-leader-deck-load]'); if(!a) return;
   window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({event:'leader_deck_load_click',leader_id:a.dataset.leaderId,report_id:a.dataset.reportId});
+  if(a.dataset.cardId) window.dataLayer.push({event:'card_deck_load_click',card_id:a.dataset.cardId,report_id:a.dataset.reportId});
+  else window.dataLayer.push({event:'leader_deck_load_click',leader_id:a.dataset.leaderId,report_id:a.dataset.reportId});
 });
 </script>
 </body>

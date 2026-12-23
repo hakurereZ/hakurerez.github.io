@@ -53,7 +53,7 @@ function normalizeCards(input) {
     const id=String(r.id ?? r.ID ?? '').trim();
     if (!id) continue;
     if (map.has(id)) throw new Error(`Duplicate card id: ${id}`);
-    map.set(id,{id,name:String(r.name ?? '').trim(),type:String(r.card_type ?? r.kind ?? '').trim(),color:String(r.color ?? '').trim()});
+    map.set(id,{id,name:String(r.name ?? '').trim(),type:String(r.card_type ?? r.kind ?? '').trim(),color:String(r.color ?? '').trim(),cost:String(r.cost ?? '').trim(),power:String(r.power ?? '').trim(),counter:String(r.counter ?? '').trim(),attribute:String(r.attribute ?? '').trim(),feature:String(r.feature ?? '').trim(),effect:String(r.effect ?? '').trim(),block:String(r.block ?? '').trim()});
   }
   if (!map.size) throw new Error('Card master is empty');
   return map;
@@ -135,7 +135,8 @@ const CTA_SCRIPT = `<script>
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-leader-deck-load]'); if(!a) return;
   window.dataLayer=window.dataLayer||[];
-  window.dataLayer.push({event:'leader_deck_load_click',leader_id:a.dataset.leaderId,report_id:a.dataset.reportId});
+  if(a.dataset.cardId) window.dataLayer.push({event:'card_deck_load_click',card_id:a.dataset.cardId,report_id:a.dataset.reportId});
+  else window.dataLayer.push({event:'leader_deck_load_click',leader_id:a.dataset.leaderId,report_id:a.dataset.reportId});
 });
 </script>`;
 const CSS = `
@@ -158,6 +159,9 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
 .diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
+.cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}.spec div{background:#f7f9fc;border:1px solid #dbe5f1;border-radius:8px;padding:8px;text-align:center}.spec b{display:block;font-size:16px}.spec span{font-size:11px;color:#555}
+.effect{background:#fcfcfc;border:1px solid #e5e5e5;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14px;white-space:pre-line}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
 `;
@@ -234,10 +238,68 @@ ${xUrl ? `<a class="sub-btn" href="${esc(xUrl)}" target="_blank" rel="noopener n
 ${r.recipeSourceUrl ? `<a class="sub-btn" href="${esc(r.recipeSourceUrl)}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
 </div></article>`;
 }
-function deckDetails(r,cards) {
+function deckDetails(r,cards,cardPageIds=new Set()) {
   const rows=[...r.deck].sort((a,b)=>b.count-a.count||a.id.localeCompare(b.id))
-    .map(d=>`<li>${esc(cards.get(d.id)?.name||d.id)} <span class="muted">[${esc(d.id)}]</span> × ${d.count}</li>`).join('');
+    .map(d=>`<li>${cardPageIds.has(d.id) ? `<a href="/meta/cards/${d.id.toLowerCase()}/">${esc(cards.get(d.id)?.name||d.id)}</a>` : esc(cards.get(d.id)?.name||d.id)} <span class="muted">[${esc(d.id)}]</span> × ${d.count}</li>`).join('');
   return `<details><summary>${fmtDate(r.date)} 優勝レシピ（50枚）</summary><ul class="deck-list">${rows}</ul></details>`;
+}
+
+
+const CARDS_CTA = `<a class="cards-cta" href="/meta/cards/?utm_source=meta&utm_medium=leader_pages">
+<div class="kicker">NEW｜カード別データ</div>
+<div class="title">カード別 優勝レシピ採用ランキング</div>
+<div class="desc">優勝レシピによく入っているカードを、採用デッキ数の多い順に確認できます。</div>
+<span class="btn">ランキングを見る →</span>
+</a>`;
+
+function cardStats(reports, cards, anchor) {
+  const from28 = dateAdd(anchor, -27);
+  const registered = reports.filter(r => r.deck.length);
+  const registered28 = registered.filter(r => r.date >= from28);
+  const leaderRegistered = new Map();
+  for (const r of registered) leaderRegistered.set(r.leaderId, (leaderRegistered.get(r.leaderId) || 0) + 1);
+  const stats = new Map();
+  for (const r of registered) {
+    const seen = new Set();
+    for (const d of r.deck) {
+      let s = stats.get(d.id);
+      if (!s) {
+        s = { id: d.id, decks: 0, copies: 0, decks28: 0, copies28: 0, latest: '', leaders: new Map(), copyHist: new Map(), reports: [] };
+        stats.set(d.id, s);
+      }
+      if (!seen.has(d.id)) {
+        seen.add(d.id);
+        s.decks++;
+        if (r.date >= from28) s.decks28++;
+        const lg = s.leaders.get(r.leaderId) || { leaderId: r.leaderId, name: r.leader, decks: 0, copies: 0 };
+        lg.decks++; lg.copies += d.count; s.leaders.set(r.leaderId, lg);
+        s.copyHist.set(d.count, (s.copyHist.get(d.count) || 0) + 1);
+        s.reports.push({ report: r, count: d.count });
+        if (r.date > s.latest) s.latest = r.date;
+      }
+      s.copies += d.count;
+      if (r.date >= from28) s.copies28 += d.count;
+    }
+  }
+  const all = [...stats.values()]
+    .filter(s => cards.get(s.id)?.type !== 'リーダー')
+    .sort((a, b) => b.decks28 - a.decks28 || b.decks - a.decks || b.copies - a.copies || a.id.localeCompare(b.id));
+  const generated = all.filter(s => s.decks >= 3);
+  const indexableIds = new Set(generated.filter(s => s.decks >= 5 && s.decks28 >= 2).slice(0, 100).map(s => s.id));
+  for (const s of generated) s.indexable = indexableIds.has(s.id);
+  return { generated, registered: registered.length, registered28: registered28.length, from28, leaderRegistered };
+}
+
+function cardReportHtml(entry, cardId) {
+  const r = entry.report;
+  const xUrl = r.sourceUrl || (r.postId ? `https://x.com/i/status/${encodeURIComponent(r.postId)}` : '');
+  return `<article class="report">
+<div><strong>${fmtDate(r.date)}</strong> <span class="muted">${esc(r.eventName || 'フラッグシップバトル')} / ${esc(r.leader)} / ${r.participants ? `${r.participants}人参加` : '参加人数不明'} / このカード ${entry.count}枚採用</span></div>
+<div class="actions">
+<a class="btn" href="/?meta_report=${encodeURIComponent(r.reportId)}" data-leader-deck-load data-card-id="${esc(cardId)}" data-report-id="${esc(r.reportId)}">この優勝デッキを読み込む</a>
+${xUrl ? `<a class="sub-btn" href="${esc(xUrl)}" target="_blank" rel="noopener noreferrer">Xで見る</a>` : ''}
+${r.recipeSourceUrl ? `<a class="sub-btn" href="${esc(r.recipeSourceUrl)}" target="_blank" rel="noopener noreferrer">レシピ出典</a>` : ''}
+</div></article>`;
 }
 
 async function loadInputs(args) {
@@ -281,6 +343,9 @@ async function main() {
       latest:l.reports.at(-1).date};
   }).sort((a,b)=>b.reports.length-a.reports.length||b.recipeCount-a.recipeCount||a.name.localeCompare(b.name,'ja'));
 
+  const cardData=cardStats(reports,cards,anchor);
+  const cardPageIds=new Set(cardData.generated.map(s=>s.id));
+  const leaderSlugById=new Map(leaders.map(l=>[l.leaderId,l.slug]));
   const files=new Map();
   const indexCards=leaders.map(l=>`<a class="leader-link" href="/meta/${l.slug}/">${leaderBadge(l,cards)}<br><b>${esc(l.name)}</b><br><span class="muted">優勝報告 ${l.reports.length}件 / レシピ ${l.recipeCount}件<br>最新 ${fmtDate(l.latest)}</span></a>`).join('\n');
   files.set('meta/index.html',shell({
@@ -292,6 +357,7 @@ async function main() {
 <p class="muted">公開投稿で確認できた優勝報告の集計であり、全大会の結果ではありません。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
 <p><a href="/?tab=meta">OPCGvaultの環境タブで全体のランキングを見る</a></p></section>
 ${DIAGNOSIS_CTA}
+${CARDS_CTA}
 ${NINJA_AD}
 <section class="card"><h2>リーダー一覧</h2><div class="leader-grid">${indexCards}</div></section>
 ${MERCARI_AD}`
@@ -307,7 +373,7 @@ ${MERCARI_AD}`
     const title=`${leader.name} フラシ優勝レシピ・優勝報告 | OPCGvault`;
     const description=`${leader.name}（${leader.leaderId}）のフラッグシップバトル優勝報告${leader.reports.length}件、優勝レシピ${leader.recipeCount}件を掲載。直近の優勝報告数、優勝報告内シェア、定番カードを確認できます。`;
     const statRows=stats.map(s=>`<tr><th>${s.label}</th><td>${fmtDate(s.from)}〜${fmtDate(s.to)}</td><td><strong>${s.count}件</strong></td><td>${s.share}%<br><span class="muted">母数 ${s.total}件</span></td></tr>`).join('');
-    const commonRows=common.length ? common.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.name)}<br><span class="muted">${esc(c.id)}</span></td><td>${c.decks}/${c.recipes}デッキ</td><td>平均${c.avg}枚</td></tr>`).join('') : '<tr><td colspan="4">レシピ掲載後に集計します。</td></tr>';
+    const commonRows=common.length ? common.map((c,i)=>`<tr><td>${i+1}</td><td>${cardPageIds.has(c.id) ? `<a href="/meta/cards/${c.id.toLowerCase()}/">${esc(c.name)}</a>` : esc(c.name)}<br><span class="muted">${esc(c.id)}</span></td><td>${c.decks}/${c.recipes}デッキ</td><td>平均${c.avg}枚</td></tr>`).join('') : '<tr><td colspan="4">レシピ掲載後に集計します。</td></tr>';
     const otherLinks=leaders.filter(l=>l.leaderId!==leader.leaderId).map(l=>`<a class="chip" href="/meta/${l.slug}/">${esc(l.name)}（${l.reports.length}件）</a>`).join('');
     const body=`<article>
 <section class="card"><div class="hero">
@@ -331,7 +397,7 @@ ${NINJA_AD}
 <table><thead><tr><th>#</th><th>カード</th><th>採用</th><th>枚数</th></tr></thead><tbody>${commonRows}</tbody></table></section>
 <section class="card"><h2>最新の優勝レシピ</h2>
 ${latestRecipes.length ? latestRecipes.map(r=>reportHtml(r,leader)).join('') : '<p>レシピ掲載はまだありません。優勝報告の集計には含まれています。</p>'}
-${latestRecipes.filter(r=>r.deck.length).slice(0,3).map(r=>deckDetails(r,cards)).join('')}
+${latestRecipes.filter(r=>r.deck.length).slice(0,3).map(r=>deckDetails(r,cards,cardPageIds)).join('')}
 </section>
 ${DIAGNOSIS_CTA}
 <nav class="card" aria-label="他のリーダー"><h2>他のリーダーの優勝報告</h2><div class="chips">${otherLinks}</div></nav>
@@ -340,7 +406,108 @@ ${MERCARI_AD}
     files.set(`meta/${leader.slug}/index.html`,shell({title,description,canonical,noindex:!leader.indexable,ogImage:image,body}));
   }
 
-  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`)];
+
+  // Card adoption pages: /meta/cards/ ranking + /meta/cards/<id>/ per card.
+  const rankRows=cardData.generated.map((s,i)=>{
+    const c=cards.get(s.id);
+    const topLeader=[...s.leaders.values()].sort((a,b)=>b.decks-a.decks)[0];
+    return `<tr data-search="${esc((c.name+' '+s.id).toLowerCase())}"><td>${i+1}</td><td><a href="/meta/cards/${s.id.toLowerCase()}/">${esc(c.name)}</a><br><span class="muted">${esc(s.id)} / ${esc(c.color)} / コスト${esc(c.cost||'-')}</span></td><td><strong>${s.decks28}デッキ</strong><br><span class="muted">全期間 ${s.decks}デッキ / 平均${(s.copies/s.decks).toFixed(1)}枚</span></td><td>${esc(topLeader.name)}<br><span class="muted">${topLeader.decks}デッキ</span></td></tr>`;
+  }).join('');
+  files.set('meta/cards/index.html',shell({
+    title:'カード別 優勝レシピ採用ランキング | OPCGvault',
+    description:`フラッグシップバトル優勝レシピでよく採用されているカードのランキング。直近28日（${fmtDate(cardData.from28)}〜${fmtDate(anchor)}）のカードリスト登録済み優勝レシピ${cardData.registered28}件から集計しています。`,
+    canonical:`${args.baseUrl}/meta/cards/`,ogImage:`${args.baseUrl}/icon.png`,
+    body:`<section class="card"><h1>カード別 優勝レシピ採用ランキング</h1>
+<p class="lead">フラッグシップバトルの優勝レシピによく入っているカードを、採用デッキ数の多い順にまとめています。</p>
+<p class="muted">直近28日（${fmtDate(cardData.from28)}〜${fmtDate(anchor)}）のカードリスト登録済み優勝レシピ${cardData.registered28}件から集計。全期間は優勝報告${reports.length}件中、カードリスト登録済み${cardData.registered}件が母数です。レシピ写真のみ・レシピなしの報告は含みません。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
+<p><a href="/meta/">リーダー別 優勝報告を見る</a> / <a href="/?tab=meta">環境タブで全体のランキングを見る</a></p></section>
+${NINJA_AD}
+<section class="card"><h2>直近28日の採用ランキング</h2>
+<p><input id="card-filter" type="search" placeholder="カード名・カードIDで絞り込み" aria-label="カード名・カードIDで絞り込み" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:16px"></p>
+<p class="muted" id="card-filter-count"></p>
+<table><thead><tr><th>#</th><th>カード</th><th>採用</th><th>主な採用リーダー</th></tr></thead><tbody id="card-ranking-body">${rankRows}</tbody></table>
+<script>
+(function(){
+  var input=document.getElementById('card-filter');
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#card-ranking-body tr'));
+  var count=document.getElementById('card-filter-count');
+  function apply(){
+    var q=input.value.trim().toLowerCase();
+    var shown=0;
+    rows.forEach(function(row){
+      var hit=!q||row.getAttribute('data-search').indexOf(q)!==-1;
+      row.style.display=hit?'':'none';
+      if(hit)shown++;
+    });
+    count.textContent=q?shown+'枚を表示中':'';
+  }
+  input.addEventListener('input',apply);
+})();
+</script>
+<p class="muted">全期間で3デッキ以上採用されたカード${cardData.generated.length}枚を掲載しています。</p></section>
+${DIAGNOSIS_CTA}
+${MERCARI_AD}`
+  }));
+
+  const sameName=new Map();
+  for (const s of cardData.generated) {
+    const name=cards.get(s.id).name;
+    if (!sameName.has(name)) sameName.set(name,[]);
+    sameName.get(name).push(s);
+  }
+  for (const s of cardData.generated) {
+    const c=cards.get(s.id);
+    const officialImage=`https://www.onepiece-cardgame.com/images/cardlist/card/${s.id}.png`;
+    const image=`https://wsrv.nl/?url=${encodeURIComponent(officialImage)}&w=360&output=webp&q=80`;
+    const canonical=`${args.baseUrl}/meta/cards/${s.id.toLowerCase()}/`;
+    const title=`${c.name}（${s.id}）フラシ優勝レシピ採用データ | OPCGvault`;
+    const description=`${c.name}（${s.id}）がフラッグシップバトル優勝レシピに何デッキ採用されたかを集計。直近28日${s.decks28}デッキ、全期間${s.decks}デッキ（カードリスト登録済み優勝レシピ${cardData.registered}件中）。採用リーダーと直近の優勝レシピを確認できます。`;
+    const leaderRows=[...s.leaders.values()].sort((a,b)=>b.decks-a.decks||b.copies-a.copies).map(lg=>{
+      const slug=leaderSlugById.get(lg.leaderId);
+      const denom=cardData.leaderRegistered.get(lg.leaderId)||0;
+      return `<tr><td>${slug ? `<a href="/meta/${slug}/">${esc(lg.name)}</a>` : esc(lg.name)}</td><td><strong>${lg.decks}デッキ</strong><br><span class="muted">登録済みレシピ${denom}件中</span></td><td>平均${(lg.copies/lg.decks).toFixed(1)}枚</td></tr>`;
+    }).join('');
+    const histRows=[...s.copyHist.entries()].sort((a,b)=>a[0]-b[0]).map(([n,d])=>`<tr><td>${n}枚</td><td>${d}デッキ</td></tr>`).join('');
+    const recent=[...s.reports].sort((a,b)=>b.report.date.localeCompare(a.report.date)||b.report.reportId.localeCompare(a.report.reportId)).slice(0,10);
+    const others=(sameName.get(c.name)||[]).filter(o=>o.id!==s.id);
+    const otherHtml=others.length ? `<section class="card"><h2>同名の別カード</h2><p class="muted">名前は同じですが、コストや効果が違う別カードです。</p><div class="chips">${others.map(o=>`<a class="chip" href="/meta/cards/${o.id.toLowerCase()}/">${esc(c.name)}（${esc(o.id)} / コスト${esc(cards.get(o.id).cost||'-')}）全期間${o.decks}デッキ</a>`).join('')}</div></section>` : '';
+    // Power/counter/attribute exist only on character cards. Some event/stage rows
+    // carry a number scraped from their effect text in the power column; never show it.
+    const specItems=[['色',c.color],['種類',c.type],['コスト',c.cost],...(c.type==='キャラ' ? [['パワー',c.power],['カウンター',c.counter],['属性',c.attribute]] : []),['特徴',c.feature],['ブロック',c.block]]
+      .filter(([,v])=>v && v!=='-').map(([k,v])=>`<div><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+    const body=`<article>
+<section class="card"><div class="hero">
+<img class="leader-img" src="${esc(image)}" alt="${esc(c.name)}（${esc(s.id)}）のカード" width="360" height="503" loading="eager" referrerpolicy="no-referrer">
+<div><h1>${esc(c.name)}（${esc(s.id)}）<br>フラシ優勝レシピ採用データ</h1>
+<p class="lead">${esc(c.name)}がフラッグシップバトルの優勝レシピにどれだけ採用されているかをまとめています。</p>
+</div></div>
+<div class="spec">${specItems}</div>
+${c.effect && c.effect!=='-' ? `<div class="effect">${esc(c.effect)}</div>` : ''}
+<div class="stats">
+<div class="stat"><b>${s.decks28}デッキ</b><span>直近28日の採用</span></div>
+<div class="stat"><b>${s.decks}デッキ</b><span>全期間の採用</span></div>
+<div class="stat"><b>${fmtDate(s.latest)}</b><span>最新採用日</span></div>
+</div>
+<p class="muted">直近28日は${fmtDate(cardData.from28)}〜${fmtDate(anchor)}、母数はカードリスト登録済み優勝レシピ${cardData.registered28}件（${pct(s.decks28,cardData.registered28)}%）。全期間は${fmtDate(reports[0].date)}〜${fmtDate(anchor)}の優勝報告${reports.length}件中、カードリスト登録済み${cardData.registered}件が母数です（${pct(s.decks,cardData.registered)}%）。レシピ写真のみ・レシピなしの報告は集計に含みません。平均採用枚数は${(s.copies/s.decks).toFixed(1)}枚です。<br>最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
+<p><a href="/meta/cards/">カード別 採用ランキングに戻る</a> / <a href="/?tab=meta">環境タブを見る</a></p>
+</section>
+${NINJA_AD}
+<section class="card"><h2>採用リーダー別</h2>
+<table><thead><tr><th>リーダー</th><th>採用</th><th>枚数</th></tr></thead><tbody>${leaderRows}</tbody></table></section>
+<section class="card"><h2>採用枚数の分布</h2>
+<table><thead><tr><th>採用枚数</th><th>デッキ数</th></tr></thead><tbody>${histRows}</tbody></table></section>
+<section class="card"><h2>直近の優勝レシピ</h2>
+${recent.map(e=>cardReportHtml(e,s.id)).join('')}
+${s.reports.length>recent.length ? `<p class="muted">全${s.reports.length}件中、直近${recent.length}件を表示しています。</p>` : ''}
+</section>
+${otherHtml}
+${DIAGNOSIS_CTA}
+${MERCARI_AD}
+</article>`;
+    files.set(`meta/cards/${s.id.toLowerCase()}/index.html`,shell({title,description,canonical,noindex:!s.indexable,ogImage:image,body}));
+  }
+
+  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,`${args.baseUrl}/meta/cards/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`),...cardData.generated.filter(s=>s.indexable).map(s=>`${args.baseUrl}/meta/cards/${s.id.toLowerCase()}/`)];
   files.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u=>`  <url><loc>${esc(u)}</loc><lastmod>${lastUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   files.set('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${args.baseUrl}/sitemap.xml\n`);
 
@@ -392,6 +559,6 @@ ${MERCARI_AD}
     await rm(tmp,{recursive:true,force:true});
     throw e;
   }
-  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,out},null,2));
+  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,out},null,2));
 }
 main().catch(e=>{ console.error(e.stack||e.message); process.exit(1); });

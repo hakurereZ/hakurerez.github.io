@@ -1786,6 +1786,27 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     
     function closeSearch() { document.getElementById("search-modal").style.display = "none"; }
     
+    // 優勝レシピ採用順: 構築中リーダーの登録済み優勝レシピがあればその採用数、
+    // なければ全体の登録済み優勝レシピでの採用数で並べる。
+    function getAdoptionOrder() {
+        const leader = deckData.find(c => c.kind === "リーダー");
+        const registered = (typeof META_REPORTS !== "undefined" ? META_REPORTS : []).filter(r => r.deck && r.deck.length);
+        const leaderReports = leader ? registered.filter(r => r.leaderId === leader.id) : [];
+        const target = leaderReports.length ? leaderReports : registered;
+        const counts = new Map();
+        target.forEach(r => {
+            const seen = new Set();
+            r.deck.forEach(d => {
+                if (seen.has(d.id)) return;
+                seen.add(d.id);
+                const cur = counts.get(d.id) || { decks: 0, copies: 0 };
+                cur.decks++; cur.copies += d.count || 0;
+                counts.set(d.id, cur);
+            });
+        });
+        return { counts, leaderName: leaderReports.length ? leader.name : "", total: target.length };
+    }
+
     function executeSearch() {
         const sName = document.getElementById("sq-name").value.toLowerCase();
         const sExpansion = document.getElementById("sq-expansion").value;
@@ -1805,7 +1826,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         const resultsDiv = document.getElementById("search-results");
         resultsDiv.innerHTML = "";
         let matchCount = 0;
-        
+        const matches = [];
         masterCatalog.forEach(card => {
             if(deckData.find(c => c.id === card.id)) return;
             if(!isValidColorForDeck(card.color)) return;
@@ -1844,7 +1865,19 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             if (sFeature && !(card.feature || "").toLowerCase().includes(sFeature)) return;
             if (sText && !(card.text || "").toLowerCase().includes(sText)) return;
 
+            matches.push(card);
+        });
+        const adoption = getAdoptionOrder();
+        const originalIndex = new Map(masterCatalog.map((c, i) => [c.id, i]));
+        matches.sort((a, b) => {
+            const ca = adoption.counts.get(a.id) || { decks: 0, copies: 0 };
+            const cb = adoption.counts.get(b.id) || { decks: 0, copies: 0 };
+            return cb.decks - ca.decks || cb.copies - ca.copies || originalIndex.get(a.id) - originalIndex.get(b.id);
+        });
+        matches.forEach(card => {
             matchCount++;
+            const adopt = adoption.counts.get(card.id);
+            const adoptBadge = adopt ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">優勝レシピ採用 ${adopt.decks}デッキ</span>` : "";
             const pwrDisp = (card.power === "-" || card.power == null) ? "-" : card.power;
             const cntDisp = (card.counter === "-" || card.counter == null) ? "-" : card.counter;
             const colorInfo = getColorClass(card.color);
@@ -1869,7 +1902,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
                 <div class="result-stats">
                     <span class="result-stat-badge">ｺｽﾄ: ${card.cost}</span><span class="result-stat-badge">ﾊﾟﾜｰ: ${pwrDisp}</span>
                     <span class="result-stat-badge">ｶｳﾝﾀｰ: ${cntDisp}</span><span class="result-stat-badge">色: ${card.color}</span>
-                    <span class="result-stat-badge">種類: ${card.kind}</span><span class="result-stat-badge">ブロック: ${card.block || '-'}</span>
+                    <span class="result-stat-badge">種類: ${card.kind}</span><span class="result-stat-badge">ブロック: ${card.block || '-'}</span>${adoptBadge}
                 </div>
                 <div style="font-size:12px; margin-bottom:5px; color:#555; text-shadow:none;"><b>特徴:</b> ${card.feature || "-"}</div>
                 ${banInfoHtml}
@@ -1877,7 +1910,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             `;
             resultsDiv.appendChild(div);
         });
-        document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件`;
+        document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件` + (adoption.total ? `（${adoption.leaderName ? adoption.leaderName + "の" : ""}優勝レシピ採用順）` : "");
         schedulePreviewPreloads(resultsDiv);
     }
 
