@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リーダーTier表メーカー | OPCGvault</title>
+<meta name="description" content="直近28日のフラシ優勝報告内シェア順に初期配置されたワンピースカードのリーダーを、自分のTier表に並べ替えてPNG保存・Xシェアできます。">
+<link rel="canonical" href="https://hakurerez.github.io/tier/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPCGvault">
+<meta property="og:title" content="リーダーTier表メーカー | OPCGvault">
+<meta property="og:description" content="直近28日のフラシ優勝報告内シェア順から、自分のTier表を作ってシェアしよう。">
+<meta property="og:url" content="https://hakurerez.github.io/tier/">
+<meta property="og:image" content="https://hakurerez.github.io/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://wsrv.nl" crossorigin>
+<link rel="dns-prefetch" href="https://wsrv.nl">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
+<!-- End Google Tag Manager -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+a{color:#1565c0}
+.site-head{background:#333;color:#fff;padding:14px}
+.site-head .inner{max-width:980px;margin:auto;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.site-head a{color:#fff;text-decoration:none;font-weight:700}
+.site-head nav{font-size:13px;white-space:nowrap}
+.site-head nav a{margin-left:12px;font-weight:500}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#6d4c00}
+h1{font-size:clamp(27px,6vw,40px);line-height:1.25;margin:4px 0 8px}
+h2{font-size:21px;line-height:1.35;margin:0 0 10px}
+.lead{color:#444;margin:0}
+.muted{color:#666;font-size:13px}
+.basis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}
+.basis div{background:#fff8e1;border:1px solid #f0d48a;border-radius:9px;padding:10px;text-align:center}
+.basis b{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.basis span{font-size:12px;color:#666;line-height:1.35}
+.thresholds{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+.thresholds span{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;color:#222}
+.thresholds .s{background:#ff8a80}.thresholds .a{background:#ffcc80}.thresholds .b{background:#fff59d}.thresholds .c{background:#a5d6a7}
+.controls{display:grid;grid-template-columns:minmax(220px,1fr) auto auto auto;gap:10px;align-items:end}
+.controls label{font-size:13px;font-weight:800;color:#444}
+.controls input{display:block;width:100%;margin-top:5px;border:2px solid #cfd8dc;border-radius:9px;padding:12px 13px;font:inherit;font-size:17px;font-weight:800;color:#222;background:#fff}
+.controls input:focus{outline:3px solid #bbdefb;border-color:#1565c0}
+.btn,.sub-btn,.x-btn{border:0;border-radius:9px;padding:13px 17px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap}
+.btn{background:#1565c0;color:#fff}
+.x-btn{background:#000;color:#fff}
+.sub-btn{background:#fff;color:#37474f;border:2px solid #b0bec5;padding:11px 15px}
+.btn:disabled,.x-btn:disabled{opacity:.55;cursor:wait}
+.howto{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.howto div{background:#f7f9fc;border:1px solid #dbe5f1;border-radius:9px;padding:10px 12px;font-size:13px}
+.status{min-height:24px;margin:10px 0 0;font-size:13px;font-weight:700;color:#455a64}
+.board{margin-top:14px;border:2px solid #263238;border-radius:12px;overflow:hidden;background:#eceff1}
+.tier-row{display:grid;grid-template-columns:58px 1fr;min-height:96px;border-top:2px solid #263238}
+.tier-row:first-child{border-top:0}
+.tier-label{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:1000;color:#222;border-right:2px solid #263238;user-select:none}
+.tier-row[data-tier="S"] .tier-label{background:#ff8a80}
+.tier-row[data-tier="A"] .tier-label{background:#ffcc80}
+.tier-row[data-tier="B"] .tier-label{background:#fff59d}
+.tier-row[data-tier="C"] .tier-label{background:#a5d6a7}
+.tier-row[data-tier="pool"] .tier-label{background:#cfd8dc;font-size:15px;line-height:1.35;text-align:center;padding:6px}
+.tier-items{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-content:start;gap:6px;padding:7px;min-height:96px}
+.tier-row.drag-over .tier-items{background:#e3f2fd;box-shadow:inset 0 0 0 3px #64b5f6}
+.empty{align-self:center;color:#78909c;font-size:13px;padding:8px}
+.tile{position:relative;border:2px solid #90a4ae;border-radius:10px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tile.selected{border-color:#d32f2f;box-shadow:0 0 0 3px #ffcdd2}
+.tile.dragging{opacity:.45}
+.tile-main{display:block;width:100%;border:0;padding:0;background:#fff;color:#222;font:inherit;cursor:grab;text-align:left}
+.tile-main:active{cursor:grabbing}
+.tile-img-wrap{position:relative;aspect-ratio:1/1;overflow:hidden;background:#eceff1}
+.tile-img{position:absolute;left:0;top:0;width:147%;height:auto;max-width:none;display:block;transform:translate(-16%,-7%);pointer-events:none}
+.tile-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:10px;color:#fff;font-weight:900;text-align:center;line-height:1.35}
+.tile.no-image .tile-img{display:none}
+.tile.no-image .tile-fallback{display:flex}
+.tile-name{display:block;padding:4px 4px 0;font-size:11px;font-weight:900;line-height:1.25;min-height:28px;overflow-wrap:anywhere}
+.tile-stats{display:block;padding:0 4px 4px;font-size:9.5px;color:#607d8b;line-height:1.3;white-space:nowrap}
+.tile-links{display:flex;border-top:1px solid #eceff1}
+.tile-links a{flex:1;padding:3px 1px;text-align:center;font-size:10px;font-weight:800;text-decoration:none;background:#fafafa}
+.tile-links a + a{border-left:1px solid #eceff1}
+.move-bar{position:sticky;bottom:10px;z-index:20;display:none;align-items:center;gap:8px;margin-top:12px;padding:10px;border-radius:12px;background:#263238;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.move-bar.show{display:flex}
+.move-bar strong{font-size:13px;line-height:1.35;margin-right:auto}
+.move-bar button{border:0;border-radius:8px;padding:9px 12px;font:inherit;font-weight:1000;cursor:pointer}
+.move-bar button[data-move="S"]{background:#ff8a80}.move-bar button[data-move="A"]{background:#ffcc80}
+.move-bar button[data-move="B"]{background:#fff59d}.move-bar button[data-move="C"]{background:#a5d6a7}
+.move-bar button[data-move="pool"]{background:#eceff1}
+.after-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.after-actions .btn,.after-actions .x-btn{padding:15px}
+.diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}
+.diagnosis-cta .kicker{color:#c8e6c9}
+.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}
+.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}
+.diagnosis-cta .cta-btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32;border-radius:999px;padding:9px 20px;font-weight:800}
+.ads{text-align:center;margin:22px 0;overflow-x:auto}
+.ad-label,.ad-note{font-size:10px;color:#999}
+.mercari{text-align:center;margin-top:18px}
+.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:10px 24px}
+footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
+@media(max-width:760px){
+  .site-head nav a{margin-left:8px}
+  .card{padding:16px}
+  .basis{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .basis b{font-size:13px}.basis span{font-size:10px}
+  .controls{grid-template-columns:1fr 1fr}
+  .controls label{grid-column:1/-1}
+  .controls .sub-btn{grid-column:1/-1}
+  .howto{grid-template-columns:1fr}
+  .tier-row{grid-template-columns:40px 1fr;min-height:88px}
+  .tier-label{font-size:27px}
+  .tier-row[data-tier="pool"] .tier-label{font-size:12px;padding:4px}
+  .tier-items{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:6px;min-height:88px}
+  .tile-name{font-size:10px;min-height:26px;padding-left:3px;padding-right:3px}
+  .tile-stats{font-size:8.5px;padding-left:3px;padding-right:3px}
+  .tile-links a{font-size:9px;padding:3px 0}
+  .move-bar{flex-wrap:wrap}
+  .move-bar strong{flex:1 1 100%}
+  .move-bar button{flex:1;padding:10px 6px}
+}
+@media(max-width:560px){
+  .tier-row{grid-template-columns:36px 1fr;min-height:82px}
+  .tier-label{font-size:24px}
+  .tier-items{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;min-height:82px}
+}
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRWP2V75" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header class="site-head"><div class="inner"><a href="/">OPCGvault</a><nav><a href="/diagnosis/">リーダー診断</a><a href="/meta/">リーダー別優勝報告</a><a href="/?tab=meta">環境タブ</a></nav></div></header>
+<main class="wrap">
+  <section class="card">
+    <div class="kicker">NEW｜遊び・シェア用ツール</div>
+    <h1>リーダーTier表メーカー</h1>
+    <p class="lead">直近28日のフラシ優勝報告内シェア順に並んだリーダーを、自分の評価で並べ替えてPNG保存・Xシェアできます。</p>
+    <div class="basis" aria-label="初期配置の集計条件">
+      <div><b id="basis-period">読み込み中</b><span>対象期間</span></div>
+      <div><b id="basis-total">-</b><span>優勝報告の母数</span></div>
+      <div><b id="basis-leaders">-</b><span>対象リーダー</span></div>
+    </div>
+    <div class="thresholds" aria-label="初期配置の段分け基準">
+      <span class="s">S：シェア15%以上・最大2人</span><span class="a">A：5%以上・最大4人</span><span class="b">B：2%以上</span><span class="c">C：2%未満</span>
+    </div>
+    <p class="muted">公開投稿で確認できた優勝報告の中での割合です。全大会の結果、使用人数、強さそのものを表すものではありません。レシピが確認できない報告も集計に含みます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="board-heading">
+    <h2 id="board-heading">直近28日の優勝報告内シェア順</h2>
+    <div class="controls">
+      <label for="tier-title">Tier表のタイトル
+        <input id="tier-title" type="text" value="私のTier表" maxlength="40" autocomplete="off">
+      </label>
+      <button class="btn" id="save-png" type="button">PNG保存</button>
+      <button class="x-btn" id="share-x" type="button">Xでシェア</button>
+      <button class="sub-btn" id="reset-board" type="button">初期配置に戻す</button>
+    </div>
+    <div class="howto">
+      <div><strong>PC：</strong>タイルをドラッグして段を移動できます。</div>
+      <div><strong>スマホ：</strong>タイルをタップして、下に出るS・A・B・Cボタンで移動できます。</div>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="board" id="board"></div>
+    <div class="move-bar" id="move-bar" aria-label="選択中のリーダーを移動">
+      <strong id="move-label">移動先を選んでください</strong>
+      <button type="button" data-move="S">S</button>
+      <button type="button" data-move="A">A</button>
+      <button type="button" data-move="B">B</button>
+      <button type="button" data-move="C">C</button>
+      <button type="button" data-move="pool">未配置</button>
+    </div>
+    <div class="after-actions">
+      <button class="btn" id="save-png-bottom" type="button">PNG保存</button>
+      <button class="x-btn" id="share-x-bottom" type="button">Xでシェア</button>
+    </div>
+    <p class="muted">Xへ画像を付ける場合は、先にPNG保存して投稿画面で添付してください。未配置のリーダーはPNGに入りません。各タイルの「詳細」からリーダー別ページ、「レシピ」から最新の登録済み優勝デッキへ進めます。</p>
+  </section>
+
+  <a class="diagnosis-cta" href="/diagnosis/?utm_source=tier&utm_medium=cta">
+    <div class="kicker">8問で診断</div>
+    <div class="title">あなたに合うリーダー診断</div>
+    <div class="desc">戦い方の好みから、合うリーダーと優勝レシピを見つけよう。</div>
+    <span class="cta-btn">診断する →</span>
+  </a>
+
+  <section class="ads" aria-label="広告">
+    <div class="ad-label">スポンサーリンク</div>
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/913927e4e63655592b1e1e3119a0700d"></script>
+    <!-- admax -->
+  </section>
+  <section class="mercari" aria-label="広告">
+    <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" rel="nofollow sponsored" target="_blank">メルカリで探す</a>
+    <img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" alt="">
+    <div class="ad-note">※プロモーション（広告）</div>
+  </section>
+</main>
+<footer>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
+<script>
+(function(){
+'use strict';
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxAEJzsKJFf_HZM0O2IuUvc22Rqx31WsLhfCRFQjhtjzQesnMdb2h8-YT-TjIy8iJ1h/exec';
+var FALLBACK = {"start":"2026-11-23","anchor":"2026-12-20","total":182,"leaders":[{"id":"OP09-042","name":"青バギー","count":37,"share":20.3,"colors":["#2471a3"],"pageUrl":"/meta/blue-buggy-op09-042/","recipeReportId":"meta-034"},{"id":"OP17-039","name":"青ロックス","count":32,"share":17.6,"colors":["#2471a3"],"pageUrl":"/meta/blue-rocks-op17-039/","recipeReportId":"meta-185"},{"id":"OP18-021","name":"緑紫フランキー","count":29,"share":15.9,"colors":["#1e8449","#6c3483"],"pageUrl":"/meta/green-purple-franky-op18-021/","recipeReportId":"meta-160"},{"id":"OP18-060","name":"紫黒軍子宮","count":19,"share":10.4,"colors":["#6c3483","#2c3e50"],"pageUrl":"/meta/purple-black-gunko-op18-060/","recipeReportId":"meta-163"},{"id":"ST10-002","name":"赤紫ルフィ","count":12,"share":6.6,"colors":["#c0392b","#6c3483"],"pageUrl":"/meta/red-purple-luffy-st10-002/","recipeReportId":"meta-132"},{"id":"OP18-079","name":"黒黄スパンダム","count":11,"share":6,"colors":["#2c3e50","#b7950b"],"pageUrl":"/meta/black-yellow-spandam-op18-079/","recipeReportId":"meta-156"},{"id":"EB05-010","name":"緑黄ロビン","count":6,"share":3.3,"colors":["#1e8449","#b7950b"],"pageUrl":"/meta/green-yellow-robin-eb05-010/","recipeReportId":"meta-033"},{"id":"OP14-001","name":"赤ロー","count":4,"share":2.2,"colors":["#c0392b"],"pageUrl":"/meta/red-law-op14-001/","recipeReportId":"meta-154"},{"id":"OP13-004","name":"赤黒サボ","count":4,"share":2.2,"colors":["#c0392b","#2c3e50"],"pageUrl":"/meta/red-black-sabo-op13-004/","recipeReportId":"meta-139"},{"id":"OP13-001","name":"赤緑ルフィ","count":4,"share":2.2,"colors":["#c0392b","#1e8449"],"pageUrl":"/meta/red-green-luffy-op13-001/","recipeReportId":"meta-007"},{"id":"OP09-081","name":"黒ティーチ","count":3,"share":1.6,"colors":["#2c3e50"],"pageUrl":"/meta/black-teach-op09-081/","recipeReportId":"meta-049"},{"id":"OP15-058","name":"紫エネル","count":3,"share":1.6,"colors":["#6c3483"],"pageUrl":"/meta/purple-enel-op15-058/","recipeReportId":"meta-035"},{"id":"OP10-003","name":"赤紫シュガー","count":3,"share":1.6,"colors":["#c0392b","#6c3483"],"pageUrl":"/meta/red-purple-sugar-op10-003/","recipeReportId":"meta-138"},{"id":"OP18-041","name":"青オールサンデー","count":2,"share":1.1,"colors":["#2471a3"],"pageUrl":"/meta/op18-041-op18-041/","recipeReportId":"meta-183"},{"id":"OP14-041","name":"青黄ハンコック","count":2,"share":1.1,"colors":["#2471a3","#b7950b"],"pageUrl":"/meta/blue-yellow-hancock-op14-041/","recipeReportId":"meta-058"},{"id":"ST30-001","name":"赤緑ルフィ＆エース","count":2,"share":1.1,"colors":["#c0392b","#1e8449"],"pageUrl":"/meta/red-green-luffy-and-ace-st30-001/","recipeReportId":""},{"id":"OP18-022","name":"緑ルフィ","count":2,"share":1.1,"colors":["#1e8449"],"pageUrl":"/meta/green-luffy-op18-022/","recipeReportId":""},{"id":"OP05-098","name":"黄エネル","count":1,"share":0.5,"colors":["#b7950b"],"pageUrl":"/meta/yellow-enel-op05-098/","recipeReportId":""},{"id":"OP17-099","name":"黄リンリン","count":1,"share":0.5,"colors":["#b7950b"],"pageUrl":"/meta/op17-099-op17-099/","recipeReportId":"meta-150"},{"id":"OP12-081","name":"黒黄コアラ","count":1,"share":0.5,"colors":["#2c3e50","#b7950b"],"pageUrl":"/meta/black-yellow-koala-op12-081/","recipeReportId":"meta-018"},{"id":"OP17-058","name":"紫カイドウ","count":1,"share":0.5,"colors":["#6c3483"],"pageUrl":"/meta/purple-kaido-op17-058/","recipeReportId":"meta-010"},{"id":"OP01-002","name":"赤緑ロー","count":1,"share":0.5,"colors":["#c0392b","#1e8449"],"pageUrl":"/meta/op01-002-op01-002/","recipeReportId":""},{"id":"OP17-020","name":"緑シャンクス","count":1,"share":0.5,"colors":["#1e8449"],"pageUrl":"/meta/green-shanks-op17-020/","recipeReportId":"meta-019"},{"id":"OP11-022","name":"緑黄しらほし","count":1,"share":0.5,"colors":["#1e8449","#b7950b"],"pageUrl":"/meta/op11-022-op11-022/","recipeReportId":""}]};
+var LEADER_EN = {"OP15-058":"Purple Enel","OP17-058":"Purple Kaido","OP18-060":"Purple/Black Gunko","OP17-020":"Green Shanks","OP18-022":"Green Luffy","OP18-021":"Green/Purple Franky","EB05-010":"Green/Yellow Robin","OP14-001":"Red Law","OP10-003":"Red/Purple Sugar","ST10-002":"Red/Purple Luffy","OP13-001":"Red/Green Luffy","ST30-001":"Red/Green Luffy & Ace","OP13-002":"Red/Blue Ace","OP13-004":"Red/Black Sabo","OP09-042":"Blue Buggy","OP17-039":"Blue Rocks","OP16-022":"Blue/Green Luffy","OP14-041":"Blue/Yellow Hancock","OP05-098":"Yellow Enel","OP09-081":"Black Teach","OP12-081":"Black/Yellow Koala","OP18-079":"Black/Yellow Spandam"};
+var KNOWN_FALLBACK_SLUGS = ["OP01-002","OP11-022","OP17-099","OP18-041"];
+var COLOR_HEX = {"赤":"#c0392b","緑":"#1e8449","青":"#2471a3","紫":"#6c3483","黒":"#2c3e50","黄":"#b7950b"};
+var TIERS = ['S','A','B','C','pool'];
+var TIER_LABELS = {S:'S',A:'A',B:'B',C:'C',pool:'未配置'};
+var TIER_COLORS = {S:'#ff8a80',A:'#ffcc80',B:'#fff59d',C:'#a5d6a7',pool:'#cfd8dc'};
+var data = normalizeData(FALLBACK);
+var pendingData = null;
+var placement = initialPlacement(data);
+var selectedId = '';
+var edited = false;
+var board = document.getElementById('board');
+var statusEl = document.getElementById('status');
+var titleInput = document.getElementById('tier-title');
+var heading = document.getElementById('board-heading');
+var moveBar = document.getElementById('move-bar');
+var moveLabel = document.getElementById('move-label');
+
+function esc(s){return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtDate(iso){return String(iso || '').replaceAll('-','/');}
+function dateAdd(iso,days){var p=iso.split('-').map(Number);var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function slugify(s){return String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function leaderPageUrl(id){
+  if(LEADER_EN[id]) return '/meta/' + slugify(LEADER_EN[id]) + '-' + id.toLowerCase() + '/';
+  if(KNOWN_FALLBACK_SLUGS.indexOf(id) >= 0) return '/meta/' + id.toLowerCase() + '-' + id.toLowerCase() + '/';
+  return '/meta/';
+}
+function tierForShare(share){return share >= 15 ? 'S' : share >= 5 ? 'A' : share >= 2 ? 'B' : 'C';}
+function initialTier(leader,placement){
+  var tier=tierForShare(leader.share);
+  if(tier==='S' && placement.S.length>=2) tier='A';
+  if(tier==='A' && placement.A.length>=4) tier='B';
+  return tier;
+}
+function normalizeData(input){
+  var leaders = (input.leaders || []).map(function(l){
+    return {
+      id:String(l.id || ''), name:String(l.name || ''), count:Number(l.count || 0),
+      share:Number(l.share || 0), colors:Array.isArray(l.colors) && l.colors.length ? l.colors : ['#666666'],
+      pageUrl:String(l.pageUrl || leaderPageUrl(l.id)), recipeReportId:String(l.recipeReportId || '')
+    };
+  }).filter(function(l){return l.id && l.name;});
+  return {start:String(input.start || ''), anchor:String(input.anchor || ''), total:Number(input.total || 0), leaders:leaders};
+}
+function initialPlacement(d){
+  var p = {S:[],A:[],B:[],C:[],pool:[]};
+  d.leaders.slice().sort(function(a,b){return b.count-a.count || b.share-a.share || a.name.localeCompare(b.name,'ja');})
+    .forEach(function(l){p[initialTier(l,p)].push(l.id);});
+  return p;
+}
+function leaderById(id){return data.leaders.find(function(l){return l.id === id;});}
+function imageUrl(id,width){
+  var official = 'https://www.onepiece-cardgame.com/images/cardlist/card/' + id + '.png';
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(official) + '&w=' + width + '&output=webp&q=75&maxage=31d';
+}
+function exportImageUrl(id){
+  var official = 'https://www.onepiece-cardgame.com/images/cardlist/card/' + id + '.png';
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(official) + '&w=420&output=webp&q=85&maxage=31d';
+}
+function colorBackground(colors){
+  if(colors.length >= 2) return 'linear-gradient(90deg,' + colors[0] + ' 0 50%,' + colors[1] + ' 50% 100%)';
+  return colors[0] || '#666666';
+}
+function track(event,params){
+  window.dataLayer = window.dataLayer || [];
+  var payload = {event:event};
+  Object.keys(params || {}).forEach(function(k){payload[k] = params[k];});
+  window.dataLayer.push(payload);
+}
+function setStatus(message){statusEl.textContent = message || '';}
+function markEdited(){
+  if(!edited){
+    edited = true;
+  }
+}
+function render(){
+  document.getElementById('basis-period').textContent = fmtDate(data.start) + '〜' + (data.start.slice(0,4) === data.anchor.slice(0,4) ? fmtDate(data.anchor).slice(5) : fmtDate(data.anchor));
+  document.getElementById('basis-total').textContent = data.total + '件';
+  document.getElementById('basis-leaders').textContent = data.leaders.length + '人';
+  board.innerHTML = TIERS.map(function(tier){
+    var tiles = placement[tier].map(function(id){
+      var l = leaderById(id);
+      if(!l) return '';
+      var recipe = l.recipeReportId
+        ? '<a href="/?meta_report=' + encodeURIComponent(l.recipeReportId) + '&utm_source=tier&utm_medium=tile" data-tier-recipe data-leader-id="' + esc(l.id) + '">レシピ</a>'
+        : '<a href="' + esc(l.pageUrl) + '?utm_source=tier&utm_medium=tile_recipe" data-tier-leader data-leader-id="' + esc(l.id) + '">レシピ</a>';
+      return '<article class="tile' + (selectedId === l.id ? ' selected' : '') + '" data-tile="' + esc(l.id) + '">' +
+        '<button class="tile-main" type="button" draggable="true" data-select="' + esc(l.id) + '" aria-pressed="' + (selectedId === l.id) + '" aria-label="' + esc(l.name) + 'を選択して移動">' +
+          '<span class="tile-img-wrap"><img class="tile-img" src="' + esc(imageUrl(l.id,320)) + '" alt="' + esc(l.name) + '（' + esc(l.id) + '）" loading="lazy" referrerpolicy="no-referrer">' +
+          '<span class="tile-fallback" style="background:' + esc(colorBackground(l.colors)) + '">' + esc(l.name) + '</span></span>' +
+          '<span class="tile-name">' + esc(l.name) + '</span>' +
+          '<span class="tile-stats">' + l.count + '件・' + l.share.toFixed(1) + '%</span>' +
+        '</button>' +
+        '<div class="tile-links"><a href="' + esc(l.pageUrl) + '?utm_source=tier&utm_medium=tile" data-tier-leader data-leader-id="' + esc(l.id) + '">詳細</a>' + recipe + '</div>' +
+      '</article>';
+    }).join('');
+    return '<div class="tier-row" data-tier="' + tier + '"><div class="tier-label">' + TIER_LABELS[tier] + '</div>' +
+      '<div class="tier-items" data-drop="' + tier + '">' + (tiles || '<div class="empty">ここへ移動できます</div>') + '</div></div>';
+  }).join('');
+  board.querySelectorAll('.tile-img').forEach(function(img){
+    img.addEventListener('error',function(){img.closest('.tile').classList.add('no-image');});
+  });
+  updateMoveBar();
+}
+function updateMoveBar(){
+  var l = leaderById(selectedId);
+  moveBar.classList.toggle('show',!!l);
+  moveLabel.textContent = l ? l.name + ' の移動先' : '移動先を選んでください';
+}
+function selectLeader(id){
+  selectedId = selectedId === id ? '' : id;
+  render();
+  if(selectedId) setStatus(leaderById(selectedId).name + ' を選択中です。移動先の段を選んでください。');
+}
+function moveLeader(id,tier,beforeId){
+  if(TIERS.indexOf(tier) < 0 || !leaderById(id)) return false;
+  TIERS.forEach(function(t){placement[t] = placement[t].filter(function(x){return x !== id;});});
+  var index = beforeId ? placement[tier].indexOf(beforeId) : -1;
+  if(index >= 0) placement[tier].splice(index,0,id); else placement[tier].push(id);
+  selectedId = '';
+  markEdited();
+  render();
+  setStatus(leaderById(id).name + ' を' + TIER_LABELS[tier] + 'へ移動しました。');
+  track('tier_move',{leader_id:id,tier:tier});
+  return true;
+}
+function resetBoard(){
+  if(pendingData){
+    data = pendingData;
+    pendingData = null;
+  }
+  placement = initialPlacement(data);
+  selectedId = '';
+  edited = false;
+  heading.textContent = '直近28日の優勝報告内シェア順';
+  titleInput.value = '私のTier表';
+  render();
+  setStatus('初期配置に戻しました。対象期間は' + fmtDate(data.start) + '〜' + fmtDate(data.anchor) + '、母数は' + data.total + '件です。');
+  track('tier_reset',{period_start:data.start,period_end:data.anchor,total:data.total});
+}
+board.addEventListener('click',function(e){
+  var select = e.target.closest('[data-select]');
+  if(select){selectLeader(select.dataset.select);return;}
+  var leader = e.target.closest('[data-tier-leader]');
+  if(leader) track('tier_leader_click',{leader_id:leader.dataset.leaderId});
+  var recipe = e.target.closest('[data-tier-recipe]');
+  if(recipe) track('tier_recipe_click',{leader_id:recipe.dataset.leaderId});
+});
+moveBar.addEventListener('click',function(e){
+  var btn = e.target.closest('[data-move]');
+  if(btn && selectedId) moveLeader(selectedId,btn.dataset.move);
+});
+titleInput.addEventListener('input',function(){
+  markEdited();
+  setStatus('タイトルを編集中です。PNGとXシェア文に反映されます。');
+});
+document.getElementById('reset-board').addEventListener('click',resetBoard);
+
+var draggedId = '';
+board.addEventListener('dragstart',function(e){
+  var select = e.target.closest('[data-select]');
+  if(!select) return;
+  draggedId = select.dataset.select;
+  selectedId = '';
+  var tile = select.closest('.tile');
+  if(tile) tile.classList.add('dragging');
+  if(e.dataTransfer){
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain',draggedId);
+  }
+});
+board.addEventListener('dragend',function(){
+  draggedId = '';
+  board.querySelectorAll('.drag-over').forEach(function(el){el.classList.remove('drag-over');});
+  board.querySelectorAll('.dragging').forEach(function(el){el.classList.remove('dragging');});
+});
+board.addEventListener('dragover',function(e){
+  var row = e.target.closest('.tier-row');
+  if(!row || !draggedId) return;
+  e.preventDefault();
+  board.querySelectorAll('.drag-over').forEach(function(el){if(el !== row) el.classList.remove('drag-over');});
+  row.classList.add('drag-over');
+});
+board.addEventListener('drop',function(e){
+  var row = e.target.closest('.tier-row');
+  if(!row || !draggedId) return;
+  e.preventDefault();
+  var tile = e.target.closest('[data-tile]');
+  var beforeId = tile && tile.dataset.tile !== draggedId ? tile.dataset.tile : '';
+  moveLeader(draggedId,row.dataset.tier,beforeId);
+  draggedId = '';
+});
+
+function loadImage(src){
+  return new Promise(function(resolve){
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = function(){resolve(img);};
+    img.onerror = function(){resolve(null);};
+    img.src = src;
+  });
+}
+function roundedRect(ctx,x,y,w,h,r){
+  r = Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function fitText(ctx,text,maxWidth,startSize,weight){
+  var size = startSize;
+  while(size > 15){
+    ctx.font = weight + ' ' + size + 'px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    if(ctx.measureText(text).width <= maxWidth) break;
+    size -= 2;
+  }
+  return size;
+}
+async function createPngBlob(){
+  var tiers = ['S','A','B','C'];
+  var width = 1600;
+  var margin = 36;
+  var labelWidth = 118;
+  var gap = 12;
+  var tileWidth = 129;
+  var tileHeight = 179;
+  var contentWidth = width - margin*2 - labelWidth - gap;
+  var columns = Math.max(1,Math.floor((contentWidth + gap) / (tileWidth + gap)));
+  var rowHeights = tiers.map(function(tier){
+    var rows = Math.max(1,Math.ceil(placement[tier].length / columns));
+    return rows * tileHeight + (rows + 1) * gap;
+  });
+  var headerHeight = 168;
+  var footerHeight = 92;
+  var height = headerHeight + rowHeights.reduce(function(a,b){return a+b;},0) + footerHeight;
+  var canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f4f5f7';
+  ctx.fillRect(0,0,width,height);
+  ctx.fillStyle = '#263238';
+  ctx.fillRect(0,0,width,headerHeight);
+  var title = titleInput.value.trim() || '私のTier表';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  fitText(ctx,title,width-margin*2,58,'900');
+  ctx.fillText(title,margin,58);
+  ctx.font = '700 27px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  ctx.fillStyle = '#cfd8dc';
+  var subtitle = '初期配置：直近28日の優勝報告内シェア順（' + fmtDate(data.start) + '〜' + fmtDate(data.anchor) + '・母数' + data.total + '件）';
+  fitText(ctx,subtitle,width-margin*2,27,'700');
+  ctx.fillText(subtitle,margin,122);
+
+  var imageMap = {};
+  await Promise.all(data.leaders.map(async function(l){
+    imageMap[l.id] = await loadImage(exportImageUrl(l.id));
+  }));
+
+  var y = headerHeight;
+  tiers.forEach(function(tier,rowIndex){
+    var rowHeight = rowHeights[rowIndex];
+    ctx.fillStyle = '#eceff1';
+    ctx.fillRect(margin,y,width-margin*2,rowHeight);
+    ctx.fillStyle = TIER_COLORS[tier];
+    ctx.fillRect(margin,y,labelWidth,rowHeight);
+    ctx.strokeStyle = '#263238';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(margin,y,width-margin*2,rowHeight);
+    ctx.beginPath();
+    ctx.moveTo(margin+labelWidth,y);
+    ctx.lineTo(margin+labelWidth,y+rowHeight);
+    ctx.stroke();
+    ctx.fillStyle = '#222222';
+    ctx.textAlign = 'center';
+    ctx.font = '1000 64px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    ctx.fillText(tier,margin+labelWidth/2,y+rowHeight/2);
+    if(!placement[tier].length){
+      ctx.fillStyle = '#78909c';
+      ctx.textAlign = 'left';
+      ctx.font = '700 28px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+      ctx.fillText('（なし）',margin+labelWidth+gap+12,y+rowHeight/2);
+    }
+    placement[tier].forEach(function(id,index){
+      var l = leaderById(id);
+      if(!l) return;
+      var col = index % columns;
+      var row = Math.floor(index / columns);
+      var x = margin + labelWidth + gap + col * (tileWidth + gap);
+      var tileY = y + gap + row * (tileHeight + gap);
+      ctx.save();
+      roundedRect(ctx,x,tileY,tileWidth,tileHeight,14);
+      ctx.clip();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x,tileY,tileWidth,tileHeight);
+      var img = imageMap[l.id];
+      if(img){
+        var sw = img.naturalWidth * 0.68;
+        var sx = img.naturalWidth * 0.16;
+        var sy = img.naturalHeight * 0.07;
+        ctx.drawImage(img,sx,sy,sw,sw,x,tileY,tileWidth,tileWidth);
+      }else{
+        if(l.colors.length >= 2){
+          ctx.fillStyle = l.colors[0]; ctx.fillRect(x,tileY,tileWidth/2,tileWidth);
+          ctx.fillStyle = l.colors[1]; ctx.fillRect(x+tileWidth/2,tileY,tileWidth/2,tileWidth);
+        }else{
+          ctx.fillStyle = l.colors[0] || '#666666'; ctx.fillRect(x,tileY,tileWidth,tileWidth);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        fitText(ctx,l.name,tileWidth-14,22,'900');
+        ctx.fillText(l.name,x+tileWidth/2,tileY+tileWidth/2);
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x,tileY+tileWidth,tileWidth,tileHeight-tileWidth);
+      ctx.fillStyle = '#222222';
+      ctx.textAlign = 'center';
+      fitText(ctx,l.name,tileWidth-10,20,'900');
+      ctx.fillText(l.name,x+tileWidth/2,tileY+tileWidth+20);
+      ctx.fillStyle = '#607d8b';
+      ctx.font = '700 16px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+      ctx.fillText(l.count + '件・' + l.share.toFixed(1) + '%',x+tileWidth/2,tileY+tileWidth+42);
+      ctx.restore();
+      ctx.strokeStyle = '#90a4ae';
+      ctx.lineWidth = 3;
+      roundedRect(ctx,x,tileY,tileWidth,tileHeight,14);
+      ctx.stroke();
+    });
+    y += rowHeight;
+  });
+
+  ctx.fillStyle = '#263238';
+  ctx.fillRect(0,y,width,footerHeight);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.font = '900 30px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  ctx.fillText('OPCGvaultで作成',margin,y+footerHeight/2);
+  ctx.textAlign = 'right';
+  ctx.font = '700 27px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  ctx.fillText('https://hakurerez.github.io/tier/',width-margin,y+footerHeight/2);
+
+  return new Promise(function(resolve,reject){
+    canvas.toBlob(function(blob){
+      if(blob) resolve(blob); else reject(new Error('PNGを作成できませんでした'));
+    },'image/png');
+  });
+}
+async function savePng(){
+  var buttons = [document.getElementById('save-png'),document.getElementById('save-png-bottom')];
+  buttons.forEach(function(b){b.disabled = true;b.textContent = 'PNG作成中…';});
+  try{
+    var blob = await createPngBlob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'opcgvault-tier-' + data.anchor.replaceAll('-','') + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},30000);
+    setStatus('PNGを保存しました。Xへ投稿する場合は、この画像を添付してください。');
+    track('tier_png_save',{edited:edited,period_start:data.start,period_end:data.anchor,total:data.total});
+  }catch(e){
+    console.error(e);
+    setStatus('PNGを作成できませんでした。時間をおいて、もう一度お試しください。');
+  }finally{
+    buttons.forEach(function(b){b.disabled = false;b.textContent = 'PNG保存';});
+  }
+}
+function shareText(){
+  var title = titleInput.value.trim() || '私のTier表';
+  var sNames = placement.S.map(function(id){return leaderById(id).name;}).join(' / ');
+  var lines = [title + 'を作りました！'];
+  if(sNames) lines.push('S：' + sNames);
+  lines.push('#ワンピースカード #ワンピカード #OPCGvault');
+  return lines.join('\n');
+}
+function shareX(){
+  var url = 'https://hakurerez.github.io/tier/?utm_source=x&utm_medium=share&utm_campaign=tier_maker';
+  var intent = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(url);
+  track('tier_x_share_click',{edited:edited,period_start:data.start,period_end:data.anchor,total:data.total});
+  window.open(intent,'_blank','noopener,noreferrer');
+  setStatus('Xの投稿画面を開きました。保存したPNGを添付してください。');
+}
+document.getElementById('save-png').addEventListener('click',savePng);
+document.getElementById('save-png-bottom').addEventListener('click',savePng);
+document.getElementById('share-x').addEventListener('click',shareX);
+document.getElementById('share-x-bottom').addEventListener('click',shareX);
+
+function deckTotal(deck){
+  if(!Array.isArray(deck)) return 0;
+  return deck.reduce(function(sum,d){return sum + Number(Array.isArray(d) ? d[1] : (d && d.count) || 0);},0);
+}
+async function refreshFromGas(){
+  try{
+    var res = await fetch(GAS_API_URL,{headers:{accept:'application/json'}});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    var cards = {};
+    (json.cards || []).forEach(function(c){if(c && c.id) cards[String(c.id).trim()] = c;});
+    var reports = (json.meta_reports || []).map(function(r){
+      return {
+        reportId:String(r.report_id || '').trim(), date:String(r.event_date || '').trim(),
+        leader:String(r.leader_name || '').trim(), leaderId:String(r.leader_id || '').trim(),
+        status:String(r.status || 'approved').toLowerCase(), deckTotal:deckTotal(r.deck)
+      };
+    }).filter(function(r){return r.status === 'approved' && r.date && r.leader && r.leaderId;})
+      .sort(function(a,b){return a.date.localeCompare(b.date) || a.reportId.localeCompare(b.reportId);});
+    if(!reports.length) return;
+    var anchor = reports[reports.length-1].date;
+    var start = dateAdd(anchor,-27);
+    var recent = reports.filter(function(r){return r.date >= start && r.date <= anchor;});
+    var groups = {};
+    recent.forEach(function(r){
+      if(!groups[r.leaderId]) groups[r.leaderId] = {id:r.leaderId,name:r.leader,count:0};
+      groups[r.leaderId].count += 1;
+    });
+    var leaders = Object.values(groups).map(function(g){
+      var card = cards[g.id] || {};
+      var colors = Array.from(String(card.color || '')).filter(function(c){return COLOR_HEX[c];}).slice(0,2).map(function(c){return COLOR_HEX[c];});
+      var latestRecipe = reports.filter(function(r){return r.leaderId === g.id && r.deckTotal === 50;}).pop();
+      return {
+        id:g.id,name:g.name,count:g.count,share:Number((g.count/recent.length*100).toFixed(1)),
+        colors:colors.length ? colors : ['#666666'],pageUrl:leaderPageUrl(g.id),
+        recipeReportId:latestRecipe ? latestRecipe.reportId : ''
+      };
+    }).sort(function(a,b){return b.count-a.count || a.name.localeCompare(b.name,'ja');});
+    var fresh = normalizeData({start:start,anchor:anchor,total:recent.length,leaders:leaders});
+    if(fresh.anchor === data.anchor && fresh.total === data.total) return;
+    if(edited){
+      pendingData = fresh;
+      setStatus('新しい集計（' + fmtDate(fresh.start) + '〜' + fmtDate(fresh.anchor) + '・母数' + fresh.total + '件）があります。「初期配置に戻す」で反映できます。');
+    }else{
+      data = fresh;
+      placement = initialPlacement(data);
+      selectedId = '';
+      render();
+      setStatus('最新集計を反映しました。対象期間は' + fmtDate(data.start) + '〜' + fmtDate(data.anchor) + '、母数は' + data.total + '件です。');
+    }
+  }catch(e){
+    console.warn('Tier data refresh failed; using embedded fallback.',e);
+  }
+}
+render();
+setStatus('初期配置は' + fmtDate(data.start) + '〜' + fmtDate(data.anchor) + 'の優勝報告' + data.total + '件から作っています。');
+refreshFromGas();
+window.__tierMaker = {
+  getState:function(){return {data:data,placement:JSON.parse(JSON.stringify(placement)),edited:edited,selectedId:selectedId,shareText:shareText()};},
+  moveLeader:moveLeader,
+  resetBoard:resetBoard,
+  createPngBlob:createPngBlob
+};
+})();
+</script>
+</body>
+</html>

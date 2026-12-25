@@ -465,6 +465,20 @@ window.__adSlot = function(admaxUrl, a8Html) {
                 <div style="font-size:13px;line-height:1.6;color:#fff7ed;">日本の優勝リーダーと、海外オンライン大会で多く使われているリーダーを並べて比べました。</div>
                 <div style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#c2410c;font-weight:bold;font-size:14px;">比較を見る →</div>
             </a>
+            <a id="tier-maker-banner" href="/tier/?utm_source=meta&utm_medium=environment" style="display:flex;gap:14px;align-items:center;margin:0 0 16px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#111827,#312e81);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(49,46,129,.35);">
+                <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:bold;letter-spacing:.08em;color:#fde68a;">NEW｜遊び・シェア用ツール</div>
+                    <div style="font-size:17px;font-weight:bold;margin:4px 0 6px;">リーダーTier表メーカー</div>
+                    <div style="font-size:13px;line-height:1.6;color:#e0e7ff;">直近28日の優勝報告内シェア順から、自分のTier表を作ってPNG保存・Xシェア。</div>
+                    <div style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#312e81;font-weight:bold;font-size:14px;">Tier表を作る →</div>
+                </div>
+                <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(2,34px);gap:5px;flex:0 0 auto;">
+                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#ff8a80;color:#222;font-weight:900;">S</span>
+                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#ffcc80;color:#222;font-weight:900;">A</span>
+                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#fff59d;color:#222;font-weight:900;">B</span>
+                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#a5d6a7;color:#222;font-weight:900;">C</span>
+                </div>
+            </a>
             <div class="meta-note" id="meta-note">
                 フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>
                 対象期間: 2026年11月11日〜12月10日 / 優勝報告: 28件 / 最終更新: 2026年12月10日
@@ -3091,6 +3105,7 @@ async function shareDeckImageToX() {
         const ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.content = 'OPCGvault - Japan Flagship Metagame';
         const ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.content = 'Reported Flagship Battle wins and winning deck recipes from Japan, updated every Monday.';
         const jvgBanner = document.getElementById('japan-vs-global-banner'); if (jvgBanner) jvgBanner.style.display = 'none';
+        const tierBanner = document.getElementById('tier-maker-banner'); if (tierBanner) tierBanner.style.display = 'none';
         const lpBanner = document.getElementById('leader-pages-banner');
         if (lpBanner) {
             document.getElementById('leader-pages-banner-kicker').textContent = 'NEW | Leader pages';
