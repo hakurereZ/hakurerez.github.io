@@ -43,6 +43,7 @@
     <!-- 外部ライブラリ等 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         /* 基本スタイル・レイアウト設定 */
         html, body { overflow-x: clip; }
@@ -663,24 +664,34 @@ window.__adSlot = function(admaxUrl, a8Html) {
     </div> <!-- コンテナ終了 -->
 
 <!-- === 画像化専用のシート（普段は画面外に隠れています） === -->
-<div id="deck-export-sheet" style="width: 1400px; background: #141414; padding: 30px; box-sizing: border-box; font-family: sans-serif; color: #fff; position: absolute; left: -9999px; top: 0;">
-  <div style="display: flex; gap: 25px; align-items: flex-start;">
-    <div style="width: 260px; flex-shrink: 0; text-align: center;">
-      <div style="margin-bottom: 14px;">
+<div id="deck-export-sheet" style="width: 1400px; background: #141414; padding: 28px; box-sizing: border-box; font-family: sans-serif; color: #fff; position: absolute; left: -9999px; top: 0;">
+  <div style="display: flex; gap: 22px; align-items: flex-start;">
+    <div style="width: 272px; flex-shrink: 0; text-align: center;">
+      <div style="margin-bottom: 12px;">
         <img id="sheet-leader-img" crossorigin="anonymous" src="" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.6); display: block;" />
       </div>
+      <div id="sheet-winner-badge" style="display:none; max-width:100%; box-sizing:border-box; background:#b8860b; color:#fff; font-weight:bold; font-size:17px; border-radius:6px; padding:7px 6px; margin-bottom:10px; line-height:1.35; word-break: break-all; overflow-wrap: anywhere;"></div>
       <div style="margin-bottom: 6px;">
-        <h2 id="sheet-deck-title" style="margin: 0; font-size: 22px; color: #ffffff; font-weight: bold; line-height: 1.3; word-break: break-word;">デッキ名</h2>
+        <h2 id="sheet-deck-title" style="margin: 0; max-width: 100%; font-size: 22px; color: #ffffff; font-weight: bold; line-height: 1.3; word-break: break-all; overflow-wrap: anywhere;">デッキ名</h2>
       </div>
       <div id="sheet-author-area" style="display: none; margin-top: 4px;">
-        <p id="sheet-author-name" style="margin: 0; font-size: 14px; color: #bbbbbb;"></p>
+        <p id="sheet-author-name" style="margin: 0; max-width: 100%; font-size: 14px; color: #bbbbbb; line-height: 1.4; word-break: break-all; overflow-wrap: anywhere;"></p>
       </div>
+      <div id="sheet-stats" style="margin-top:12px; font-size:15px; line-height:1.55; color:#e8e8e8; text-align:left; background:#222; border-radius:8px; padding:10px 12px;"></div>
+      <div style="margin-top:14px; background:#fff; border-radius:8px; padding:10px; display:inline-block;">
+        <div id="sheet-qr"></div>
+      </div>
+      <div style="font-size:13px; color:#ccc; margin-top:6px;">QRでこのデッキを開く</div>
     </div>
-    <div style="flex-grow: 1;">
-      <div id="sheet-cards-grid" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;"></div>
+    <div style="flex-grow: 1; min-width:0;">
+      <div id="sheet-cards-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;"></div>
+    </div>
+    <div style="width: 300px; flex-shrink: 0;">
+      <div style="font-size:16px; font-weight:bold; margin-bottom:8px;">カード一覧</div>
+      <div id="sheet-text-list" style="font-size:15px; line-height:1.5; color:#eee;"></div>
     </div>
   </div>
-  <div style="text-align: right; margin-top: 20px;">
+  <div style="text-align: right; margin-top: 16px;">
     <span style="font-size: 13px; color: rgba(255, 255, 255, 0.65); letter-spacing: 0.5px;">
       Created by OPCGvault (https://hakurerez.github.io/)
     </span>
@@ -1576,6 +1587,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     }
 
     function renderDeck() {
+        if (typeof refreshWinnerRecipeState === 'function') refreshWinnerRecipeState();
         const tbody = document.getElementById("deck-list");
         const emptyMsg = document.getElementById("empty-deck-message");
         
@@ -2467,6 +2479,9 @@ function parseDeckEntriesFromUrl(urlOrHash) {
 
     function loadDeckFromUrlHash() {
         const entries = parseDeckEntriesFromUrl(window.location.hash);
+        if (entries.length && /[&#]src=qr(&|$)/.test(window.location.hash) && typeof trackDeckImageEvent === 'function') {
+            trackDeckImageEvent('deck_qr_load', {cards: entries.reduce((s,e)=>s+e[1],0)});
+        }
         if (entries.length === 0) return false;
         const restored = hydrateCards(entries);
         if (restored.length > 0) {
@@ -2864,10 +2879,59 @@ function isMobileDevice() {
     return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 }
 
+
+// ===== デッキレシピ画像メーカー改善版 =====
+let winnerRecipeState = null; // {reportId,eventName,date,leaderName,signature}
+function deckSignature() {
+    return deckData.filter(c=>c.count>0).map(c=>c.id+':'+c.count).sort().join('|');
+}
+function refreshWinnerRecipeState() {
+    if (winnerRecipeState && winnerRecipeState.signature !== deckSignature()) winnerRecipeState = null;
+    return winnerRecipeState;
+}
+function trackDeckImageEvent(name, params) {
+    try {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push(Object.assign({event:name}, params||{}));
+        if (typeof gtag === 'function') gtag('event', name, params||{});
+    } catch(e) { console.warn('計測イベント送信失敗', e); }
+}
+function validateDeckForImage(leader, others) {
+    const warnings = [];
+    const total = others.reduce((s,c)=>s+c.count,0);
+    if (total !== 50) warnings.push(`メインデッキが${total}枚です（50枚ちょうどではありません）`);
+    // 枚数チェック: 同じカード番号は4枚まで（同名でも番号が違えば可。実優勝デッキに同名別番号の例あり）。
+    // 「何枚でも入れることができる」カードは例外（効果テキストで判定）
+    others.forEach(c=>{
+        if (c.count < 5) return;
+        const unlimited = c.text && c.text.includes('何枚でも入れることができる');
+        if (!unlimited) warnings.push(`「${c.name}」（${c.id}）が${c.count}枚入っています（同じカード番号は4枚まで）`);
+    });
+    // リーダー色一致（多色リーダーはどちらか含めば可。色欄は「紫/黒」等の表記ゆれに対応）
+    const leaderColors = String(leader.color||'').split(/[\/・\s]/).filter(Boolean);
+    if (leaderColors.length) {
+        others.forEach(c=>{
+            const colors = String(c.color||'').split(/[\/・\s]/).filter(Boolean);
+            if (colors.length && !colors.some(col=>leaderColors.includes(col))) {
+                warnings.push(`「${c.name}」（${c.color}）はリーダーの色（${leader.color}）と一致しません`);
+            }
+        });
+    }
+    return warnings;
+}
+
 async function generateDeckImage() {
     const leader = deckData.find(c => c.kind === "リーダー");
     if (!leader) {
         return alert("リーダーカードが設定されていません！");
+    }
+    const sortedOthers = getSortedOthers(deckData.filter(c => c.kind !== "リーダー" && c.kind !== "ドン!!" && c.count > 0));
+
+    // 生成前チェック（問題があれば警告し、続行するか確認）
+    const warnings = validateDeckForImage(leader, sortedOthers);
+    if (warnings.length) {
+        const ok = confirm("デッキに問題があります:\n\n・" + warnings.join("\n・") + "\n\nこのまま画像を作成しますか？");
+        if (!ok) return;
     }
 
     const genBtn = document.getElementById("btn-gen-image");
@@ -2886,14 +2950,14 @@ async function generateDeckImage() {
 
     try {
         const rawLeaderUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${leader.id}.png`;
-        leaderImg.src = `https://wsrv.nl/?url=${encodeURIComponent(rawLeaderUrl)}&w=280&output=webp&q=80`;
+        leaderImg.src = `https://wsrv.nl/?url=${encodeURIComponent(rawLeaderUrl)}&w=400&output=webp&q=80`;
 
-        generatedDeckTitle = document.getElementById("persistent-deck-name").value.trim() 
-                            || document.getElementById("deck-name-input").value.trim() 
+        generatedDeckTitle = document.getElementById("persistent-deck-name").value.trim()
+                            || document.getElementById("deck-name-input").value.trim()
                             || "マイデッキ";
-        generatedDeckAuthor = document.getElementById("persistent-author-name").value.trim() 
+        generatedDeckAuthor = document.getElementById("persistent-author-name").value.trim()
                           || document.getElementById("deck-author-input").value.trim();
-        
+
         titleEl.textContent = generatedDeckTitle;
 
         if (generatedDeckAuthor) {
@@ -2903,24 +2967,57 @@ async function generateDeckImage() {
             authorArea.style.display = "none";
         }
 
-        cardsGrid.innerHTML = "";
-        const sortedOthers = getSortedOthers(deckData.filter(c => c.kind !== "リーダー" && c.kind !== "ドン!!" && c.count > 0));
-        const imageElements = [leaderImg];
+        // 優勝レシピ表示（読込時と1枚でも違えば自動で外れる）
+        const winner = refreshWinnerRecipeState();
+        const badge = document.getElementById("sheet-winner-badge");
+        if (winner) {
+            badge.innerHTML = `🏆 フラシ優勝レシピ<br><span style="font-size:13px;font-weight:normal;">${winner.eventName} ${winner.date.replaceAll('-','/')}</span>`;
+            badge.style.display = "block";
+        } else {
+            badge.style.display = "none";
+        }
 
+        // 小情報: 枚数・カウンター合計・コスト分布
+        const total = sortedOthers.reduce((s,c)=>s+c.count,0);
+        const counterTotal = sortedOthers.reduce((s,c)=>s+(parseInt(c.counter)||0)*c.count,0);
+        const costDist = {};
+        sortedOthers.forEach(c=>{ const k=(c.cost===''||c.cost==null)?'-':String(c.cost); costDist[k]=(costDist[k]||0)+c.count; });
+        const costStr = Object.keys(costDist).sort((a,b)=>(parseInt(a)||99)-(parseInt(b)||99)).map(k=>`${k}コス:${costDist[k]}`).join(' / ');
+        document.getElementById("sheet-stats").innerHTML =
+            `メインデッキ ${total}枚（${sortedOthers.length}種）<br>カウンター合計 ${counterTotal.toLocaleString()}<br>コスト分布<br>${costStr}`;
+
+        // QRコード（既存#d=共有URL＋src=qr。読み取るとデッキが直接開く）
+        const shareUrl = buildDeckShareUrl();
+        const qrBox = document.getElementById("sheet-qr");
+        qrBox.innerHTML = "";
+        if (shareUrl && typeof QRCode !== 'undefined') {
+            new QRCode(qrBox, { text: shareUrl + '&src=qr', width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+        }
+
+        // テキスト一覧「コスト ×枚数 カード名」
+        document.getElementById("sheet-text-list").innerHTML = sortedOthers.map(c=>{
+            const cost = (c.cost===''||c.cost==null)?'-':c.cost;
+            return `<div style="display:flex;gap:6px;border-bottom:1px solid #333;padding:2px 0;"><span style="width:44px;flex-shrink:0;color:#ffd54f;font-weight:bold;">${cost}コス</span><span style="width:40px;flex-shrink:0;font-weight:bold;">×${c.count}</span><span style="min-width:0;word-break:break-word;">${c.name}</span></div>`;
+        }).join('');
+
+        // カード画像: 同じカードは1枚だけ大きく＋右上に×枚数バッジ
+        cardsGrid.innerHTML = "";
+        const imageElements = [leaderImg];
         sortedOthers.forEach(card => {
-            for (let i = 0; i < card.count; i++) {
-                const rawCardUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${card.id}.png`;
-                const proxyCardUrl = `https://wsrv.nl/?url=${encodeURIComponent(rawCardUrl)}&w=150&output=webp&q=75`;
-                
-                const img = document.createElement("img");
-                img.crossOrigin = "anonymous";
-                img.src = proxyCardUrl;
-                img.style.width = "100%";
-                img.style.borderRadius = "3px";
-                img.style.display = "block";
-                cardsGrid.appendChild(img);
-                imageElements.push(img);
-            }
+            const wrap = document.createElement("div");
+            wrap.style.cssText = "position:relative;";
+            const rawCardUrl = `https://www.onepiece-cardgame.com/images/cardlist/card/${card.id}.png`;
+            const img = document.createElement("img");
+            img.crossOrigin = "anonymous";
+            img.src = `https://wsrv.nl/?url=${encodeURIComponent(rawCardUrl)}&w=300&output=webp&q=80`;
+            img.style.cssText = "width:100%;border-radius:5px;display:block;";
+            const badgeEl = document.createElement("div");
+            badgeEl.textContent = "×" + card.count;
+            badgeEl.style.cssText = "position:absolute;top:-6px;right:-4px;background:#e91e63;color:#fff;font-size:26px;font-weight:bold;border:3px solid #fff;border-radius:999px;padding:1px 12px;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.55);";
+            wrap.appendChild(img);
+            wrap.appendChild(badgeEl);
+            cardsGrid.appendChild(wrap);
+            imageElements.push(img);
         });
 
         showToast("📸 カード画像を読み込み中...");
@@ -2946,8 +3043,8 @@ async function generateDeckImage() {
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
         document.getElementById("generated-deck-preview").src = dataUrl;
+        trackDeckImageEvent('deck_image_generate', {leader_id: leader.id, total_cards: total, winner_recipe: !!winner, warnings: warnings.length});
 
-        // ★ここでPCとスマホでメインボタンの表示を自動切り替え
         const btnMobile = document.getElementById("btn-share-mobile");
         const btnMobileDirect = document.getElementById("btn-share-mobile-direct");
         const btnPc = document.getElementById("btn-share-pc");
@@ -2976,6 +3073,7 @@ async function generateDeckImage() {
 
 function downloadDeckImage() {
     if (!generatedImageCanvas) return;
+    trackDeckImageEvent('deck_image_save', {title: generatedDeckTitle});
     const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
     const link = document.createElement('a');
     link.download = `${generatedDeckTitle}.jpg`;
@@ -3002,6 +3100,7 @@ async function copyDeckImageToClipboard() {
 
 function saveAndOpenXDirect() {
     if (!generatedImageCanvas) return;
+    trackDeckImageEvent('deck_image_x_share', {method: 'save_and_open'});
     downloadDeckImage();
     const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
     const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
@@ -3020,6 +3119,7 @@ function saveAndOpenXDirect() {
 
 async function shareDeckImageToX() {
     if (!generatedImageCanvas) return;
+    trackDeckImageEvent('deck_image_x_share', {method: isMobileDevice() ? 'web_share' : 'copy'});
 
     const shareUrl = buildDeckShareUrl() || "https://hakurerez.github.io/";
     const authorLine = generatedDeckAuthor ? `作成者：${generatedDeckAuthor}\n` : "";
@@ -3189,6 +3289,8 @@ async function shareDeckImageToX() {
  needsReview: row.needs_review === true || String(row.needs_review || '').toUpperCase() === 'TRUE',
 collectedAt: String(row.collected_at || '').trim(),
 reportId: String(row.report_id || '').trim(),
+            eventName: String(row.event_name || '').trim(),
+            placement: Number(row.placement) || null,
 note: String(row.note || ''),
 recipeSourceUrl: /^https:\/\/(cardrush\.media|x\.com)\//.test(String(row.recipe_source_url || ''))? String(row.recipe_source_url): '',
 deck: Array.isArray(row.deck)? row.deck.map(d => Array.isArray(d)? {id: String(d[0] || ''), count: Number(d[1]) || 0}: {id: String((d && d.id) || ''), count: Number(d && d.count) || 0}).filter(d => d.id && d.count > 0): []
@@ -3306,6 +3408,7 @@ const hydrated = hydrateCards(entries);
 const total = hydrated.reduce((sum, c) => sum + c.count, 0);
 if (total!== entries.reduce((sum, c) => sum + c.count, 0)) { alert(metaT('カードマスターにないカードが含まれているため、読み込みを中止しました。','Loading was cancelled because the recipe contains a card not found in the card database.')); return false; }
 deckData = hydrated;
+winnerRecipeState = (report.placement === 1) ? {reportId: report.reportId||'', eventName: report.eventName||'フラッグシップバトル', date: report.date||'', leaderName: report.leader||'', signature: deckSignature()} : null;
 const title = metaT(`${report.leader} フラシ優勝 ${report.date.slice(5).replace('-', '/')}`, `${metaLeaderLabel(report.leader, report.leaderId)} Flagship Winner ${report.date.slice(5).replace('-', '/')}`);
 document.getElementById('persistent-deck-name').value = title;
 document.getElementById('deck-name-input').value = title;
