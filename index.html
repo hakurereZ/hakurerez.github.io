@@ -3014,6 +3014,9 @@ async function generateDeckImage() {
                 }
                 qrBox.appendChild(grid);
             } catch(e) { console.warn('QR生成失敗', e); qrBox.textContent = shareUrl; qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;'; }
+        } else {
+            qrBox.textContent = shareUrl || 'https://hakurerez.github.io/';
+            qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;';
         }
 
         // テキスト一覧「コスト ×枚数 カード名」
