@@ -3013,9 +3013,10 @@ async function generateDeckImage() {
                     grid.appendChild(cellEl);
                 }
                 qrBox.appendChild(grid);
-                window.__qrModules = { n: n, dark: Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>qr.isDark(r,c))) };
-            } catch(e) { console.warn('QR生成失敗', e); qrBox.textContent = shareUrl; qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;'; }
+                window.__qrDebug = 'ok n=' + n; window.__qrModules = { n: n, dark: Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>qr.isDark(r,c))) };
+            } catch(e) { window.__qrDebug = 'err ' + e.message; console.warn('QR生成失敗', e); qrBox.textContent = shareUrl; qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;'; }
         } else {
+            window.__qrDebug = 'else shareUrl=' + (shareUrl ? shareUrl.length : 'empty') + ' qrcode=' + typeof qrcode;
             qrBox.textContent = shareUrl || 'https://hakurerez.github.io/';
             qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;';
         }
@@ -3085,6 +3086,11 @@ async function generateDeckImage() {
                 for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (window.__qrModules.dark[r][c]) g.fillRect(qx + c*cellW, qy + r*cellH, Math.ceil(cellW), Math.ceil(cellH));
             }
         } catch(e) { console.warn('QR合成失敗', e); }
+        if (!window.__qrModules) {
+            const g2 = generatedImageCanvas.getContext('2d');
+            g2.fillStyle = '#ff0000'; g2.font = 'bold 28px sans-serif';
+            g2.fillText('QRDBG: ' + (window.__qrDebug || 'none'), 40, generatedImageCanvas.height - 40);
+        }
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
         document.getElementById("generated-deck-preview").src = dataUrl;
