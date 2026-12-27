@@ -103,6 +103,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 .meta-clear-btn { background:#fff; color:#333; border:1px solid #bbb; border-radius:4px; padding:8px 10px; font-weight:bold; cursor:pointer; font-size:12px; }
         @media (max-width:520px){ .meta-summary{grid-template-columns:repeat(2,1fr);} .tab-btn{font-size:12px;} }
 
+/* スタバ優勝レシピ */
+        .std-hero { background:linear-gradient(135deg,#14532d,#16a34a); color:#fff; border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(22,163,74,.3); }
+        .std-hero .std-kicker { font-size:12px; font-weight:bold; letter-spacing:.08em; color:#bbf7d0; }
+        .std-hero h2 { margin:4px 0 6px; font-size:20px; }
+        .std-hero p { margin:0; font-size:13px; line-height:1.6; color:#dcfce7; }
+        .std-note { background:#fff8e1; border:1px dashed #f9a825; color:#6d4c41; border-radius:6px; padding:8px 10px; font-size:12px; margin-bottom:12px; }
+        .std-filters { background:#f5f5f5; padding:10px; border-radius:6px; margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+        .std-filters select, .std-filters input[type="text"] { padding:8px; border:1px solid #bbb; border-radius:4px; font-size:13px; box-sizing:border-box; }
+        .std-filters input[type="text"] { flex:1 1 130px; min-width:0; }
+        .std-rare-toggle { font-size:13px; font-weight:bold; color:#14532d; display:flex; gap:5px; align-items:center; cursor:pointer; }
+        .std-card { display:flex; gap:12px; padding:12px 10px; border:1px solid #e5e5e5; border-radius:10px; margin-bottom:10px; background:#fff; }
+        .std-card.rare { border:2px solid #16a34a; background:#f0fdf4; }
+        .std-leader-tile { flex:0 0 64px; height:88px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:22px; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+        .std-card-main { flex:1; min-width:0; }
+        .std-rare-badge { display:inline-block; background:#16a34a; color:#fff; font-size:11px; font-weight:bold; border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:middle; }
+        .std-meta-line { color:#666; font-size:12px; margin:5px 0 8px; line-height:1.5; }
+        .std-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .std-section-title { font-size:16px; margin:18px 0 8px; color:#14532d; }
+        .std-table-wrap { overflow-x:auto; border:1px solid #e5e5e5; border-radius:10px; margin-bottom:8px; }
+        .std-table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; }
+        .std-table th { background:#14532d; color:#fff; padding:8px 10px; text-align:left; white-space:nowrap; }
+        .std-table td { text-align:left; padding:8px 10px; border-top:1px solid #eee; vertical-align:middle; }
+        .std-table tr.rare td { background:#f0fdf4; }
+        .std-table .std-rank { font-weight:bold; color:#555; width:44px; text-align:center; }
+        .std-table .std-num { font-weight:900; font-size:16px; text-align:right; white-space:nowrap; }
+        .std-table .std-num small { font-size:11px; font-weight:normal; color:#666; }
+        .std-table-note { color:#666; font-size:11px; line-height:1.6; margin:0 0 6px; }
+        @media (max-width:520px){ .tab-btn{font-size:10px; padding:8px 0; white-space:nowrap; letter-spacing:-.02em;} .tab-btn-sub{font-size:9px;} }
         .view-section { display: none; }
         .view-section.active { display: block; }
 
@@ -336,6 +364,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="tab-bar">
         <button class="tab-btn active" id="btn-tab-deck" onclick="switchTab('deck')">デッキ構築</button>
         <button class="tab-btn" id="btn-tab-meta" onclick="switchTab('meta')">環境<span class="tab-btn-sub">Metagame</span></button>
+        <button class="tab-btn" id="btn-tab-standard" onclick="switchTab('standard')">スタバ<span class="tab-btn-sub">優勝レシピ</span></button>
         <button class="tab-btn" id="btn-tab-community" onclick="switchTab('community')">みんなのデッキ</button>
         <button class="tab-btn" id="btn-tab-content" onclick="switchTab('content')">読み物</button>
     </div>
@@ -545,6 +574,34 @@ window.__adSlot = function(admaxUrl, a8Html) {
                 <div style="font-size: 10px; color: #999; margin-top: 4px;">※プロモーション（広告）</div>
             </div>
 
+        </div>
+
+        <!-- スタバ優勝レシピ画面 -->
+        <div id="view-standard" class="view-section">
+            <div class="std-hero">
+                <div class="std-kicker">STANDARD BATTLE｜週2回更新</div>
+                <h2>スタンダードバトル優勝レシピ</h2>
+                <p>お気に入りデッキが見つかるかも？<br>フラシ環境の上位10位に入っていないリーダーで、スタバ優勝報告が5件以上あるものには「注目」マークが付きます。</p>
+            </div>
+            <h3 class="std-section-title">リーダー別 スタバ優勝報告数</h3>
+            <div class="std-table-wrap">
+                <table class="std-table">
+                    <thead><tr><th>順位</th><th>リーダー</th><th style="text-align:right;">優勝報告数</th></tr></thead>
+                    <tbody id="std-table-body"></tbody>
+                </table>
+            </div>
+            <p class="std-table-note" id="std-table-note"></p>
+            <h3 class="std-section-title">優勝レシピ一覧（直近28日）</h3>
+            <div class="std-filters">
+                <select id="std-leader-filter" onchange="renderStandard()">
+                    <option value="">リーダー：すべて</option>
+                </select>
+                <input type="text" id="std-search" placeholder="リーダー名で検索" oninput="renderStandard()">
+                <label class="std-rare-toggle"><input type="checkbox" id="std-rare-only" onchange="renderStandard()">🌱 注目だけ</label>
+            </div>
+            <div class="meta-muted" id="std-count" style="margin-bottom:8px;"></div>
+            <div id="std-list"></div>
+            <p class="meta-muted" style="line-height:1.6;">スタンダードバトルの優勝レシピ集です。フラッグシップバトルの環境集計には含まれません。</p>
         </div>
 
         <!-- みんなのデッキ画面 -->
@@ -1211,6 +1268,7 @@ window.__adSlot = function(admaxUrl, a8Html) {
         let articlesRawData = Array.isArray(resultsData) ? [] : (resultsData.content || []);
         let communityDecksRaw = Array.isArray(resultsData) ? [] : (resultsData.decks || []);
         if (!Array.isArray(resultsData) && Array.isArray(resultsData.meta_reports)) applyMetaReports(resultsData.meta_reports);
+        if (!Array.isArray(resultsData) && Array.isArray(resultsData.standard_reports)) applyStandardReports(resultsData.standard_reports);
 
         masterCatalog = cardsRawData.map(row => {
             const getVal = (keys) => {
@@ -1471,7 +1529,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
     }
 
     function switchTab(tabId) {
-        ['deck', 'meta', 'content', 'community'].forEach(id => {
+        ['deck', 'meta', 'standard', 'content', 'community'].forEach(id => {
             const btn = document.getElementById('btn-tab-' + id);
             const view = document.getElementById('view-' + id);
             if (btn) btn.classList.remove('active');
@@ -3588,11 +3646,136 @@ ${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status
 </div>`;
 }).join('') : `<p class="meta-muted">${metaT('条件に一致する優勝報告はありません。','No winning reports match these filters.')}</p>`;
     }
+
+    // ===== スタバ優勝レシピ =====
+    let STANDARD_REPORTS = [];
+    function applyStandardReports(rows) {
+        STANDARD_REPORTS = rows.map(row => ({
+            reportId: String(row.report_id || '').trim(),
+            date: String(row.event_date || '').trim(),
+            leader: String(row.leader_name || '').trim(),
+            leaderId: String(row.leader_id || '').trim(),
+            participants: Number(row.participants) > 0 ? Number(row.participants) : null,
+            sourceUrl: /^https:\/\/x\.com\//.test(String(row.source_url || '')) ? String(row.source_url) : '',
+            postId: String(row.x_post_id || '').trim(),
+            recipeSourceUrl: /^https:\/\/cardrush\.media\//.test(String(row.recipe_source_url || '')) ? String(row.recipe_source_url) : '',
+            recipeStatus: String(row.recipe_status || 'none').trim().toLowerCase(),
+            deck: Array.isArray(row.deck) ? row.deck.map(d => ({id:String((d&&d.id)||''), count:Number(d&&d.count)||0})).filter(d=>d.id&&d.count>0) : []
+        })).filter(r => r.date && !(r.participants && r.participants <= 3));
+        renderStandard();
+    }
+    function stdFlagshipTop10() {
+        // フラシ直近28日（最新報告日基準）上位10位。10位同率は全員上位扱い。
+        const rows = (typeof META_REPORTS !== 'undefined' ? META_REPORTS : []).filter(r => !r.placement || r.placement === 1);
+        if (!rows.length) return new Set();
+        const anchor = rows.map(r=>r.date).sort().slice(-1)[0];
+        const from = metaDateOffset(anchor, -27);
+        const counts = {};
+        rows.filter(r=>r.date>=from && r.date<=anchor).forEach(r=>{ const k=r.leaderId||r.leader; counts[k]=(counts[k]||0)+1; });
+        const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+        if (sorted.length <= 10) return new Set(sorted.map(e=>e[0]));
+        const cutoff = sorted[9][1];
+        return new Set(sorted.filter(e=>e[1]>=cutoff).map(e=>e[0]));
+    }
+    function stdSummary() {
+        if (!STANDARD_REPORTS.length) return null;
+        const anchor = STANDARD_REPORTS.map(r=>r.date).sort().slice(-1)[0];
+        const from = metaDateOffset(anchor, -6);
+        const rows = STANDARD_REPORTS.filter(r=>r.date>=from && r.date<=anchor);
+        const counts = {};
+        rows.forEach(r=>{ if(!r.leader) return; const k=r.leaderId||r.leader; if(!counts[k]) counts[k]={leader:r.leader,leaderId:r.leaderId,count:0}; counts[k].count++; });
+        const top10 = stdFlagshipTop10();
+        const ranking = Object.values(counts).sort((a,b)=>b.count-a.count || a.leader.localeCompare(b.leader,'ja'));
+        ranking.forEach(row=>{ row.notable = row.count>=5 && !top10.has(row.leaderId||row.leader); });
+        return {anchor, from, rows, ranking,
+            unknownParticipants: rows.filter(r=>!r.participants).length,
+            unknownLeader: rows.filter(r=>!r.leader).length,
+            notable: new Set(ranking.filter(r=>r.notable).map(r=>r.leaderId||r.leader)),
+            countByKey: Object.fromEntries(ranking.map(r=>[r.leaderId||r.leader, r.count]))};
+    }
+    function stdDeckTotal(r){ return (r.deck||[]).reduce((s,d)=>s+d.count,0); }
+    function loadStandardDeck(reportId, openShopping) {
+        const report = STANDARD_REPORTS.find(r=>r.reportId===reportId);
+        if (!report || stdDeckTotal(report)!==50) { alert('この報告のレシピはまだ登録されていません。'); return false; }
+        if (!masterCatalog.length) { alert('カードデータを読み込み中です。少し待ってからもう一度押してください。'); return false; }
+        if (deckData.length > 0 && !confirm('現在の構築中のデッキは上書きされます。\n（※必要なら先に「保存」をしてください）\n\nこの優勝デッキを読み込みますか？')) return false;
+        const entries = [];
+        if (report.leaderId) entries.push({id:report.leaderId, count:1});
+        report.deck.forEach(d=>entries.push({id:d.id, count:d.count}));
+        const hydrated = hydrateCards(entries);
+        if (hydrated.reduce((s,c)=>s+c.count,0) !== entries.reduce((s,c)=>s+c.count,0)) { alert('カードマスターにないカードが含まれているため、読み込みを中止しました。'); return false; }
+        deckData = hydrated;
+        winnerRecipeState = null;
+        const title = `${report.leader} スタバ優勝 ${report.date.slice(5).replace('-','/')}`;
+        document.getElementById('persistent-deck-name').value = title;
+        document.getElementById('deck-name-input').value = title;
+        switchTab('deck'); renderDeck();
+        showToast(`📂 優勝デッキ「${title}」を読み込みました`);
+        if (openShopping) openShoppingModal();
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({event:'standard_deck_load_success', leader_id:report.leaderId||'', report_id:report.reportId||''});
+        if (typeof gtag === 'function') gtag('event','standard_deck_load_success',{leader_id:report.leaderId||'', report_id:report.reportId||'', open_shopping:!!openShopping});
+        return true;
+    }
+    function renderStandard() {
+        const body = document.getElementById('std-table-body'); if (!body) return;
+        const note = document.getElementById('std-table-note');
+        const list = document.getElementById('std-list');
+        const countEl = document.getElementById('std-count');
+        const summary = stdSummary();
+        if (!summary) {
+            body.innerHTML = '<tr><td colspan="3">データを読み込み中です。</td></tr>';
+            if (note) note.textContent = '';
+            if (list) list.innerHTML = '';
+            return;
+        }
+        let rank=0, prev=null;
+        body.innerHTML = summary.ranking.filter(row=>row.count>=2).map((row,i)=>{
+            if (row.count!==prev) rank=i+1; prev=row.count;
+            return `<tr class="${row.notable?'rare':''}"><td class="std-rank">${rank}</td><td>${leaderBadge(row.leader,row.leaderId)}${row.notable?`<span class="std-rare-badge">🌱 注目｜スタバ優勝報告${row.count}件</span>`:''}</td><td class="std-num">${row.count}<small>件</small></td></tr>`;
+        }).join('') || '<tr><td colspan="3">対象期間の報告はありません。</td></tr>';
+        if (note) note.textContent = `※直近7日（${summary.from.replaceAll('-','/')}〜${summary.anchor.replaceAll('-','/')}）に確認できたスタバ優勝報告${summary.rows.length}件（うち参加人数不明${summary.unknownParticipants}件${summary.unknownLeader?`、リーダー特定不可${summary.unknownLeader}件`:''}）を集計。参加者3人以下と分かる大会は除いています。表には優勝報告2件以上のリーダーのみ表示しています。件数は優勝報告数であり、優勝率ではありません。注目判定のフラシ上位10位は直近28日で判定しています。`;
+        // レシピ一覧（直近28日）
+        const anchor28 = summary.anchor, from28 = metaDateOffset(anchor28,-27);
+        let recipes = STANDARD_REPORTS.filter(r=>(r.recipeStatus==='image_only'||r.recipeStatus==='registered') && r.date>=from28 && r.date<=anchor28)
+            .slice().sort((a,b)=>b.date.localeCompare(a.date));
+        const sel = document.getElementById('std-leader-filter');
+        if (sel) {
+            const cur = sel.value;
+            const leaders = [...new Map(recipes.map(r=>[r.leader,r.leader])).values()].sort((a,b)=>a.localeCompare(b,'ja'));
+            sel.innerHTML = '<option value="">リーダー：すべて</option>' + leaders.map(n=>`<option value="${n}">${n}</option>`).join('');
+            sel.value = leaders.includes(cur) ? cur : '';
+        }
+        const q = (document.getElementById('std-search')||{}).value || '';
+        const rareOnly = !!(document.getElementById('std-rare-only')||{}).checked;
+        const filtered = recipes.filter(r=>{
+            if (sel && sel.value && r.leader!==sel.value) return false;
+            if (q && !r.leader.includes(q.trim())) return false;
+            if (rareOnly && !summary.notable.has(r.leaderId||r.leader)) return false;
+            return true;
+        });
+        if (countEl) countEl.textContent = filtered.length + '件の優勝レシピ';
+        if (list) list.innerHTML = filtered.length ? filtered.map(r=>{
+            const notable = summary.notable.has(r.leaderId||r.leader);
+            const hasDeck = stdDeckTotal(r)===50;
+            return `<div class="std-card ${notable?'rare':''}"><div class="std-card-main">
+                <div>${leaderBadge(r.leader||'リーダー不明',r.leaderId)}${notable?`<span class="std-rare-badge">🌱 注目｜スタバ優勝報告${summary.countByKey[r.leaderId||r.leader]||0}件</span>`:''}</div>
+                <div class="std-meta-line">${r.date.replaceAll('-','/')} / ${r.participants?r.participants+'人参加':'参加人数不明'}${hasDeck?'':' / レシピは出典リンクで確認'}</div>
+                <div class="std-actions">
+                ${hasDeck?`<button class="meta-load-btn" onclick="loadStandardDeck('${r.reportId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadStandardDeck('${r.reportId}', true)">買うもの</button>`:''}
+                ${r.recipeSourceUrl?`<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>`:''}
+                ${(r.sourceUrl||r.postId)?`<a href="${r.sourceUrl||`https://x.com/i/status/${r.postId}`}" target="_blank" rel="noopener noreferrer">Xで見る</a>`:''}
+                </div></div></div>`;
+        }).join('') : '<p class="meta-muted">条件に一致する優勝レシピはありません。</p>';
+    }
     applyMetaLanguage();
     renderMetaDashboard();
+    renderStandard();
 
     initApp();
+    if (META_LANG === 'en') { const sb=document.getElementById('btn-tab-standard'); if (sb) sb.style.display='none'; }
     if (META_LANG === 'en' || new URLSearchParams(window.location.search).get('tab') === 'meta') switchTab('meta');
+    if (META_LANG !== 'en' && new URLSearchParams(window.location.search).get('tab') === 'standard') switchTab('standard');
 </script>
 </body>
 </html>
