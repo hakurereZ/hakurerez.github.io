@@ -3086,10 +3086,10 @@ async function generateDeckImage() {
                 for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (window.__qrModules.dark[r][c]) g.fillRect(qx + c*cellW, qy + r*cellH, Math.ceil(cellW), Math.ceil(cellH));
             }
         } catch(e) { console.warn('QR合成失敗', e); }
-        if (!window.__qrModules) {
+        {
             const g2 = generatedImageCanvas.getContext('2d');
             g2.fillStyle = '#ff0000'; g2.font = 'bold 28px sans-serif';
-            g2.fillText('QRDBG: ' + (window.__qrDebug || 'none'), 40, generatedImageCanvas.height - 40);
+            g2.fillText('QRDBG: ' + (window.__qrDebug || 'none') + ' modules=' + (window.__qrModules ? window.__qrModules.n : 'no') + ' canvas=' + generatedImageCanvas.width + 'x' + generatedImageCanvas.height, 40, generatedImageCanvas.height - 40);
         }
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
