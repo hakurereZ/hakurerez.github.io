@@ -395,7 +395,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div style="display: flex; gap: 8px; width: 100%;">
                     <button onclick="openSaveModal()" style="background:#333; color:#fff; border:none; border-radius:4px; padding: 10px 8px; font-weight:bold; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">保存 / 読込 / 共有</button>
                     <button onclick="openSearch()" style="background:#4caf50; color:#fff; border:none; border-radius:4px; font-weight:bold; padding: 10px 8px; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">＋ カードを追加</button>
-                    <button id="btn-gen-image" onclick="generateDeckImage()" style="background:#e91e63; color:#fff; border:none; border-radius:4px; font-weight:bold; padding: 10px 8px; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">📸 デッキ画像作成（QR修正版）</button>
+                    <button id="btn-gen-image" onclick="generateDeckImage()" style="background:#e91e63; color:#fff; border:none; border-radius:4px; font-weight:bold; padding: 10px 8px; flex: 1; cursor:pointer; font-size:13px; white-space:nowrap;">📸 デッキ画像作成</button>
                 </div>
                 <div style="width: 100%;">
                     <button onclick="openShoppingModal()" style="background:#f39c12; color:#fff; border:none; border-radius:4px; font-weight:bold; width: 100%; padding: 10px; cursor:pointer; font-size:14px;">🛒 買うものリスト</button>
@@ -687,10 +687,6 @@ window.__adSlot = function(admaxUrl, a8Html) {
         <p id="sheet-author-name" style="margin: 0; max-width: 100%; font-size: 14px; color: #bbbbbb; line-height: 1.4; word-break: break-all; overflow-wrap: anywhere;"></p>
       </div>
       <div id="sheet-stats" style="margin-top:12px; font-size:15px; line-height:1.55; color:#e8e8e8; text-align:left; background:#222; border-radius:8px; padding:10px 12px;"></div>
-      <div style="margin-top:14px; background:#fff; border-radius:8px; padding:10px; display:inline-block;">
-        <div id="sheet-qr"></div>
-      </div>
-      <div style="font-size:13px; color:#ccc; margin-top:6px;">QRでこのデッキを開く</div>
     </div>
     <div style="flex-grow: 1; min-width:0;">
       <div id="sheet-cards-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;"></div>
@@ -2995,31 +2991,8 @@ async function generateDeckImage() {
         document.getElementById("sheet-stats").innerHTML =
             `メインデッキ ${total}枚（${sortedOthers.length}種）<br>カウンター合計 ${counterTotal.toLocaleString()}<br>コスト分布<br>${costStr}`;
 
-        // QRコード（既存#d=共有URL＋src=qr。読み取るとデッキが直接開く）
+        // QR用に共有URLを保持（描画は画像生成後に行う）
         const shareUrl = buildDeckShareUrl();
-        const qrBox = document.getElementById("sheet-qr");
-        qrBox.innerHTML = "";
-        if (shareUrl && typeof qrcode !== 'undefined') {
-            try {
-                const qr = qrcode(0, 'M');
-                qr.addData(shareUrl + '&src=qr');
-                qr.make();
-                const n = qr.getModuleCount();
-                const grid = document.createElement('div');
-                grid.style.cssText = `display:grid;grid-template-columns:repeat(${n},1fr);width:240px;height:240px;background:#fff;margin:0 auto;`;
-                for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
-                    const cellEl = document.createElement('div');
-                    cellEl.style.background = qr.isDark(r,c) ? '#000' : '#fff';
-                    grid.appendChild(cellEl);
-                }
-                qrBox.appendChild(grid);
-                window.__qrDebug = 'ok n=' + n; window.__qrModules = { n: n, dark: Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>qr.isDark(r,c))) };
-            } catch(e) { window.__qrDebug = 'err ' + e.message; console.warn('QR生成失敗', e); qrBox.textContent = shareUrl; qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;'; }
-        } else {
-            window.__qrDebug = 'else shareUrl=' + (shareUrl ? shareUrl.length : 'empty') + ' qrcode=' + typeof qrcode;
-            qrBox.textContent = shareUrl || 'https://hakurerez.github.io/';
-            qrBox.style.cssText='font-size:11px;word-break:break-all;color:#000;max-width:240px;';
-        }
 
         // テキスト一覧「コスト ×枚数 カード名」
         document.getElementById("sheet-text-list").innerHTML = sortedOthers.map(c=>{
@@ -3068,28 +3041,40 @@ async function generateDeckImage() {
             scale: 1.5
         });
 
-        // QRは生成後キャンバスへ直接描く（左列の下部、固定位置）
-        try {
-            const g = generatedImageCanvas.getContext('2d');
-            g.fillStyle = '#ff0000'; g.font = 'bold 30px sans-serif';
-            g.fillText('QRDBG: ' + (window.__qrDebug || 'none') + ' modules=' + (window.__qrModules ? window.__qrModules.n : 'no'), 30, 44);
-            if (window.__qrModules) {
-                const qrRect = document.getElementById("sheet-qr").getBoundingClientRect();
-                const sheetRect = sheet.getBoundingClientRect();
-                const scaleF = generatedImageCanvas.width / sheetRect.width;
-                let qx = (qrRect.left - sheetRect.left) * scaleF;
-                let qy = (qrRect.top - sheetRect.top) * scaleF;
-                let qw = qrRect.width * scaleF;
-                let qh = qrRect.height * scaleF;
-                if (!(qw > 50 && qh > 50)) { qx = 66; qy = generatedImageCanvas.height - 470; qw = 360; qh = 360; }
-                g.fillStyle = '#fff'; g.fillRect(qx, qy, qw, qh);
-                const n = window.__qrModules.n;
-                const cellW = qw / n, cellH = qh / n;
-                g.fillStyle = '#000';
-                for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (window.__qrModules.dark[r][c]) g.fillRect(qx + c*cellW, qy + r*cellH, Math.ceil(cellW), Math.ceil(cellH));
-                window.__qrDebug = (window.__qrDebug||'') + ' draw=' + Math.round(qx) + ',' + Math.round(qy) + ',' + Math.round(qw) + 'x' + Math.round(qh);
+        // QRコード帯を画像の下に足す（読み取るとこのデッキがOPCGvaultで開く）
+        if (shareUrl && typeof qrcode !== 'undefined') {
+            const qr = qrcode(0, 'M');
+            qr.addData(shareUrl + '&src=qr');
+            qr.make();
+            const n = qr.getModuleCount();
+            const bandH = 420;
+            const finalCanvas = document.createElement('canvas');
+            finalCanvas.width = generatedImageCanvas.width;
+            finalCanvas.height = generatedImageCanvas.height + bandH;
+            const g = finalCanvas.getContext('2d');
+            g.fillStyle = '#141414';
+            g.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+            g.drawImage(generatedImageCanvas, 0, 0);
+            const qrSize = 340;
+            const qx = 60;
+            const qy = generatedImageCanvas.height + (bandH - qrSize) / 2;
+            g.fillStyle = '#fff';
+            g.fillRect(qx - 20, qy - 20, qrSize + 40, qrSize + 40);
+            const cell = qrSize / n;
+            g.fillStyle = '#000';
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    if (qr.isDark(r, c)) g.fillRect(qx + c * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
+                }
             }
-        } catch(e) { console.warn('QR合成失敗', e); }
+            g.fillStyle = '#fff';
+            g.font = 'bold 44px sans-serif';
+            g.fillText('QRでこのデッキを開く', qx + qrSize + 80, qy + 150);
+            g.fillStyle = '#bbb';
+            g.font = '30px sans-serif';
+            g.fillText('スマホのカメラで読み取ると、OPCGvaultでこのデッキが開きます', qx + qrSize + 80, qy + 220);
+            generatedImageCanvas = finalCanvas;
+        }
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
         document.getElementById("generated-deck-preview").src = dataUrl;
