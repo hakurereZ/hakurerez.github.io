@@ -3658,7 +3658,7 @@ ${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status
             participants: Number(row.participants) > 0 ? Number(row.participants) : null,
             sourceUrl: /^https:\/\/x\.com\//.test(String(row.source_url || '')) ? String(row.source_url) : '',
             postId: String(row.x_post_id || '').trim(),
-            recipeSourceUrl: /^https:\/\/cardrush\.media\//.test(String(row.recipe_source_url || '')) ? String(row.recipe_source_url) : '',
+            recipeSourceUrl: /^https:\/\/(cardrush\.media|x\.com)\//.test(String(row.recipe_source_url || '')) ? String(row.recipe_source_url) : (/^https:\/\/x\.com\//.test(String(row.source_url || '')) ? String(row.source_url) : (String(row.x_post_id || '').trim() ? 'https://x.com/i/status/' + String(row.x_post_id).trim() : '')),
             recipeStatus: String(row.recipe_status || 'none').trim().toLowerCase(),
             deck: Array.isArray(row.deck) ? row.deck.map(d => ({id:String((d&&d.id)||''), count:Number(d&&d.count)||0})).filter(d=>d.id&&d.count>0) : []
         })).filter(r => r.date && !(r.participants && r.participants <= 3));
@@ -3737,7 +3737,7 @@ ${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status
         if (note) note.textContent = `※直近7日（${summary.from.replaceAll('-','/')}〜${summary.anchor.replaceAll('-','/')}）に確認できたスタバ優勝報告${summary.rows.length}件（うち参加人数不明${summary.unknownParticipants}件${summary.unknownLeader?`、リーダー特定不可${summary.unknownLeader}件`:''}）を集計。参加者3人以下と分かる大会は除いています。表には優勝報告2件以上のリーダーのみ表示しています。件数は優勝報告数であり、優勝率ではありません。注目判定のフラシ上位10位は直近28日で判定しています。`;
         // レシピ一覧（直近28日）
         const anchor28 = summary.anchor, from28 = metaDateOffset(anchor28,-27);
-        let recipes = STANDARD_REPORTS.filter(r=>(r.recipeStatus==='image_only'||r.recipeStatus==='registered') && r.date>=from28 && r.date<=anchor28)
+        let recipes = STANDARD_REPORTS.filter(r=>r.leader && (r.recipeStatus==='image_only'||r.recipeStatus==='registered') && r.date>=from28 && r.date<=anchor28)
             .slice().sort((a,b)=>b.date.localeCompare(a.date));
         const sel = document.getElementById('std-leader-filter');
         if (sel) {
@@ -3760,7 +3760,7 @@ ${(r.sourceUrl || r.postId) ? `<a href="${r.sourceUrl || `https://x.com/i/status
             const hasDeck = stdDeckTotal(r)===50;
             return `<div class="std-card ${notable?'rare':''}"><div class="std-card-main">
                 <div>${leaderBadge(r.leader||'リーダー不明',r.leaderId)}${notable?`<span class="std-rare-badge">🌱 注目｜スタバ優勝報告${summary.countByKey[r.leaderId||r.leader]||0}件</span>`:''}</div>
-                <div class="std-meta-line">${r.date.replaceAll('-','/')} / ${r.participants?r.participants+'人参加':'参加人数不明'}${hasDeck?'':' / レシピは出典リンクで確認'}</div>
+                <div class="std-meta-line">${r.date.replaceAll('-','/')} / ${r.participants?r.participants+'人参加':'参加人数不明'}${hasDeck?'':(r.recipeSourceUrl?' / レシピは出典リンクで確認':'')}</div>
                 <div class="std-actions">
                 ${hasDeck?`<button class="meta-load-btn" onclick="loadStandardDeck('${r.reportId}', false)">デッキ読込</button><button class="meta-shop-btn" onclick="loadStandardDeck('${r.reportId}', true)">買うもの</button>`:''}
                 ${r.recipeSourceUrl?`<a href="${r.recipeSourceUrl}" target="_blank" rel="noopener noreferrer">レシピ出典</a>`:''}
