@@ -43,7 +43,7 @@
     <!-- 外部ライブラリ等 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <style>
         /* 基本スタイル・レイアウト設定 */
         html, body { overflow-x: clip; }
@@ -2982,7 +2982,7 @@ async function generateDeckImage() {
         const counterTotal = sortedOthers.reduce((s,c)=>s+(parseInt(c.counter)||0)*c.count,0);
         const costDist = {};
         sortedOthers.forEach(c=>{ const k=(c.cost===''||c.cost==null)?'-':String(c.cost); costDist[k]=(costDist[k]||0)+c.count; });
-        const costStr = Object.keys(costDist).sort((a,b)=>(parseInt(a)||99)-(parseInt(b)||99)).map(k=>`${k}コス:${costDist[k]}`).join(' / ');
+        const costStr = Object.keys(costDist).sort((a,b)=>((a==='-'?99:parseInt(a))-(b==='-'?99:parseInt(b)))).map(k=>`${k}コス:${costDist[k]}`).join(' / ');
         document.getElementById("sheet-stats").innerHTML =
             `メインデッキ ${total}枚（${sortedOthers.length}種）<br>カウンター合計 ${counterTotal.toLocaleString()}<br>コスト分布<br>${costStr}`;
 
@@ -2990,8 +2990,23 @@ async function generateDeckImage() {
         const shareUrl = buildDeckShareUrl();
         const qrBox = document.getElementById("sheet-qr");
         qrBox.innerHTML = "";
-        if (shareUrl && typeof QRCode !== 'undefined') {
-            new QRCode(qrBox, { text: shareUrl + '&src=qr', width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+        if (shareUrl && typeof qrcode !== 'undefined') {
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(shareUrl + '&src=qr');
+                qr.make();
+                const n = qr.getModuleCount();
+                const cell = Math.floor(240 / n);
+                const size = cell * n;
+                const cv = document.createElement('canvas');
+                cv.width = size; cv.height = size;
+                cv.style.cssText = 'width:240px;height:240px;image-rendering:pixelated;display:block;margin:0 auto;background:#fff;';
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
+                ctx.fillStyle = '#000';
+                for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (qr.isDark(r,c)) ctx.fillRect(c*cell,r*cell,cell,cell);
+                qrBox.appendChild(cv);
+            } catch(e) { console.warn('QR生成失敗', e); }
         }
 
         // テキスト一覧「コスト ×枚数 カード名」
