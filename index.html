@@ -3071,6 +3071,8 @@ async function generateDeckImage() {
         // QRは生成後キャンバスへ直接描く（左列の下部、固定位置）
         try {
             const g = generatedImageCanvas.getContext('2d');
+            g.fillStyle = '#ff0000'; g.font = 'bold 30px sans-serif';
+            g.fillText('QRDBG: ' + (window.__qrDebug || 'none') + ' modules=' + (window.__qrModules ? window.__qrModules.n : 'no'), 30, 44);
             if (window.__qrModules) {
                 const qrRect = document.getElementById("sheet-qr").getBoundingClientRect();
                 const sheetRect = sheet.getBoundingClientRect();
@@ -3087,8 +3089,6 @@ async function generateDeckImage() {
                 for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (window.__qrModules.dark[r][c]) g.fillRect(qx + c*cellW, qy + r*cellH, Math.ceil(cellW), Math.ceil(cellH));
                 window.__qrDebug = (window.__qrDebug||'') + ' draw=' + Math.round(qx) + ',' + Math.round(qy) + ',' + Math.round(qw) + 'x' + Math.round(qh);
             }
-            g.fillStyle = '#ff0000'; g.font = 'bold 30px sans-serif';
-            g.fillText('QRDBG: ' + (window.__qrDebug || 'none'), 30, 44);
         } catch(e) { console.warn('QR合成失敗', e); }
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
