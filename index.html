@@ -3022,7 +3022,6 @@ async function generateDeckImage() {
         // カード画像: 同じカードは1枚だけ大きく＋右上に×枚数バッジ
         cardsGrid.innerHTML = "";
         const imageElements = [leaderImg];
-        if (window.__sheetQrImg) imageElements.push(window.__sheetQrImg);
         sortedOthers.forEach(card => {
             const wrap = document.createElement("div");
             wrap.style.cssText = "position:relative;";
