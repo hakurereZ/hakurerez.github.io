@@ -3068,29 +3068,28 @@ async function generateDeckImage() {
             scale: 1.5
         });
 
-        // QRはhtml2canvasで描画されない場合があるため、生成後キャンバスへ直接描く
+        // QRは生成後キャンバスへ直接描く（左列の下部、固定位置）
         try {
+            const g = generatedImageCanvas.getContext('2d');
             if (window.__qrModules) {
-                const sheetRect = sheet.getBoundingClientRect();
                 const qrRect = document.getElementById("sheet-qr").getBoundingClientRect();
+                const sheetRect = sheet.getBoundingClientRect();
                 const scaleF = generatedImageCanvas.width / sheetRect.width;
-                const qx = (qrRect.left - sheetRect.left) * scaleF;
-                const qy = (qrRect.top - sheetRect.top) * scaleF;
-                const qw = qrRect.width * scaleF;
-                const qh = qrRect.height * scaleF;
-                const g = generatedImageCanvas.getContext('2d');
+                let qx = (qrRect.left - sheetRect.left) * scaleF;
+                let qy = (qrRect.top - sheetRect.top) * scaleF;
+                let qw = qrRect.width * scaleF;
+                let qh = qrRect.height * scaleF;
+                if (!(qw > 50 && qh > 50)) { qx = 66; qy = generatedImageCanvas.height - 470; qw = 360; qh = 360; }
                 g.fillStyle = '#fff'; g.fillRect(qx, qy, qw, qh);
                 const n = window.__qrModules.n;
                 const cellW = qw / n, cellH = qh / n;
                 g.fillStyle = '#000';
                 for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (window.__qrModules.dark[r][c]) g.fillRect(qx + c*cellW, qy + r*cellH, Math.ceil(cellW), Math.ceil(cellH));
+                window.__qrDebug = (window.__qrDebug||'') + ' draw=' + Math.round(qx) + ',' + Math.round(qy) + ',' + Math.round(qw) + 'x' + Math.round(qh);
             }
+            g.fillStyle = '#ff0000'; g.font = 'bold 30px sans-serif';
+            g.fillText('QRDBG: ' + (window.__qrDebug || 'none'), 30, 44);
         } catch(e) { console.warn('QR合成失敗', e); }
-        {
-            const g2 = generatedImageCanvas.getContext('2d');
-            g2.fillStyle = '#ff0000'; g2.font = 'bold 28px sans-serif';
-            g2.fillText('QRDBG: ' + (window.__qrDebug || 'none') + ' modules=' + (window.__qrModules ? window.__qrModules.n : 'no') + ' canvas=' + generatedImageCanvas.width + 'x' + generatedImageCanvas.height, 40, generatedImageCanvas.height - 40);
-        }
 
         const dataUrl = generatedImageCanvas.toDataURL("image/jpeg", 0.88);
         document.getElementById("generated-deck-preview").src = dataUrl;
