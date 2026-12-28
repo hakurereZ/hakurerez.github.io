@@ -259,11 +259,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         .search-flex-row { display: flex; gap: 4px; margin-top: 2px; width: 100%; }
         .search-flex-row input { flex: 1; min-width: 0; }
         .search-flex-row select { width: 70px !important; flex-shrink: 0; min-width: 0; }
+        /* 効果から探すタグ */
+        .effect-tags { background: #eef3f8; padding: 7px 8px; border-radius: 6px; margin-bottom: 6px; }
+        .effect-tags-header { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: none; padding: 2px 0; cursor: pointer; text-align: left; }
+        .effect-tags-title { font-size: 13px; font-weight: bold; color: #1565c0; line-height: 1.35; }
+        .effect-tags-arrow { font-size: 12px; color: #1565c0; flex-shrink: 0; margin-left: 8px; }
+        .effect-tags-body { margin-top: 4px; }
+        .effect-tags-note { font-size: 11px; color: #666; margin-bottom: 3px; line-height: 1.35; }
+        .effect-tag-group { font-size: 11px; font-weight: bold; color: #555; margin: 3px 0 2px; line-height: 1.3; }
+        .effect-tag-chip { border: 1px solid #999; background: #fff; border-radius: 999px; padding: 3px 9px; margin: 0 4px 3px 0; font-size: 12.5px; line-height: 1.35; cursor: pointer; }
+        .effect-tag-chip.on { background: #1565c0; color: #fff; border-color: #1565c0; font-weight: bold; }
+        .effect-trigger-label { display: block; font-size: 12px; color: #444; margin-top: 2px; line-height: 1.4; }
+        .result-trigger-badge { background: #ede7f6; color: #5e35b1; font-weight: bold; }
         .full-width { grid-column: span 2; }
         
         /* 検索結果エリア */
         #search-results {
-            max-height: 50vh;
+            max-height: 62vh;
             overflow-y: auto;
             padding-right: 5px;
             box-sizing: border-box;
@@ -900,7 +912,18 @@ window.__adSlot = function(admaxUrl, a8Html) {
             </label>
         </div>
         
-        <p style="font-size: 12px; color: #555; margin:5px 0;" id="search-count-info"></p>
+        <div class="effect-tags">
+            <button type="button" class="effect-tags-header" onclick="toggleEffectTags()">
+                <span class="effect-tags-title" id="effect-tags-title">効果から探す（ブロッカー・ドロー・バウンスなど）</span>
+                <span class="effect-tags-arrow" id="effect-tags-arrow">▼ 開く</span>
+            </button>
+            <div class="effect-tags-body" id="effect-tags-body" style="display:none;">
+                <div class="effect-tags-note">タグを選ぶと、その効果を持つカードだけに絞ります（複数選ぶとAND検索）。</div>
+                <div id="effect-tag-chips"></div>
+                <label class="effect-trigger-label"><input type="checkbox" id="sq-effect-trigger" checked onchange="executeSearch()"> トリガーでのみ発動する効果も含む</label>
+            </div>
+        </div>
+        <p style="font-size: 13px; font-weight: bold; color: #222; background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 7px 9px; margin: 0 0 8px; line-height: 1.5;" id="search-count-info"></p>
         <div id="search-results"></div>
     </div>
 </div>
@@ -1888,6 +1911,11 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         document.getElementById("sq-power").value = "";
         document.getElementById("sq-power-op").value = "eq";
         document.getElementById("sq-counter").value = "";
+        selectedEffectTags.clear();
+        document.querySelectorAll(".effect-tag-chip.on").forEach(el => el.classList.remove("on"));
+        const triggerCheck = document.getElementById("sq-effect-trigger");
+        if (triggerCheck) triggerCheck.checked = true;
+        updateEffectTagHeader();
         executeSearch();
     }
 
@@ -1895,11 +1923,146 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
         document.getElementById("search-modal").style.display = "block";
         initRegulationSelect();
         populateSearchColorSelect();
+        renderEffectTagChips();
         executeSearch();
     }
     
     function closeSearch() { document.getElementById("search-modal").style.display = "none"; }
     
+    // ===== 効果から探すタグ（No.22） =====
+    // 効果文からブラウザ側で判定する。シートに列は足さない。
+    const EFFECT_TAG_GROUPS = [
+        ["キーワード（自身）", ["ブロッカー", "速攻", "ダブルアタック", "バニッシュ"]],
+        ["キーワード付与", ["ブロッカー付与", "速攻付与"]],
+        ["手札", ["ドロー", "サーチ", "バウンス"]],
+        ["除去・妨害", ["KO", "ボトム送り", "レスト（相手）", "フリーズ", "コスト-（相手）", "パワー-"]],
+        ["展開・強化", ["登場させる", "ドン追加", "ライフ追加", "アクティブ化", "パワー+"]]
+    ];
+    const selectedEffectTags = new Set();
+    const effectTagCache = new Map();
+    function effectKeyword(text, kw) {
+        let self = false, grant = false;
+        const re = new RegExp("【" + kw + "(?::|：)?(?:キャラ)?】", "g");
+        let m;
+        while ((m = re.exec(text))) {
+            const after = text.slice(m.index + m[0].length, m.index + m[0].length + 40);
+            if (/^\s*(を|と|か|、)?[^。\n]{0,25}得[るて]/.test(after)) grant = true;
+            else if (/^\s*(を発動できない|を持つ|を持たない|を持ち|を発動した|が発動)/.test(after)) {}
+            else self = true;
+        }
+        return [self, grant];
+    }
+    function effectBounce(text) {
+        for (const s of text.split(/[。\n]/)) {
+            const re = /手札に戻[すし]/g;
+            let m;
+            while ((m = re.exec(s))) {
+                const before = s.slice(0, m.index);
+                if (s.includes("：") && m.index < s.indexOf("：")) continue;
+                const own = [...before.matchAll(/(自分の|このキャラ|このリーダー|このカード)/g)];
+                const gen = [...before.matchAll(/(相手の|コスト\d+以下|パワー\d+以下|元々の)/g)];
+                if (own.length && (!gen.length || own[own.length - 1].index > gen[gen.length - 1].index)) {
+                    if (before.includes("相手は自身")) return true;
+                    continue;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+    const EFFECT_TAG_RULES = {
+        "ブロッカー": t => effectKeyword(t, "ブロッカー")[0],
+        "ブロッカー付与": t => effectKeyword(t, "ブロッカー")[1],
+        "速攻": t => effectKeyword(t, "速攻")[0],
+        "速攻付与": t => effectKeyword(t, "速攻")[1],
+        "ダブルアタック": t => effectKeyword(t, "ダブルアタック")[0],
+        "バニッシュ": t => effectKeyword(t, "バニッシュ")[0],
+        "ドロー": t => t.split(/[。\n]/).some(s => /カード\d*枚を引[くき]|カードを引[くき]/.test(s) && !/相手は[^、]*カード\d*枚を引/.test(s)),
+        "サーチ": t => t.split(/[。\n]/).some(s => s.includes("デッキ") && s.includes("手札に加え")),
+        "バウンス": effectBounce,
+        "KO": t => /KOする|KOしてもよい/.test(t),
+        "ボトム送り": t => /(相手の|コスト\d+以下|パワー\d+以下)[^。\n]{0,50}デッキの下に置く/.test(t),
+        "レスト（相手）": t => t.split(/[。\n]/).some(s => !s.includes("アタックの後") && /相手の[^。]{0,60}?(キャラ|ドン‼|リーダー)[^。]{0,40}?を、?レストに(?:する|し)/.test(s)),
+        "フリーズ": t => /アクティブにならない|レストにできない/.test(t),
+        "コスト-（相手）": t => /相手の[^。\n]{0,60}コスト-\d/.test(t),
+        "パワー-": t => /パワー-\d/.test(t),
+        "パワー+": t => /パワー\+\d/.test(t),
+        "登場させる": t => t.includes("登場させる"),
+        "ドン追加": t => /ドン‼デッキから[^。\n]{0,40}追加/.test(t),
+        "ライフ追加": t => t.split(/[。\n]/).some(s => /ライフの上(?:か下)?(?:に|へ)[^。\n]{0,15}加える/.test(s) && !s.includes("相手のライフ") && !s.includes("持ち主のライフ")),
+        "アクティブ化": t => t.includes("アクティブにする")
+    };
+    function getEffectTags(card) {
+        const key = card.id;
+        if (effectTagCache.has(key)) return effectTagCache.get(key);
+        const text = card.text || "";
+        const parts = text.split("【トリガー】");
+        const mainText = parts[0];
+        const triggerText = parts.length > 1 ? parts.slice(1).join("【トリガー】") : "";
+        const tags = new Set(), triggerOnlyTags = new Set();
+        for (const [tag, rule] of Object.entries(EFFECT_TAG_RULES)) {
+            if (rule(text)) {
+                tags.add(tag);
+                if (triggerText && rule(triggerText) && !rule(mainText)) triggerOnlyTags.add(tag);
+            }
+        }
+        const result = { tags, triggerOnlyTags };
+        effectTagCache.set(key, result);
+        return result;
+    }
+    function toggleEffectTags() {
+        const body = document.getElementById("effect-tags-body");
+        const arrow = document.getElementById("effect-tags-arrow");
+        const opening = body.style.display === "none";
+        body.style.display = opening ? "block" : "none";
+        arrow.textContent = opening ? "▲ 閉じる" : "▼ 開く";
+        if (opening) {
+            renderEffectTagChips();
+            if (typeof gtag === "function") gtag("event", "effect_tag_open", {});
+        }
+    }
+    function updateEffectTagHeader() {
+        const title = document.getElementById("effect-tags-title");
+        if (!title) return;
+        title.textContent = selectedEffectTags.size
+            ? "効果から探す：" + [...selectedEffectTags].join(" ＋ ")
+            : "効果から探す（ブロッカー・ドロー・バウンスなど）";
+    }
+    function renderEffectTagChips() {
+        const wrap = document.getElementById("effect-tag-chips");
+        if (!wrap || wrap.childElementCount) return;
+        EFFECT_TAG_GROUPS.forEach(([group, tags]) => {
+            const label = document.createElement("div");
+            label.className = "effect-tag-group";
+            label.textContent = group;
+            wrap.appendChild(label);
+            tags.forEach(tag => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "effect-tag-chip";
+                btn.textContent = tag;
+                btn.onclick = () => {
+                    if (selectedEffectTags.has(tag)) {
+                        selectedEffectTags.delete(tag);
+                        btn.classList.remove("on");
+                    } else {
+                        selectedEffectTags.add(tag);
+                        btn.classList.add("on");
+                        if (typeof gtag === "function") {
+                            gtag("event", "effect_tag_search", {
+                                effect_tags: [...selectedEffectTags].join("+"),
+                                effect_tag_count: selectedEffectTags.size
+                            });
+                        }
+                    }
+                    updateEffectTagHeader();
+                    executeSearch();
+                };
+                wrap.appendChild(btn);
+            });
+        });
+    }
+
     // 優勝レシピ採用順: 構築中リーダーの登録済み優勝レシピがあればその採用数、
     // なければ全体の登録済み優勝レシピでの採用数で並べる。
     function getAdoptionOrder() {
@@ -1918,7 +2081,9 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
                 counts.set(d.id, cur);
             });
         });
-        return { counts, leaderName: leaderReports.length ? leader.name : "", total: target.length };
+        const targetDates = target.map(r => r.date).filter(Boolean).sort();
+        return { counts, leaderName: leaderReports.length ? leader.name : "", total: target.length,
+                 from: targetDates[0] || "", to: targetDates[targetDates.length - 1] || "" };
     }
 
     function executeSearch() {
@@ -1978,6 +2143,14 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             if (sName && !card.name.toLowerCase().includes(sName)) return;
             if (sFeature && !(card.feature || "").toLowerCase().includes(sFeature)) return;
             if (sText && !(card.text || "").toLowerCase().includes(sText)) return;
+            if (selectedEffectTags.size) {
+                const cardTags = getEffectTags(card);
+                const includeTrigger = document.getElementById("sq-effect-trigger")?.checked !== false;
+                for (const tag of selectedEffectTags) {
+                    if (!cardTags.tags.has(tag)) return;
+                    if (!includeTrigger && cardTags.triggerOnlyTags.has(tag)) return;
+                }
+            }
 
             matches.push(card);
         });
@@ -1992,6 +2165,9 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             matchCount++;
             const adopt = adoption.counts.get(card.id);
             const adoptBadge = adopt ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">優勝レシピ採用 ${adopt.decks}デッキ</span>` : "";
+            const adoptLink = (adopt && adopt.decks >= 3) ? `<a class="result-stat-badge" style="background:#fff3e0;color:#e65100;" href="https://hakurerez.github.io/meta/cards/${card.id.toLowerCase()}/" target="_blank" rel="noopener">採用データ</a>` : "";
+            const triggerTags = selectedEffectTags.size ? [...selectedEffectTags].filter(tag => getEffectTags(card).triggerOnlyTags.has(tag)) : [];
+            const triggerBadge = triggerTags.length ? `<span class="result-stat-badge result-trigger-badge">トリガーで${triggerTags.join("・")}</span>` : "";
             const pwrDisp = (card.power === "-" || card.power == null) ? "-" : card.power;
             const cntDisp = (card.counter === "-" || card.counter == null) ? "-" : card.counter;
             const colorInfo = getColorClass(card.color);
@@ -2016,7 +2192,7 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
                 <div class="result-stats">
                     <span class="result-stat-badge">ｺｽﾄ: ${card.cost}</span><span class="result-stat-badge">ﾊﾟﾜｰ: ${pwrDisp}</span>
                     <span class="result-stat-badge">ｶｳﾝﾀｰ: ${cntDisp}</span><span class="result-stat-badge">色: ${card.color}</span>
-                    <span class="result-stat-badge">種類: ${card.kind}</span><span class="result-stat-badge">ブロック: ${card.block || '-'}</span>${adoptBadge}
+                    <span class="result-stat-badge">種類: ${card.kind}</span><span class="result-stat-badge">ブロック: ${card.block || '-'}</span>${adoptBadge}${adoptLink}${triggerBadge}
                 </div>
                 <div style="font-size:12px; margin-bottom:5px; color:#555; text-shadow:none;"><b>特徴:</b> ${card.feature || "-"}</div>
                 ${banInfoHtml}
@@ -2024,7 +2200,9 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
             `;
             resultsDiv.appendChild(div);
         });
-        document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件` + (adoption.total ? `（${adoption.leaderName ? adoption.leaderName + "の" : ""}優勝レシピ採用順）` : "");
+        const tagInfo = selectedEffectTags.size ? `（効果: ${[...selectedEffectTags].join(" ＋ ")}）` : "";
+        const adoptionInfo = adoption.total ? `（${adoption.leaderName ? adoption.leaderName + "の" : ""}優勝レシピ採用順・登録済み優勝レシピ${adoption.total}件${adoption.from ? "、" + adoption.from + "〜" + adoption.to : ""}）` : "";
+        document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件` + tagInfo + adoptionInfo;
         schedulePreviewPreloads(resultsDiv);
     }
 
@@ -2035,6 +2213,13 @@ if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
                 deckData = deckData.filter(c => c.kind !== "リーダー");
             }
             deckData.push({ ...card, count: 1 });
+            if (selectedEffectTags.size && typeof gtag === "function") {
+                gtag("event", "effect_tag_add", {
+                    card_id: card.id,
+                    effect_tags: [...selectedEffectTags].join("+"),
+                    effect_tag_count: selectedEffectTags.size
+                });
+            }
             renderDeck();
             if (card.kind === "リーダー") populateSearchColorSelect();
             executeSearch(); 
