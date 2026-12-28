@@ -39,9 +39,10 @@ h1{font-size:clamp(26px,7vw,38px);line-height:1.25;margin:0 0 10px}h2{font-size:
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:#f7f9fc;border:1px solid #dbe5f1;border-radius:8px;padding:10px;text-align:center}.stat b{display:block;font-size:21px;white-space:nowrap}.stat span{font-size:12px;color:#555}
 .leader-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.leader-chips span{border:1px solid #ddd;background:#fafafa;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700}
 .ads{text-align:center;margin:22px 0}.ad-label,.ad-note{font-size:10px;color:#999}.ad-placeholder{display:flex;align-items:center;justify-content:center;min-height:100px;border:1px dashed #bbb;border-radius:8px;color:#888;background:#fafafa;padding:18px}
+.tier-cta{display:flex;gap:16px;align-items:center;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#111827,#312e81);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(49,46,129,.35)}.tier-cta .main{flex:1}.tier-cta .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#fde68a}.tier-cta .title{font-size:22px;font-weight:900;line-height:1.35;margin:4px 0}.tier-cta .desc{font-size:14px;color:#e0e7ff}.tier-cta .btn{display:inline-block;width:auto;margin-top:12px;background:#fff;color:#312e81!important;border-radius:999px;padding:9px 20px;font-weight:800}.tier-mark{display:grid;grid-template-columns:repeat(2,38px);gap:6px;flex:0 0 auto}.tier-mark span{display:flex;align-items:center;justify-content:center;height:38px;border-radius:9px;color:#222;font-weight:900}.tier-mark .s{background:#ff8a80}.tier-mark .a{background:#ffcc80}.tier-mark .b{background:#fff59d}.tier-mark .c{background:#a5d6a7}
 .mercari{text-align:center;margin-top:18px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:10px 24px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}.hidden{display:none}
-@media(max-width:560px){.hero{grid-template-columns:118px 1fr;gap:14px}.leader-img{width:118px}.card{padding:16px}.question{font-size:22px}.option{font-size:16px;padding:15px}.x-share{font-size:20px;padding:19px 12px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.site-head nav a{margin-left:8px}}
+@media(max-width:560px){.hero{grid-template-columns:118px 1fr;gap:14px}.leader-img{width:118px}.card{padding:16px}.question{font-size:22px}.option{font-size:16px;padding:15px}.x-share{font-size:20px;padding:19px 12px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.site-head nav a{margin-left:8px}.tier-cta{gap:11px;padding:15px}.tier-mark{grid-template-columns:repeat(2,31px)}.tier-mark span{height:31px}.tier-cta .title{font-size:20px}}
 </style>
 </head>
 <body>
@@ -55,7 +56,7 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}.hidden{dis
 <p class="muted">結果から、そのリーダーの優勝レシピと最新の優勝デッキをそのまま確認できます。</p>
 <div class="leader-chips"><span>青バギー</span><span>青ロックス</span><span>緑紫フランキー</span><span>紫黒軍子宮</span><span>緑黄ロビン</span><span>黒黄スパンダム</span><span>紫カイドウ</span><span>赤ロー</span><span>赤緑ルフィ</span><span>赤紫ルフィ</span><span>赤黒サボ</span><span>紫エネル</span></div>
 <button class="start-btn" id="start" type="button">診断をはじめる</button>
-<p class="muted">対象期間：2026/11/11〜2026/12/20、優勝報告203件。最終更新：2026/12/21 / 毎週月曜更新</p>
+<p class="muted">対象期間：2026/11/11〜2026/12/27、優勝報告256件。最終更新：2026/12/28 / 毎週月曜更新</p>
 </section>
 <section class="card hidden" id="quiz" aria-live="polite">
 <div class="q-count" id="q-count"></div>
