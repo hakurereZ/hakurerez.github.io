@@ -424,30 +424,6 @@ async function buildJapanVsGlobal(args, reports, cards, anchor, lastUpdated) {
   return {html,summary:{japan:{from:start,to:anchor,total:recent.length,top:jpLeaders.slice(0,4).map(l=>[l.name,l.count])},
     overseas:{from:global.from,to:global.to,tournaments:global.tournaments,total:global.total,top:osLeaders.slice(0,4).map(l=>[l.name,l.count])}}};
 }
-async function buildTierFallback(args, reports, cards, anchor, leaders) {
-  const start=dateAdd(anchor,-27);
-  const recent=reports.filter(r=>r.date>=start&&r.date<=anchor);
-  const groups=new Map();
-  for (const r of recent) {
-    if (!groups.has(r.leaderId)) groups.set(r.leaderId,{id:r.leaderId,name:r.leader,count:0});
-    groups.get(r.leaderId).count++;
-  }
-  const slugById=new Map(leaders.map(l=>[l.leaderId,l.slug]));
-  const tierLeaders=[...groups.values()].map(g=>{
-    const latestRecipe=[...reports].reverse().find(r=>r.leaderId===g.id&&r.deck.length);
-    return {id:g.id,name:g.name,count:g.count,share:Number((g.count/recent.length*100).toFixed(1)),
-      colors:leaderColors(g.id,cards,COLOR_HEX),
-      pageUrl:slugById.has(g.id)?`/meta/${slugById.get(g.id)}/`:'/meta/',
-      recipeReportId:latestRecipe?latestRecipe.reportId:''};
-  }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'));
-  const fallback={start,anchor,total:recent.length,leaders:tierLeaders};
-  const existing=await readFile(path.join(path.resolve(args.out),'tier','index.html'),'utf8');
-  const html=existing.replace(/var FALLBACK = \{[\s\S]*?\};/,`var FALLBACK = ${JSON.stringify(fallback)};`);
-  if (html===existing || !html.includes(`"anchor":"${anchor}"`)) throw new Error('tier FALLBACK replacement failed');
-  return {html,summary:{from:start,to:anchor,total:recent.length,leaders:tierLeaders.length}};
-}
-
-
 async function main() {
   const args=parseArgs(process.argv.slice(2));
   if (args.help) {
@@ -640,9 +616,11 @@ ${MERCARI_AD}
   }
 
 
-  // Japan vs Global + Tier: regenerate from the same reports. On overseas
+  // Japan vs Global: regenerate from the same reports. Tier reads the sheet
+  // delivery (meta_reports) at runtime, so it needs no embedded data.
+  // On overseas
   // fetch failure keep the existing comparison page untouched.
-  let jvgSummary=null, tierSummary=null;
+  let jvgSummary=null;
   if (args.merge) {
     try {
       const jvg=await buildJapanVsGlobal(args,reports,cards,anchor,lastUpdated);
@@ -650,13 +628,6 @@ ${MERCARI_AD}
       jvgSummary=jvg.summary;
     } catch (e) {
       console.error(`japan-vs-global regeneration skipped (keeping existing page): ${e.message}`);
-    }
-    try {
-      const tier=await buildTierFallback(args,reports,cards,anchor,leaders);
-      files.set('tier/index.html',tier.html);
-      tierSummary=tier.summary;
-    } catch (e) {
-      console.error(`tier fallback regeneration skipped (keeping existing page): ${e.message}`);
     }
   }
 
@@ -694,10 +665,6 @@ ${MERCARI_AD}
       try {
         await rename(path.join(tmp,'meta'),path.join(out,'meta'));
         if (jvgPreserved) await rename(jvgBackup,path.join(out,'meta','japan-vs-global'));
-        if (files.has('tier/index.html')) {
-          await mkdir(path.join(out,'tier'),{recursive:true});
-          await rename(path.join(tmp,'tier','index.html'),path.join(out,'tier','index.html'));
-        }
         await rename(path.join(tmp,'sitemap.xml'),path.join(out,'sitemap.xml'));
         await rename(path.join(tmp,'robots.txt'),path.join(out,'robots.txt'));
       } catch (e) {
@@ -718,6 +685,6 @@ ${MERCARI_AD}
     await rm(tmp,{recursive:true,force:true});
     throw e;
   }
-  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,japanVsGlobal:jvgSummary,tier:tierSummary,out},null,2));
+  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,japanVsGlobal:jvgSummary,out},null,2));
 }
 main().catch(e=>{ console.error(e.stack||e.message); process.exit(1); });
