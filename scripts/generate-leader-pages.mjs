@@ -316,6 +316,138 @@ async function loadInputs(args) {
   return {meta:data,cards:data};
 }
 
+// ---- Japan vs Global + Tier fallback (weekly regeneration) ----
+const JVG_COLORS = {'赤':'#e53935','緑':'#4caf50','青':'#1e88e5','紫':'#7b1fa2','黒':'#333333','黄':'#f9a825'};
+const jpDateLabel = iso => { const [y,m,d]=iso.split('-').map(Number); return `${y}年${m}月${d}日`; };
+const jpPeriodLabel = (from,to) => from.slice(0,4)===to.slice(0,4)
+  ? `${jpDateLabel(from)}〜${Number(to.slice(5,7))}月${Number(to.slice(8,10))}日`
+  : `${jpDateLabel(from)}〜${jpDateLabel(to)}`;
+function leaderDisplayName(id, reports, cards) {
+  const r=[...reports].reverse().find(x=>x.leaderId===id);
+  if (r) return r.leader;
+  const c=cards.get(id);
+  if (!c) return id;
+  const colors=[...c.color].filter(ch=>JVG_COLORS[ch]).join('');
+  return colors && !c.name.startsWith(colors) ? colors+c.name : c.name;
+}
+function leaderColors(id, cards, palette) {
+  const c=cards.get(id);
+  const cols=[...(c?.color||'')].filter(ch=>palette[ch]).slice(0,2).map(ch=>palette[ch]);
+  return cols.length?cols:['#666666'];
+}
+async function fetchGlobalStats(start, anchor, cards) {
+  const res=await fetch('https://play.limitlesstcg.com/api/tournaments?game=OP&limit=200',{headers:{accept:'application/json'}});
+  if (!res.ok) throw new Error(`Limitless tournaments HTTP ${res.status}`);
+  const tournaments=await res.json();
+  if (!Array.isArray(tournaments) || !tournaments.length) throw new Error('Limitless tournaments empty');
+  const oldest=String(tournaments.at(-1).date||'').slice(0,10);
+  if (oldest>start) throw new Error(`Limitless list does not reach ${start} (oldest ${oldest})`);
+  const knownSets=new Set([...cards.keys()].map(id=>id.split('-')[0]));
+  const targets=tournaments.filter(t=>{
+    const date=String(t.date||'').slice(0,10);
+    return date>=start && date<=anchor && Number(t.players)>=32;
+  });
+  if (!targets.length) throw new Error('No overseas tournaments in period');
+  const counts=new Map(); const wins=new Map(); let total=0; let used=0; const dates=[];
+  for (const t of targets) {
+    // Exclude pre-release formats: set tag in the name that is not in the card master.
+    const tags=[...String(t.name||'').matchAll(/\[([A-Z]{2}\d{2})/g)].map(m=>m[1]);
+    if (tags.some(tag=>!knownSets.has(tag))) continue;
+    const sres=await fetch(`https://play.limitlesstcg.com/api/tournaments/${t.id}/standings`,{headers:{accept:'application/json'}});
+    if (!sres.ok) throw new Error(`Limitless standings HTTP ${sres.status}`);
+    const standings=await sres.json();
+    if (!Array.isArray(standings) || !standings.length) continue;
+    // Exclude tournaments using cards not yet in the card master (pre-release).
+    let preRelease=false;
+    for (const row of standings) {
+      const dl=row.decklist;
+      if (!dl) continue;
+      const all=[dl.leader,...(dl.character||[]),...(dl.event||[]),...(dl.stage||[])].filter(Boolean);
+      if (all.some(c=>c.set && c.number && !cards.has(`${c.set}-${c.number}`))) { preRelease=true; break; }
+    }
+    if (preRelease) continue;
+    let counted=0;
+    for (const row of standings) {
+      const id=String(row.deck?.id||'').trim();
+      if (!id || !cards.has(id)) continue;
+      counts.set(id,(counts.get(id)||0)+1); counted++;
+      if (Number(row.placing)===1) wins.set(id,(wins.get(id)||0)+1);
+    }
+    if (!counted) continue;
+    total+=counted; used++; dates.push(String(t.date).slice(0,10));
+  }
+  if (!used || !total) throw new Error('No usable overseas tournaments');
+  dates.sort();
+  return {counts,wins,total,tournaments:used,from:dates[0],to:dates.at(-1)};
+}
+async function buildJapanVsGlobal(args, reports, cards, anchor, lastUpdated) {
+  const start=dateAdd(anchor,-27);
+  const recent=reports.filter(r=>r.date>=start&&r.date<=anchor);
+  const jpCounts=new Map();
+  for (const r of recent) jpCounts.set(r.leaderId,(jpCounts.get(r.leaderId)||0)+1);
+  const global=await fetchGlobalStats(start,anchor,cards);
+  const toLeaders=(counts)=>[...counts.entries()].map(([id,count])=>({
+    leader_id:id,name:leaderDisplayName(id,reports,cards),colors:leaderColors(id,cards,JVG_COLORS),count
+  })).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'));
+  const jpLeaders=toLeaders(jpCounts);
+  const osLeaders=toLeaders(global.counts);
+  const data={
+    japan:{periodLabel:jpPeriodLabel(start,anchor),totalLabel:`優勝報告 ${recent.length}件`,total:recent.length,leaders:jpLeaders},
+    overseas:{periodLabel:jpPeriodLabel(global.from,global.to),totalLabel:`${global.tournaments}大会・参加者 ${global.total}人`,total:global.total,leaders:osLeaders}
+  };
+  const jpTop4=jpLeaders.slice(0,4), osTop4=osLeaders.slice(0,4);
+  const overlap=jpTop4.filter(l=>osTop4.some(o=>o.leader_id===l.leader_id));
+  const share=(l,total)=>(l.count/total*100).toFixed(1);
+  const diffs=osLeaders.map(l=>{
+    const jp=jpLeaders.find(j=>j.leader_id===l.leader_id);
+    return {l,os:Number(share(l,global.total)),jp:jp?Number(share(jp,recent.length)):0};
+  }).sort((a,b)=>(b.os-b.jp)-(a.os-a.jp)).slice(0,2);
+  const winTop=[...global.wins.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const highlights=[
+    overlap.length===4
+      ? `<li><b>上位4リーダーは日・海外で完全一致。</b>${jpTop4.map(l=>esc(l.name)).join('、')}が両方で上位4位を占めています。ただし順番は違います。</li>`
+      : `<li><b>上位4リーダーのうち${overlap.length}リーダーが日・海外で一致。</b>日本は${jpTop4.map(l=>esc(l.name)).join('、')}、海外は${osTop4.map(l=>esc(l.name)).join('、')}が上位です。</li>`,
+    `<li><b>日本は${esc(jpLeaders[0].name)}が首位です。</b>優勝報告内シェアは${jpLeaders.slice(0,3).map(l=>`${esc(l.name)}${share(l,recent.length)}%`).join('、')}と並んでいます。</li>`,
+    `<li><b>海外では${diffs.map(d=>esc(d.l.name)).join('と')}も多め。</b>参加者シェアは${diffs.map(d=>`${esc(d.l.name)}${d.os.toFixed(1)}%`).join('・')}で、日本の優勝報告内シェア（${diffs.map(d=>`${d.jp.toFixed(1)}%`).join('・')}）より上位に入っています。</li>`
+  ].join('\n      ');
+  const winnerNote=winTop
+    ? `海外の優勝回数は${global.tournaments}大会中、${esc(leaderDisplayName(winTop[0],reports,cards))}が${winTop[1]}回で最多でした。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新`
+    : `最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新`;
+  const ogDesc=`日本のフラッグシップバトル優勝報告${recent.length}件と、海外オンライン大会${global.tournaments}大会・参加者${global.total}人のリーダーを並べて比較。`;
+  const existing=await readFile(path.join(path.resolve(args.out),'meta','japan-vs-global','index.html'),'utf8');
+  let html=existing
+    .replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(ogDesc)}">`)
+    .replace(/<p class="note" style="margin:10px 0 0">[\s\S]*?<\/p>/,`<p class="note" style="margin:10px 0 0">${winnerNote}</p>`)
+    .replace(/<ul class="points">[\s\S]*?<\/ul>/,`<ul class="points">\n      ${highlights}\n    </ul>`)
+    .replace(/<script id="meta-data" type="application\/json">[\s\S]*?<\/script>/,`<script id="meta-data" type="application/json">\n${JSON.stringify(data,null,2)}\n</script>`);
+  if (html===existing || !html.includes(`"total": ${recent.length}`)) throw new Error('japan-vs-global template replacement failed');
+  return {html,summary:{japan:{from:start,to:anchor,total:recent.length,top:jpLeaders.slice(0,4).map(l=>[l.name,l.count])},
+    overseas:{from:global.from,to:global.to,tournaments:global.tournaments,total:global.total,top:osLeaders.slice(0,4).map(l=>[l.name,l.count])}}};
+}
+async function buildTierFallback(args, reports, cards, anchor, leaders) {
+  const start=dateAdd(anchor,-27);
+  const recent=reports.filter(r=>r.date>=start&&r.date<=anchor);
+  const groups=new Map();
+  for (const r of recent) {
+    if (!groups.has(r.leaderId)) groups.set(r.leaderId,{id:r.leaderId,name:r.leader,count:0});
+    groups.get(r.leaderId).count++;
+  }
+  const slugById=new Map(leaders.map(l=>[l.leaderId,l.slug]));
+  const tierLeaders=[...groups.values()].map(g=>{
+    const latestRecipe=[...reports].reverse().find(r=>r.leaderId===g.id&&r.deck.length);
+    return {id:g.id,name:g.name,count:g.count,share:Number((g.count/recent.length*100).toFixed(1)),
+      colors:leaderColors(g.id,cards,COLOR_HEX),
+      pageUrl:slugById.has(g.id)?`/meta/${slugById.get(g.id)}/`:'/meta/',
+      recipeReportId:latestRecipe?latestRecipe.reportId:''};
+  }).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'));
+  const fallback={start,anchor,total:recent.length,leaders:tierLeaders};
+  const existing=await readFile(path.join(path.resolve(args.out),'tier','index.html'),'utf8');
+  const html=existing.replace(/var FALLBACK = \{[\s\S]*?\};/,`var FALLBACK = ${JSON.stringify(fallback)};`);
+  if (html===existing || !html.includes(`"anchor":"${anchor}"`)) throw new Error('tier FALLBACK replacement failed');
+  return {html,summary:{from:start,to:anchor,total:recent.length,leaders:tierLeaders.length}};
+}
+
+
 async function main() {
   const args=parseArgs(process.argv.slice(2));
   if (args.help) {
@@ -507,6 +639,27 @@ ${MERCARI_AD}
     files.set(`meta/cards/${s.id.toLowerCase()}/index.html`,shell({title,description,canonical,noindex:!s.indexable,ogImage:image,body}));
   }
 
+
+  // Japan vs Global + Tier: regenerate from the same reports. On overseas
+  // fetch failure keep the existing comparison page untouched.
+  let jvgSummary=null, tierSummary=null;
+  if (args.merge) {
+    try {
+      const jvg=await buildJapanVsGlobal(args,reports,cards,anchor,lastUpdated);
+      files.set('meta/japan-vs-global/index.html',jvg.html);
+      jvgSummary=jvg.summary;
+    } catch (e) {
+      console.error(`japan-vs-global regeneration skipped (keeping existing page): ${e.message}`);
+    }
+    try {
+      const tier=await buildTierFallback(args,reports,cards,anchor,leaders);
+      files.set('tier/index.html',tier.html);
+      tierSummary=tier.summary;
+    } catch (e) {
+      console.error(`tier fallback regeneration skipped (keeping existing page): ${e.message}`);
+    }
+  }
+
   const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/tier/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,`${args.baseUrl}/meta/cards/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`),...cardData.generated.filter(s=>s.indexable).map(s=>`${args.baseUrl}/meta/cards/${s.id.toLowerCase()}/`)];
   files.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u=>`  <url><loc>${esc(u)}</loc><lastmod>${lastUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   files.set('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${args.baseUrl}/sitemap.xml\n`);
@@ -535,10 +688,16 @@ ${MERCARI_AD}
       const jvgBackup=path.join(parent,`.japan-vs-global.old-${process.pid}`);
       await rm(jvgBackup,{recursive:true,force:true});
       let jvgPreserved=false;
-      try { await rename(path.join(metaBackup,'japan-vs-global'),jvgBackup); jvgPreserved=true; } catch (e) { if (e.code!=='ENOENT') throw e; }
+      if (!files.has('meta/japan-vs-global/index.html')) {
+        try { await rename(path.join(metaBackup,'japan-vs-global'),jvgBackup); jvgPreserved=true; } catch (e) { if (e.code!=='ENOENT') throw e; }
+      }
       try {
         await rename(path.join(tmp,'meta'),path.join(out,'meta'));
         if (jvgPreserved) await rename(jvgBackup,path.join(out,'meta','japan-vs-global'));
+        if (files.has('tier/index.html')) {
+          await mkdir(path.join(out,'tier'),{recursive:true});
+          await rename(path.join(tmp,'tier','index.html'),path.join(out,'tier','index.html'));
+        }
         await rename(path.join(tmp,'sitemap.xml'),path.join(out,'sitemap.xml'));
         await rename(path.join(tmp,'robots.txt'),path.join(out,'robots.txt'));
       } catch (e) {
@@ -559,6 +718,6 @@ ${MERCARI_AD}
     await rm(tmp,{recursive:true,force:true});
     throw e;
   }
-  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,out},null,2));
+  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,japanVsGlobal:jvgSummary,tier:tierSummary,out},null,2));
 }
 main().catch(e=>{ console.error(e.stack||e.message); process.exit(1); });
