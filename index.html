@@ -1673,6 +1673,24 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
         return copy;
     }
 
+    let cardPageCountsCache = null;
+    function getCardPageCounts() {
+        if (cardPageCountsCache) return cardPageCountsCache;
+        const counts = new Map();
+        (typeof META_REPORTS !== "undefined" ? META_REPORTS : []).filter(r => r.deck && r.deck.length).forEach(r => {
+            const seen = new Set();
+            r.deck.forEach(d => { if (!seen.has(d.id)) { seen.add(d.id); counts.set(d.id, (counts.get(d.id) || 0) + 1); } });
+        });
+        if (counts.size) cardPageCountsCache = counts;
+        return counts;
+    }
+    function cardPageLinkHtml(card, label) {
+        if (card.kind === "リーダー") return "";
+        const decks = getCardPageCounts().get(card.id) || 0;
+        if (decks < 3) return "";
+        return `<a href="https://hakurerez.github.io/meta/cards/${card.id.toLowerCase()}/" target="_blank" rel="noopener" onclick="event.stopPropagation(); if(typeof gtag==='function') gtag('event','card_page_link_click',{card_id:'${card.id}',adopt_decks:${decks}});" style="display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:#fff3e0;color:#e65100;font-weight:bold;text-decoration:none;font-size:13px;">${label}（優勝レシピ採用 ${decks}デッキ）</a>`;
+    }
+
     function renderDeck() {
         if (typeof refreshWinnerRecipeState === 'function') refreshWinnerRecipeState();
         const tbody = document.getElementById("deck-list");
@@ -1767,6 +1785,7 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
                 <span class="detail-badge">特徴: ${card.feature || "-"}</span><span class="detail-badge">カウンター: ${cnt}</span>
                 ${banDetailBadge}
                 <div style="margin-top: 4px;">${(card.text || "").replace(/\n/g, '<br>')}</div>
+                ${cardPageLinkHtml(card, "採用データ・一緒に入っているカードを見る")}
             </div></td>`;
             tbody.appendChild(trDet);
         });
@@ -2166,7 +2185,7 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
             matchCount++;
             const adopt = adoption.counts.get(card.id);
             const adoptBadge = adopt ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">優勝レシピ採用 ${adopt.decks}デッキ</span>` : "";
-            const adoptLink = (adopt && adopt.decks >= 3) ? `<a class="result-stat-badge" style="background:#fff3e0;color:#e65100;" href="https://hakurerez.github.io/meta/cards/${card.id.toLowerCase()}/" target="_blank" rel="noopener">採用データ</a>` : "";
+            const adoptLink = ((getCardPageCounts().get(card.id) || 0) >= 3) ? `<a class="result-stat-badge" style="background:#fff3e0;color:#e65100;" href="https://hakurerez.github.io/meta/cards/${card.id.toLowerCase()}/" target="_blank" rel="noopener" onclick="if(typeof gtag==='function') gtag('event','card_page_link_click',{card_id:'${card.id}'});">採用データ・一緒に入っているカード</a>` : "";
             const triggerTags = selectedEffectTags.size ? [...selectedEffectTags].filter(tag => getEffectTags(card).triggerOnlyTags.has(tag)) : [];
             const triggerBadge = triggerTags.length ? `<span class="result-stat-badge result-trigger-badge">トリガーで${triggerTags.join("・")}</span>` : "";
             const pwrDisp = (card.power === "-" || card.power == null) ? "-" : card.power;
