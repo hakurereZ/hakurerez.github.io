@@ -1796,7 +1796,7 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
     function renderStats() {
         const maxCost = 10; const orderedColors = ["赤", "緑", "青", "紫", "黒", "黄", "多"];
         const costsData = Array.from({length: maxCost + 1}, () => ({}));
-        let counterStats = { "0": 0, "1000": 0, "2000": 0 };
+        let counterStats = { "0": 0, "1000": 0, "2000": 0, "event": 0, "stage": 0 };
         let totalCards = 0;
 
         deckData.forEach(card => {
@@ -1806,7 +1806,9 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
             let cGrp = card.color.includes("/") ? "多" : card.color;
             if(!costsData[cost][cGrp]) costsData[cost][cGrp] = 0;
             costsData[cost][cGrp] += count;
-            if(card.counter == 1000) counterStats["1000"] += count;
+            if(card.kind === "イベント") counterStats["event"] += count;
+            else if(card.kind === "ステージ") counterStats["stage"] += count;
+            else if(card.counter == 1000) counterStats["1000"] += count;
             else if(card.counter == 2000) counterStats["2000"] += count;
             else counterStats["0"] += count;
             totalCards += count;
@@ -1862,7 +1864,9 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
 
         document.getElementById("counter-body").innerHTML = `
             <tr><td>なし</td><td>${counterStats["0"]}枚</td></tr><tr><td>+1000</td><td>${counterStats["1000"]}枚</td></tr>
-            <tr><td>+2000</td><td>${counterStats["2000"]}枚</td></tr><tr style="background:#eee; font-weight:bold;"><td>合計</td><td>${totalDisp}</td></tr>
+            <tr><td>+2000</td><td>${counterStats["2000"]}枚</td></tr><tr><td>イベント</td><td>${counterStats["event"]}枚</td></tr>
+            <tr><td>ステージ</td><td>${counterStats["stage"]}枚</td></tr>
+            <tr style="background:#eee; font-weight:bold;"><td>合計</td><td>${totalDisp}</td></tr>
         `;
 
         if (document.getElementById("calc-condition-type")) updateCalcConditionValues();
@@ -2083,27 +2087,89 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
         });
     }
 
-    // 優勝レシピ採用順: 構築中リーダーの登録済み優勝レシピがあればその採用数、
-    // なければ全体の登録済み優勝レシピでの採用数で並べる。
+    // 候補の並び順（2026-12-31試作）:
+    // 構築中リーダーの登録済み優勝レシピでの採用を主軸に、直近のレシピを重く見る
+    // （最新報告日から28日以内=1.0、56日以内=0.6、それ以前=0.35）。
+    // スコア = (リーダーでの重み付き採用デッキ数 + 同色プール採用率×2) / (リーダーの重み付き母数 + 2)
+    // 同色プール = そのカードが色的に入る他リーダーの優勝レシピ。母数が少ないリーダーでも
+    // 同色でよく使われるカードが補正で浮上するが、疑似2デッキ分までしか効かない。
+    // リーダーで採用実績のあるカードを、実績なしより常に上位に置く（他デッキの定番が
+    // そのリーダーの実績カードを押しのけないため）。同点は平均採用枚数→採用デッキ数→カード順。
+    // データは配信META_REPORTSからその場で計算し、週次収集で自動的に最新になる。
+    let adoptionCache = { key: "", value: null };
     function getAdoptionOrder() {
         const leader = deckData.find(c => c.kind === "リーダー");
         const registered = (typeof META_REPORTS !== "undefined" ? META_REPORTS : []).filter(r => r.deck && r.deck.length);
+        const anchor = registered.map(r => r.date).filter(Boolean).sort().slice(-1)[0] || "";
+        const cacheKey = `${leader ? leader.id : ""}|${registered.length}|${anchor}`;
+        if (adoptionCache.key === cacheKey && adoptionCache.value) return adoptionCache.value;
+        const weightOf = date => {
+            if (!anchor || !date) return 0.35;
+            const age = (Date.parse(anchor) - Date.parse(date)) / 86400000;
+            return age <= 28 ? 1.0 : age <= 56 ? 0.6 : 0.35;
+        };
         const leaderReports = leader ? registered.filter(r => r.leaderId === leader.id) : [];
-        const target = leaderReports.length ? leaderReports : registered;
-        const counts = new Map();
-        target.forEach(r => {
+        const otherReports = leader ? registered.filter(r => r.leaderId !== leader.id) : registered;
+        const leaderWeight = leaderReports.reduce((sum, r) => sum + weightOf(r.date), 0);
+        // 他リーダーごとの重み付き母数と色（同色プール判定用）
+        const otherLeaders = new Map();
+        otherReports.forEach(r => {
+            const cur = otherLeaders.get(r.leaderId) || { weight: 0, colors: null };
+            cur.weight += weightOf(r.date);
+            if (!cur.colors) {
+                const lc = masterCatalog.find(c => c.id === r.leaderId);
+                cur.colors = lc ? lc.color.split("/").map(x => x.trim()) : [];
+            }
+            otherLeaders.set(r.leaderId, cur);
+        });
+        const stats = new Map();
+        const statOf = id => {
+            if (!stats.has(id)) stats.set(id, { leaderRaw: 0, leaderWeighted: 0, leaderCopies: 0, poolWeighted: 0, overallRaw: 0 });
+            return stats.get(id);
+        };
+        registered.forEach(r => {
+            const w = weightOf(r.date);
+            const isLeader = leader && r.leaderId === leader.id;
             const seen = new Set();
             r.deck.forEach(d => {
                 if (seen.has(d.id)) return;
                 seen.add(d.id);
-                const cur = counts.get(d.id) || { decks: 0, copies: 0 };
-                cur.decks++; cur.copies += d.count || 0;
-                counts.set(d.id, cur);
+                const st = statOf(d.id);
+                st.overallRaw++;
+                if (isLeader) { st.leaderRaw++; st.leaderWeighted += w; st.leaderCopies += w * (d.count || 0); }
+                else st.poolWeighted += w;
             });
         });
-        const targetDates = target.map(r => r.date).filter(Boolean).sort();
-        return { counts, leaderName: leaderReports.length ? leader.name : "", total: target.length,
-                 from: targetDates[0] || "", to: targetDates[targetDates.length - 1] || "" };
+        const counts = new Map();
+        masterCatalog.forEach(card => {
+            const st = stats.get(card.id) || { leaderRaw: 0, leaderWeighted: 0, leaderCopies: 0, poolWeighted: 0, overallRaw: 0 };
+            let poolDenom = 0;
+            if (leader) {
+                const cardColors = card.color.split("/").map(x => x.trim());
+                otherLeaders.forEach(o => {
+                    if (cardColors.every(c => o.colors.includes(c))) poolDenom += o.weight;
+                });
+            }
+            const prior = poolDenom ? st.poolWeighted / poolDenom : 0;
+            const score = leader ? (st.leaderWeighted + prior * 2) / (leaderWeight + 2) : st.overallRaw;
+            counts.set(card.id, {
+                score,
+                adopted: st.leaderRaw > 0 ? 1 : 0,
+                leaderRaw: st.leaderRaw,
+                overallRaw: st.overallRaw,
+                avgCopies: st.leaderWeighted ? st.leaderCopies / st.leaderWeighted : 0
+            });
+        });
+        const dates = registered.map(r => r.date).filter(Boolean).sort();
+        const value = {
+            counts,
+            leaderName: leader ? leader.name : "",
+            leaderTotal: leaderReports.length,
+            total: registered.length,
+            from: dates[0] || "", to: dates[dates.length - 1] || ""
+        };
+        adoptionCache = { key: cacheKey, value };
+        return value;
     }
 
     function executeSearch() {
@@ -2177,14 +2243,19 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
         const adoption = getAdoptionOrder();
         const originalIndex = new Map(masterCatalog.map((c, i) => [c.id, i]));
         matches.sort((a, b) => {
-            const ca = adoption.counts.get(a.id) || { decks: 0, copies: 0 };
-            const cb = adoption.counts.get(b.id) || { decks: 0, copies: 0 };
-            return cb.decks - ca.decks || cb.copies - ca.copies || originalIndex.get(a.id) - originalIndex.get(b.id);
+            const ca = adoption.counts.get(a.id) || { score: 0, adopted: 0, avgCopies: 0, leaderRaw: 0, overallRaw: 0 };
+            const cb = adoption.counts.get(b.id) || { score: 0, adopted: 0, avgCopies: 0, leaderRaw: 0, overallRaw: 0 };
+            return cb.adopted - ca.adopted || cb.score - ca.score || cb.avgCopies - ca.avgCopies
+                || cb.leaderRaw - ca.leaderRaw || cb.overallRaw - ca.overallRaw
+                || originalIndex.get(a.id) - originalIndex.get(b.id);
         });
         matches.forEach(card => {
             matchCount++;
             const adopt = adoption.counts.get(card.id);
-            const adoptBadge = adopt ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">優勝レシピ採用 ${adopt.decks}デッキ</span>` : "";
+            const adoptBadge = (adopt && adopt.leaderRaw > 0)
+                ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">このリーダーで ${adopt.leaderRaw}/${adoption.leaderTotal}デッキ採用</span>`
+                : (adopt && adopt.overallRaw > 0)
+                ? `<span class="result-stat-badge" style="background:#fff3e0;color:#e65100;font-weight:bold;">優勝レシピ採用 ${adopt.overallRaw}デッキ</span>` : "";
             const adoptLink = ((getCardPageCounts().get(card.id) || 0) >= 3) ? `<a class="result-stat-badge" style="background:#fff3e0;color:#e65100;" href="https://hakurerez.github.io/meta/cards/${card.id.toLowerCase()}/" target="_blank" rel="noopener" onclick="if(typeof gtag==='function') gtag('event','card_page_link_click',{card_id:'${card.id}'});">採用データ・一緒に入っているカード</a>` : "";
             const triggerTags = selectedEffectTags.size ? [...selectedEffectTags].filter(tag => getEffectTags(card).triggerOnlyTags.has(tag)) : [];
             const triggerBadge = triggerTags.length ? `<span class="result-stat-badge result-trigger-badge">トリガーで${triggerTags.join("・")}</span>` : "";
@@ -2221,7 +2292,13 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
             resultsDiv.appendChild(div);
         });
         const tagInfo = selectedEffectTags.size ? `（効果: ${[...selectedEffectTags].join(" ＋ ")}）` : "";
-        const adoptionInfo = adoption.total ? `（${adoption.leaderName ? adoption.leaderName + "の" : ""}優勝レシピ採用順・登録済み優勝レシピ${adoption.total}件${adoption.from ? "、" + adoption.from + "〜" + adoption.to : ""}）` : "";
+        const adoptionInfo = adoption.total
+            ? (adoption.leaderName
+                ? (adoption.leaderTotal
+                    ? `（${adoption.leaderName}の優勝レシピ採用順・登録済み${adoption.leaderTotal}件、直近重視＋同色補正）`
+                    : `（${adoption.leaderName}の登録済み優勝レシピなし・同色リーダーの採用順）`)
+                : `（優勝レシピ採用順・登録済み優勝レシピ${adoption.total}件${adoption.from ? "、" + adoption.from + "〜" + adoption.to : ""}）`)
+            : "";
         document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件` + tagInfo + adoptionInfo;
         schedulePreviewPreloads(resultsDiv);
     }
@@ -3251,8 +3328,10 @@ async function generateDeckImage() {
         const costDist = {};
         sortedOthers.forEach(c=>{ const k=(c.cost===''||c.cost==null)?'-':String(c.cost); costDist[k]=(costDist[k]||0)+c.count; });
         const costStr = Object.keys(costDist).sort((a,b)=>((a==='-'?99:parseInt(a))-(b==='-'?99:parseInt(b)))).map(k=>`${k}コス:${costDist[k]}`).join(' / ');
+        const eventTotal = sortedOthers.filter(c=>c.kind==="イベント").reduce((s,c)=>s+c.count,0);
+        const stageTotal = sortedOthers.filter(c=>c.kind==="ステージ").reduce((s,c)=>s+c.count,0);
         document.getElementById("sheet-stats").innerHTML =
-            `メインデッキ ${total}枚（${sortedOthers.length}種）<br>カウンター合計 ${counterTotal.toLocaleString()}<br>コスト分布<br>${costStr}`;
+            `メインデッキ ${total}枚（${sortedOthers.length}種）<br>カウンター合計 ${counterTotal.toLocaleString()}<br>イベント ${eventTotal}枚・ステージ ${stageTotal}枚<br>コスト分布<br>${costStr}`;
 
         // QR用に共有URLを保持（描画は画像生成後に行う）
         const shareUrl = buildDeckShareUrl();
