@@ -115,6 +115,9 @@ function normalizeReports(input, cards) {
 const GTM_HEAD = `<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
 <!-- End Google Tag Manager -->`;
+const GTAG_HEAD = `<!-- Google tag (gtag.js) - event sending only, page_view stays with GTM -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0W3LDBXCJV"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0W3LDBXCJV',{send_page_view:false});</script>`;
 const GTM_BODY = `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRWP2V75" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`;
 const NINJA_AD = `<section class="ads" aria-label="広告">
 <div class="ad-label">スポンサーリンク</div>
@@ -136,7 +139,10 @@ document.addEventListener('click',function(e){
   var co=e.target.closest('[data-cooccur]');
   if(co){
     window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:co.dataset.cooccur==='add'?'cooccur_add_click':'cooccur_card_click',from_card_id:co.dataset.fromCardId,to_card_id:co.dataset.toCardId,co_decks:Number(co.dataset.coDecks),base_decks:Number(co.dataset.baseDecks),add_count:Number(co.dataset.addCount||0)});
+    var ev=co.dataset.cooccur==='add'?'cooccur_add_click':'cooccur_card_click';
+    var params={from_card_id:co.dataset.fromCardId,to_card_id:co.dataset.toCardId,co_decks:Number(co.dataset.coDecks),base_decks:Number(co.dataset.baseDecks),add_count:Number(co.dataset.addCount||0)};
+    window.dataLayer.push(Object.assign({event:ev},params));
+    if(typeof gtag==='function') gtag('event',ev,params);
     return;
   }
   var a=e.target.closest('[data-leader-deck-load]'); if(!a) return;
@@ -194,7 +200,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:card" content="summary">
-${GTM_HEAD}
+${GTM_HEAD}\n${GTAG_HEAD}
 <style>${CSS}</style>
 </head>
 <body>
