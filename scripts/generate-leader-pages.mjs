@@ -133,6 +133,12 @@ const DIAGNOSIS_CTA = `<a class="diagnosis-cta" href="/diagnosis/?utm_source=met
 </a>`;
 const CTA_SCRIPT = `<script>
 document.addEventListener('click',function(e){
+  var co=e.target.closest('[data-cooccur]');
+  if(co){
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:co.dataset.cooccur==='add'?'cooccur_add_click':'cooccur_card_click',from_card_id:co.dataset.fromCardId,to_card_id:co.dataset.toCardId,co_decks:Number(co.dataset.coDecks),base_decks:Number(co.dataset.baseDecks),add_count:Number(co.dataset.addCount||0)});
+    return;
+  }
   var a=e.target.closest('[data-leader-deck-load]'); if(!a) return;
   window.dataLayer=window.dataLayer||[];
   if(a.dataset.cardId) window.dataLayer.push({event:'card_deck_load_click',card_id:a.dataset.cardId,report_id:a.dataset.reportId});
@@ -162,6 +168,11 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}.spec div{background:#f7f9fc;border:1px solid #dbe5f1;border-radius:8px;padding:8px;text-align:center}.spec b{display:block;font-size:16px}.spec span{font-size:11px;color:#555}
 .effect{background:#fcfcfc;border:1px solid #e5e5e5;border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14px;white-space:pre-line}
+.co-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e5e5e5}.co-row:first-of-type{border-top:0}
+.co-img{width:52px;height:auto;aspect-ratio:63/88;object-fit:contain;border-radius:5px;background:#ddd}
+.co-name{font-weight:700}.co-meta{color:#666;font-size:12px}
+.co-bar{height:6px;background:#e8edf3;border-radius:3px;margin-top:5px;overflow:hidden}.co-bar i{display:block;height:100%;background:#2e7d32;border-radius:3px}
+.co-add{display:inline-block;background:#2e7d32;color:#fff!important;text-decoration:none;border-radius:6px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
 `;
@@ -264,7 +275,7 @@ function cardStats(reports, cards, anchor) {
     for (const d of r.deck) {
       let s = stats.get(d.id);
       if (!s) {
-        s = { id: d.id, decks: 0, copies: 0, decks28: 0, copies28: 0, latest: '', leaders: new Map(), copyHist: new Map(), reports: [] };
+        s = { id: d.id, decks: 0, copies: 0, decks28: 0, copies28: 0, latest: '', leaders: new Map(), copyHist: new Map(), reports: [], co: new Map() };
         stats.set(d.id, s);
       }
       if (!seen.has(d.id)) {
@@ -281,13 +292,26 @@ function cardStats(reports, cards, anchor) {
       if (r.date >= from28) s.copies28 += d.count;
     }
   }
+  // Co-occurrence (No.24): within each registered recipe, every pair of
+  // distinct cards co-occurs once. Counts only; no effect-text inference.
+  for (const r of registered) {
+    const uniq = [...new Map(r.deck.map(d => [d.id, d])).values()];
+    for (const a of uniq) {
+      const sa = stats.get(a.id); if (!sa) continue;
+      for (const b of uniq) {
+        if (b.id === a.id) continue;
+        const e = sa.co.get(b.id) || { id: b.id, decks: 0, copies: 0 };
+        e.decks++; e.copies += b.count; sa.co.set(b.id, e);
+      }
+    }
+  }
   const all = [...stats.values()]
     .filter(s => cards.get(s.id)?.type !== 'リーダー')
     .sort((a, b) => b.decks28 - a.decks28 || b.decks - a.decks || b.copies - a.copies || a.id.localeCompare(b.id));
   const generated = all.filter(s => s.decks >= 3);
   const indexableIds = new Set(generated.filter(s => s.decks >= 5 && s.decks28 >= 2).slice(0, 100).map(s => s.id));
   for (const s of generated) s.indexable = indexableIds.has(s.id);
-  return { generated, registered: registered.length, registered28: registered28.length, from28, leaderRegistered };
+  return { generated, registered: registered.length, registered28: registered28.length, from28, leaderRegistered, registeredFrom: registered[0]?.date || '', registeredTo: registered.at(-1)?.date || '' };
 }
 
 function cardReportHtml(entry, cardId) {
@@ -575,6 +599,26 @@ ${MERCARI_AD}`
       const denom=cardData.leaderRegistered.get(lg.leaderId)||0;
       return `<tr><td>${slug ? `<a href="/meta/${slug}/">${esc(lg.name)}</a>` : esc(lg.name)}</td><td><strong>${lg.decks}デッキ</strong><br><span class="muted">登録済みレシピ${denom}件中</span></td><td>平均${(lg.copies/lg.decks).toFixed(1)}枚</td></tr>`;
     }).join('');
+    // No.24: show only when the base is at least 5 decks; below that a
+    // 100% co-occurrence is mostly noise. Top 10 by co-decks, ties broken
+    // by cost ascending so a fixed template reads as a curve.
+    const coList = s.decks >= 5 ? [...s.co.values()]
+      .filter(e => e.decks >= 3)
+      .sort((a,b) => b.decks - a.decks || ((v=>Number.isFinite(v)?v:99)(Number(cards.get(a.id)?.cost))) - ((v=>Number.isFinite(v)?v:99)(Number(cards.get(b.id)?.cost))) || a.id.localeCompare(b.id))
+      .slice(0, 10) : [];
+    const coHtml = coList.length ? `<section class="card"><h2>${esc(c.name)}と一緒に入っているカード</h2>
+<p class="muted">全期間（${fmtDate(cardData.registeredFrom)}〜${fmtDate(cardData.registeredTo)}）のカードリスト登録済み優勝レシピ${cardData.registered}件のうち、${esc(c.name)}を採用した${s.decks}デッキで一緒に採用されていたカードです。効果の相性ではなく、実際の優勝レシピでの共起件数です。</p>
+${coList.map(e => {
+      const cc = cards.get(e.id) || {};
+      const avg = e.copies / e.decks;
+      const addCount = Math.min(4, Math.max(1, Math.round(avg)));
+      const img = `https://wsrv.nl/?url=${encodeURIComponent(`https://www.onepiece-cardgame.com/images/cardlist/card/${e.id}.png`)}&w=120&output=webp&q=80`;
+      const nameHtml = cardPageIds.has(e.id)
+        ? `<a href="/meta/cards/${e.id.toLowerCase()}/" data-cooccur="card" data-from-card-id="${esc(s.id)}" data-to-card-id="${esc(e.id)}" data-co-decks="${e.decks}" data-base-decks="${s.decks}">${esc(cc.name || e.id)}</a>`
+        : esc(cc.name || e.id);
+      return `<div class="co-row"><img class="co-img" src="${esc(img)}" alt="${esc(cc.name || e.id)}（${esc(e.id)}）" width="120" height="168" loading="lazy" referrerpolicy="no-referrer"><div><div class="co-name">${nameHtml}</div><div class="co-meta">${esc(e.id)} / ${esc(cc.color || '-')} / コスト${esc(cc.cost || '-')}・平均${avg.toFixed(1)}枚</div><div class="co-bar"><i style="width:${pct(e.decks, s.decks)}%"></i></div></div><div style="text-align:right"><strong>${e.decks}/${s.decks}デッキ</strong><div class="co-meta">${pct(e.decks, s.decks)}%</div><a class="co-add" href="/?add_card=${encodeURIComponent(e.id)}&amp;add_count=${addCount}&amp;from_card=${encodeURIComponent(s.id)}" data-cooccur="add" data-from-card-id="${esc(s.id)}" data-to-card-id="${esc(e.id)}" data-co-decks="${e.decks}" data-base-decks="${s.decks}" data-add-count="${addCount}">${addCount}枚追加</a></div></div>`;
+    }).join('')}
+</section>` : '';
     const histRows=[...s.copyHist.entries()].sort((a,b)=>a[0]-b[0]).map(([n,d])=>`<tr><td>${n}枚</td><td>${d}デッキ</td></tr>`).join('');
     const recent=[...s.reports].sort((a,b)=>b.report.date.localeCompare(a.report.date)||b.report.reportId.localeCompare(a.report.reportId)).slice(0,10);
     const others=(sameName.get(c.name)||[]).filter(o=>o.id!==s.id);
@@ -602,6 +646,7 @@ ${c.effect && c.effect!=='-' ? `<div class="effect">${esc(c.effect)}</div>` : ''
 ${NINJA_AD}
 <section class="card"><h2>採用リーダー別</h2>
 <table><thead><tr><th>リーダー</th><th>採用</th><th>枚数</th></tr></thead><tbody>${leaderRows}</tbody></table></section>
+${coHtml}
 <section class="card"><h2>採用枚数の分布</h2>
 <table><thead><tr><th>採用枚数</th><th>デッキ数</th></tr></thead><tbody>${histRows}</tbody></table></section>
 <section class="card"><h2>直近の優勝レシピ</h2>

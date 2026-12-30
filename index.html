@@ -1341,6 +1341,7 @@ initRegulationSelect();
 renderDeck();
 if (typeof renderMetaDashboard === 'function') renderMetaDashboard();
 if (typeof handleMetaReportParam === 'function') handleMetaReportParam();
+if (typeof handleAddCardParam === 'function') handleAddCardParam();
     }
 
     function toggleArticle(element) {
@@ -3697,6 +3698,40 @@ if (openShopping) openShoppingModal();
 window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({ event: 'leader_deck_load_success', leader_id: report.leaderId || '', report_id: report.reportId || '' }); if (typeof gtag === 'function') gtag('event', 'leader_deck_load_success', { leader_id: report.leaderId || '', report_id: report.reportId || '', open_shopping: !!openShopping });
 return true;
+}
+// No.24: card page co-occurrence "add" link (?add_card=ID&add_count=N&from_card=ID).
+// Appends to the current deck (never overwrites), caps at 4 unless the card
+// text allows any number, strips the params, and reports success separately
+// from the click event fired on the card page.
+let addCardParamHandled = false;
+function handleAddCardParam() {
+    if (addCardParamHandled || !masterCatalog.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const addId = params.get('add_card');
+    if (!addId) return;
+    addCardParamHandled = true;
+    const fromCard = params.get('from_card') || '';
+    const requested = Math.min(4, Math.max(1, parseInt(params.get('add_count'), 10) || 1));
+    const url = new URL(window.location.href);
+    ['add_card', 'add_count', 'from_card'].forEach(k => url.searchParams.delete(k));
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    const card = masterCatalog.find(c => c.id === addId);
+    if (!card || card.kind === 'リーダー') return;
+    const maxLimit = (card.text && card.text.includes('何枚でも入れる')) ? 50 : 4;
+    const existing = deckData.find(c => c.id === addId);
+    const before = existing ? existing.count : 0;
+    const after = Math.min(maxLimit, before + requested);
+    if (existing) existing.count = after;
+    else deckData.push({ ...card, count: after });
+    switchTab('deck');
+    renderDeck();
+    if (typeof executeSearch === 'function') executeSearch();
+    showToast(after > before
+        ? `✅ ${card.name} を${after - before}枚追加しました（合計${after}枚）`
+        : `${card.name} は既に${before}枚入っています`);
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'cooccur_add_success', from_card_id: fromCard, to_card_id: addId, add_count: after - before });
+    if (typeof gtag === 'function') gtag('event', 'cooccur_add_success', { from_card_id: fromCard, to_card_id: addId, add_count: after - before });
 }
 let metaReportParamHandled = false;
 let metaReportParamTimer = null;
