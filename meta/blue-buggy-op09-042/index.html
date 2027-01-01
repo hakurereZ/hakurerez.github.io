@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,t
 details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;background:#fcfcfc}summary{cursor:pointer;font-weight:700}
 .deck-list{columns:2;column-gap:28px;margin:10px 0;padding-left:20px;font-size:14px}.deck-list li{break-inside:avoid;margin:3px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:5px 10px;text-decoration:none;font-size:13px}
-.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
+.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link .badge{font-size:15px;padding:3px 12px}
 .diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
 .cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
@@ -48,8 +48,11 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .co-name{font-weight:700}.co-meta{color:#666;font-size:12px}
 .co-bar{height:6px;background:#e8edf3;border-radius:3px;margin-top:5px;overflow:hidden}.co-bar i{display:block;height:100%;background:#2e7d32;border-radius:3px}
 .co-add{display:inline-block;background:#2e7d32;color:#fff!important;text-decoration:none;border-radius:6px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.core-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#388e3c);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(56,142,60,.3)}.core-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.core-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.core-cta .desc{font-size:14px;color:#e8f5e9}.core-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
+.mapbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:12px 0 6px;font-size:12px;font-weight:700;color:#fff}.mapbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
+.core-rate{text-align:right;white-space:nowrap}.core-rate b{font-size:16px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
-@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
+@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}.mapbar{font-size:11px}}
 </style>
 </head>
 <body>
@@ -80,6 +83,12 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <section class="card"><h2>定番カード上位10</h2>
 <p class="muted">カードリストを登録済みの優勝レシピ13件から集計しています（出典先で確認できるレシピ掲載は13件）。</p>
 <table><thead><tr><th>#</th><th>カード</th><th>採用</th><th>枚数</th></tr></thead><tbody><tr><td>1</td><td><a href="/meta/cards/eb05-021/">アルビダ</a><br><span class="muted">EB05-021</span></td><td>13/13デッキ</td><td>平均4.0枚</td></tr><tr><td>2</td><td><a href="/meta/cards/op09-056/">Mr.3(ギャルディーノ)</a><br><span class="muted">OP09-056</span></td><td>13/13デッキ</td><td>平均4.0枚</td></tr><tr><td>3</td><td><a href="/meta/cards/op09-057/">クロスギルド</a><br><span class="muted">OP09-057</span></td><td>13/13デッキ</td><td>平均4.0枚</td></tr><tr><td>4</td><td><a href="/meta/cards/st25-003/">クロコダイル＆ミホーク</a><br><span class="muted">ST25-003</span></td><td>13/13デッキ</td><td>平均4.0枚</td></tr><tr><td>5</td><td><a href="/meta/cards/op16-056/">Mr.3(ギャルディーノ)</a><br><span class="muted">OP16-056</span></td><td>13/13デッキ</td><td>平均3.9枚</td></tr><tr><td>6</td><td><a href="/meta/cards/st25-002/">カバジ</a><br><span class="muted">ST25-002</span></td><td>13/13デッキ</td><td>平均3.9枚</td></tr><tr><td>7</td><td><a href="/meta/cards/op09-048/">ジュラキュール・ミホーク</a><br><span class="muted">OP09-048</span></td><td>13/13デッキ</td><td>平均3.8枚</td></tr><tr><td>8</td><td><a href="/meta/cards/op09-051/">バギー</a><br><span class="muted">OP09-051</span></td><td>13/13デッキ</td><td>平均3.6枚</td></tr><tr><td>9</td><td><a href="/meta/cards/st25-005/">モージ</a><br><span class="muted">ST25-005</span></td><td>12/13デッキ</td><td>平均3.8枚</td></tr><tr><td>10</td><td><a href="/meta/cards/st25-001/">アルビダ</a><br><span class="muted">ST25-001</span></td><td>9/13デッキ</td><td>平均3.7枚</td></tr></tbody></table></section>
+<a class="core-cta" href="/meta/blue-buggy-op09-042/core/" data-core="map" data-leader-id="OP09-042" data-source="leader_page" data-base-decks="13">
+<div class="kicker">NEW｜定番枠・自由枠</div>
+<div class="title">青バギー 定番枠・自由枠マップ</div>
+<div class="desc">直近56日の優勝レシピ13件から、3枚以上でほぼ全件に入る定番枠6種と、構築で分かれる自由枠を分けました。</div>
+<span class="btn">マップを見る →</span>
+</a>
 <section class="card"><h2>最新の優勝レシピ</h2>
 <article class="report">
 <div><strong>2026/12/26</strong> <span class="muted">フラッグシップバトル（カードショップMana） / 参加人数不明</span></div>
@@ -176,6 +185,15 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <footer>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
 <script>
 document.addEventListener('click',function(e){
+  var core=e.target.closest('[data-core]');
+  if(core){
+    window.dataLayer=window.dataLayer||[];
+    var cev=core.dataset.core==='add'?'core_add_click':(core.dataset.core==='card'?'core_card_click':'core_map_click');
+    var cparams={leader_id:core.dataset.leaderId||'',card_id:core.dataset.cardId||'',band:core.dataset.band||'',source:core.dataset.source||'',base_decks:Number(core.dataset.baseDecks||0),add_count:Number(core.dataset.addCount||0)};
+    window.dataLayer.push(Object.assign({event:cev},cparams));
+    if(typeof gtag==='function') gtag('event',cev,cparams);
+    return;
+  }
   var co=e.target.closest('[data-cooccur]');
   if(co){
     window.dataLayer=window.dataLayer||[];

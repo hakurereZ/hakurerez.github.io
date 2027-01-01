@@ -136,6 +136,15 @@ const DIAGNOSIS_CTA = `<a class="diagnosis-cta" href="/diagnosis/?utm_source=met
 </a>`;
 const CTA_SCRIPT = `<script>
 document.addEventListener('click',function(e){
+  var core=e.target.closest('[data-core]');
+  if(core){
+    window.dataLayer=window.dataLayer||[];
+    var cev=core.dataset.core==='add'?'core_add_click':(core.dataset.core==='card'?'core_card_click':'core_map_click');
+    var cparams={leader_id:core.dataset.leaderId||'',card_id:core.dataset.cardId||'',band:core.dataset.band||'',source:core.dataset.source||'',base_decks:Number(core.dataset.baseDecks||0),add_count:Number(core.dataset.addCount||0)};
+    window.dataLayer.push(Object.assign({event:cev},cparams));
+    if(typeof gtag==='function') gtag('event',cev,cparams);
+    return;
+  }
   var co=e.target.closest('[data-cooccur]');
   if(co){
     window.dataLayer=window.dataLayer||[];
@@ -168,7 +177,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,t
 details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;background:#fcfcfc}summary{cursor:pointer;font-weight:700}
 .deck-list{columns:2;column-gap:28px;margin:10px 0;padding-left:20px;font-size:14px}.deck-list li{break-inside:avoid;margin:3px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:5px 10px;text-decoration:none;font-size:13px}
-.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
+.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link .badge{font-size:15px;padding:3px 12px}
 .diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
 .cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
@@ -179,8 +188,11 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .co-name{font-weight:700}.co-meta{color:#666;font-size:12px}
 .co-bar{height:6px;background:#e8edf3;border-radius:3px;margin-top:5px;overflow:hidden}.co-bar i{display:block;height:100%;background:#2e7d32;border-radius:3px}
 .co-add{display:inline-block;background:#2e7d32;color:#fff!important;text-decoration:none;border-radius:6px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.core-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#388e3c);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(56,142,60,.3)}.core-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.core-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.core-cta .desc{font-size:14px;color:#e8f5e9}.core-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
+.mapbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:12px 0 6px;font-size:12px;font-weight:700;color:#fff}.mapbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
+.core-rate{text-align:right;white-space:nowrap}.core-rate b{font-size:16px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
-@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
+@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}.mapbar{font-size:11px}}
 `;
 
 function shell({title,description,canonical,noindex=false,ogImage,body}) {
@@ -268,6 +280,67 @@ const CARDS_CTA = `<a class="cards-cta" href="/meta/cards/?utm_source=meta&utm_m
 <div class="desc">優勝レシピによく入っているカードを、採用デッキ数の多い順に確認できます。</div>
 <span class="btn">ランキングを見る →</span>
 </a>`;
+
+// ---- No.27: リーダー別 定番枠・自由枠マップ ----
+// 定番枠 = 3枚以上入っているデッキが95%以上 (goda 2027-01-01)。
+// 準定番 = 定番以外で採用率50%以上。自由枠 = 採用率50%未満
+// (2デッキ以上を本表示、1デッキのみ折りたたみ)。
+// 集計は直近56日、登録済み優勝レシピ5件以上のリーダーのみ掲載。
+// 全期間登録5件以上のリーダーは、直近56日が5件未満でも集計休止
+// ページ (noindex) を残してURLを消さない。
+const CORE_WINDOW_DAYS = 56;
+const CORE_MIN_DECKS = 5;
+function coreStats(leader, anchor, cards) {
+  const from = dateAdd(anchor, -(CORE_WINDOW_DAYS - 1));
+  const registeredAll = leader.reports.filter(r => r.deck.length);
+  const registered = registeredAll.filter(r => r.date >= from && r.date <= anchor);
+  const n = registered.length;
+  const stats = new Map();
+  for (const r of registered) {
+    for (const d of r.deck) {
+      const st = stats.get(d.id) || {id:d.id, decks:0, copies:0, hist:new Map()};
+      st.decks++; st.copies += d.count;
+      st.hist.set(d.count, (st.hist.get(d.count) || 0) + 1);
+      stats.set(d.id, st);
+    }
+  }
+  const arr = [...stats.values()].map(st => {
+    const c = cards.get(st.id) || {};
+    const mode = [...st.hist.entries()].sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0][0];
+    const ge3 = [...st.hist.entries()].filter(([k])=>k>=3).reduce((a,[,v])=>a+v,0);
+    return {...st, name:c.name||st.id, color:c.color||'-', cost:c.cost||'-',
+      rate:n?st.decks/n:0, ge3, ge3Rate:n?ge3/n:0, mode,
+      histLabel:[...st.hist.entries()].sort((a,b)=>b[0]-a[0]).map(([k,v])=>`${k}枚×${v}`).join(' / ')};
+  }).sort((a,b)=>b.rate-a.rate||b.copies-a.copies||a.id.localeCompare(b.id));
+  return {from, n, registeredAll:registeredAll.length,
+    core:arr.filter(x=>x.ge3Rate>=0.95),
+    semi:arr.filter(x=>x.ge3Rate<0.95&&x.rate>=0.5),
+    flex:arr.filter(x=>x.rate<0.5&&x.decks>=2),
+    rare:arr.filter(x=>x.rate<0.5&&x.decks<2)};
+}
+function coreCtaHtml(leader, core, source) {
+  if (!core || core.n < CORE_MIN_DECKS) return '';
+  return `<a class="core-cta" href="/meta/${leader.slug}/core/" data-core="map" data-leader-id="${esc(leader.leaderId)}" data-source="${esc(source)}" data-base-decks="${core.n}">
+<div class="kicker">NEW｜定番枠・自由枠</div>
+<div class="title">${esc(leader.name)} 定番枠・自由枠マップ</div>
+<div class="desc">直近${CORE_WINDOW_DAYS}日の優勝レシピ${core.n}件から、3枚以上でほぼ全件に入る定番枠${core.core.length}種と、構築で分かれる自由枠を分けました。</div>
+<span class="btn">マップを見る →</span>
+</a>`;
+}
+function coreRowHtml(x, leader, core, band, color, cardPageIds) {
+  const img = `https://wsrv.nl/?url=${encodeURIComponent(`https://www.onepiece-cardgame.com/images/cardlist/card/${x.id}.png`)}&w=120&output=webp&q=80`;
+  const nameHtml = cardPageIds.has(x.id)
+    ? `<a href="/meta/cards/${x.id.toLowerCase()}/" data-core="card" data-leader-id="${esc(leader.leaderId)}" data-card-id="${esc(x.id)}" data-band="${band}" data-base-decks="${core.n}">${esc(x.name)}</a>`
+    : esc(x.name);
+  const addCount = Math.min(4, x.mode);
+  return `<div class="co-row"><img class="co-img" src="${esc(img)}" alt="${esc(x.name)}（${esc(x.id)}）" width="120" height="168" loading="lazy" referrerpolicy="no-referrer"><div><div class="co-name">${nameHtml}</div><div class="co-meta">${esc(x.id)} / ${esc(x.color)} / コスト${esc(x.cost)}・最頻${x.mode}枚（${esc(x.histLabel)}）</div><div class="co-bar"><i style="width:${pct(x.decks,core.n)}%;background:${color}"></i></div></div><div class="core-rate"><strong>${x.decks}/${core.n}デッキ</strong><div class="co-meta">採用率${Math.round(x.rate*100)}%</div><a class="co-add" href="/?add_card=${encodeURIComponent(x.id)}&amp;add_count=${addCount}&amp;from_leader=${encodeURIComponent(leader.leaderId)}" data-core="add" data-leader-id="${esc(leader.leaderId)}" data-card-id="${esc(x.id)}" data-band="${band}" data-base-decks="${core.n}" data-add-count="${addCount}">${addCount}枚追加</a></div></div>`;
+}
+function coreBandHtml(title, note, list, leader, core, band, color, cardPageIds) {
+  if (!list.length) return `<section class="card"><h2>${title}</h2><p class="muted">${note}</p><p>この帯に入るカードはありませんでした。</p></section>`;
+  const modeSum = list.reduce((a,x)=>a+x.mode,0);
+  return `<section class="card"><h2>${title}（${list.length}種・最頻枚数の合計${modeSum}枚）</h2><p class="muted">${note}</p>
+${list.map(x=>coreRowHtml(x,leader,core,band,color,cardPageIds)).join('')}</section>`;
+}
 
 function cardStats(reports, cards, anchor) {
   const from28 = dateAdd(anchor, -27);
@@ -482,10 +555,13 @@ async function main() {
   }).sort((a,b)=>b.reports.length-a.reports.length||b.recipeCount-a.recipeCount||a.name.localeCompare(b.name,'ja'));
 
   const cardData=cardStats(reports,cards,anchor);
+  for (const leader of leaders) leader.core=coreStats(leader,anchor,cards);
+  const coreLeaders=leaders.filter(l=>l.core.registeredAll>=CORE_MIN_DECKS);
+  const coreActive=coreLeaders.filter(l=>l.core.n>=CORE_MIN_DECKS);
   const cardPageIds=new Set(cardData.generated.map(s=>s.id));
   const leaderSlugById=new Map(leaders.map(l=>[l.leaderId,l.slug]));
   const files=new Map();
-  const indexCards=leaders.map(l=>`<a class="leader-link" href="/meta/${l.slug}/">${leaderBadge(l,cards)}<br><b>${esc(l.name)}</b><br><span class="muted">優勝報告 ${l.reports.length}件 / レシピ ${l.recipeCount}件<br>最新 ${fmtDate(l.latest)}</span></a>`).join('\n');
+  const indexCards=leaders.map(l=>`<a class="leader-link" href="/meta/${l.slug}/">${leaderBadge(l,cards)}<br><span class="muted">優勝報告 ${l.reports.length}件 / レシピ ${l.recipeCount}件<br>最新 ${fmtDate(l.latest)}</span></a>`).join('\n');
   files.set('meta/index.html',shell({
     title:'リーダー別 フラシ優勝レシピ・優勝報告 | OPCGvault',
     description:`ワンピースカードのフラッグシップバトル優勝報告をリーダー別に集計。${fmtDate(reports[0].date)}〜${fmtDate(anchor)}の優勝報告${reports.length}件から、優勝レシピと定番カードを確認できます。`,
@@ -496,6 +572,12 @@ async function main() {
 <p><a href="/?tab=meta">OPCGvaultの環境タブで全体のランキングを見る</a></p></section>
 ${DIAGNOSIS_CTA}
 ${CARDS_CTA}
+${coreActive.length ? `<a class="core-cta" href="/meta/core/" data-core="map" data-source="meta_index" data-base-decks="0">
+<div class="kicker">NEW｜定番枠・自由枠</div>
+<div class="title">リーダー別 定番枠・自由枠マップ</div>
+<div class="desc">優勝レシピの採用率から、まずそろえる定番枠と、環境や好みで選ぶ自由枠をリーダーごとに分けました。</div>
+<span class="btn">マップを見る →</span>
+</a>` : ''}
 ${NINJA_AD}
 <section class="card"><h2>リーダー一覧</h2><div class="leader-grid">${indexCards}</div></section>
 ${MERCARI_AD}`
@@ -533,6 +615,7 @@ ${NINJA_AD}
 <section class="card"><h2>定番カード上位10</h2>
 <p class="muted">カードリストを登録済みの優勝レシピ${leader.loadableRecipeCount}件から集計しています（出典先で確認できるレシピ掲載は${leader.recipeCount}件）。</p>
 <table><thead><tr><th>#</th><th>カード</th><th>採用</th><th>枚数</th></tr></thead><tbody>${commonRows}</tbody></table></section>
+${coreCtaHtml(leader,leader.core,'leader_page')}
 <section class="card"><h2>最新の優勝レシピ</h2>
 ${latestRecipes.length ? latestRecipes.map(r=>reportHtml(r,leader)).join('') : '<p>レシピ掲載はまだありません。優勝報告の集計には含まれています。</p>'}
 ${latestRecipes.filter(r=>r.deck.length).slice(0,3).map(r=>deckDetails(r,cards,cardPageIds)).join('')}
@@ -544,6 +627,72 @@ ${MERCARI_AD}
     files.set(`meta/${leader.slug}/index.html`,shell({title,description,canonical,noindex:!leader.indexable,ogImage:image,body}));
   }
 
+
+  // No.27 core/flex pages: /meta/core/ index + /meta/<slug>/core/ per leader.
+  {
+    const coreFrom = dateAdd(anchor, -(CORE_WINDOW_DAYS - 1));
+    const indexCardsCore = coreActive.map(l=>`<a class="leader-link" href="/meta/${l.slug}/core/" data-core="map" data-leader-id="${esc(l.leaderId)}" data-source="core_index" data-base-decks="${l.core.n}">${leaderBadge(l,cards)}<br><span class="muted">登録済み優勝レシピ ${l.core.n}件<br>定番枠 ${l.core.core.length}種・最頻合計${l.core.core.reduce((a,x)=>a+x.mode,0)}枚</span></a>`).join('\n');
+    files.set('meta/core/index.html',shell({
+      title:'リーダー別 定番枠・自由枠マップ｜優勝レシピ採用率 | OPCGvault',
+      description:`優勝レシピの採用率からリーダーごとの定番枠・準定番・自由枠を集計。直近${CORE_WINDOW_DAYS}日（${fmtDate(coreFrom)}〜${fmtDate(anchor)}）、カードリスト登録済み優勝レシピ${CORE_MIN_DECKS}件以上のリーダーのみ掲載。`,
+      canonical:`${args.baseUrl}/meta/core/`,ogImage:`${args.baseUrl}/icon.png`,
+      body:`<section class="card"><h1>リーダー別 定番枠・自由枠マップ</h1>
+<p class="lead">優勝レシピの採用率から、リーダーごとの「定番枠」と「自由枠」を分けました。デッキを組むとき、まずそろえる枠と、環境や好みで選ぶ枠が分かります。</p>
+<p class="muted">直近${CORE_WINDOW_DAYS}日（${fmtDate(coreFrom)}〜${fmtDate(anchor)}）のカードリスト登録済み優勝レシピが${CORE_MIN_DECKS}件以上のリーダーのみ掲載。3枚以上入っているデッキが95%以上のカードを定番枠、それ以外で採用率50%以上を準定番、50%未満を自由枠としています。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
+<p><a href="/meta/">リーダー別 優勝報告を見る</a> / <a href="/?tab=meta">環境タブで全体のランキングを見る</a></p></section>
+${DIAGNOSIS_CTA}
+${NINJA_AD}
+<section class="card"><h2>リーダー一覧</h2><div class="leader-grid">${indexCardsCore}</div>
+<p class="muted">登録済み優勝レシピが${CORE_MIN_DECKS}件未満のリーダーは、採用率の振れが大きいため掲載していません。</p></section>
+${MERCARI_AD}`
+    }));
+    for (const leader of coreLeaders) {
+      const core = leader.core;
+      const officialImage=`https://www.onepiece-cardgame.com/images/cardlist/card/${leader.leaderId}.png`;
+      const image=`https://wsrv.nl/?url=${encodeURIComponent(officialImage)}&w=360&output=webp&q=80`;
+      let body;
+      if (core.n < CORE_MIN_DECKS) {
+        body=`<article><section class="card"><h1>${esc(leader.name)} 定番枠・自由枠マップ</h1>
+<p>直近${CORE_WINDOW_DAYS}日（${fmtDate(core.from)}〜${fmtDate(anchor)}）のカードリスト登録済み優勝レシピが${core.n}件のため、集計を休止しています。${CORE_MIN_DECKS}件以上になったら再開します。</p>
+<p class="muted">最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
+<p><a href="/meta/${leader.slug}/">${esc(leader.name)}の優勝レシピを見る</a> / <a href="/meta/core/">他のリーダーの定番枠・自由枠を見る</a></p></section>
+${NINJA_AD}
+${MERCARI_AD}</article>`;
+      } else {
+        const coreMode=core.core.reduce((a,x)=>a+x.mode,0);
+        const freeSlots=Math.max(0,50-coreMode);
+        body=`<article>
+<section class="card"><div class="hero">
+<img class="leader-img" src="${esc(image)}" alt="${esc(leader.name)}（${esc(leader.leaderId)}）のリーダーカード" width="360" height="503" loading="eager" referrerpolicy="no-referrer">
+<div>${leaderBadge(leader,cards)}<h1>${esc(leader.name)} 定番枠・自由枠マップ</h1>
+<p class="lead">優勝レシピでほぼ全件に入っているカード（定番枠）と、構築で分かれるカード（自由枠）を、採用率で分けました。</p>
+</div></div>
+<div class="stats">
+<div class="stat"><b>${core.n}件</b><span>登録済みレシピ</span></div>
+<div class="stat"><b>${coreMode}枚</b><span>定番枠（最頻枚数）</span></div>
+<div class="stat"><b>約${freeSlots}枚</b><span>残りの枠</span></div>
+</div>
+<div class="mapbar"><div style="flex:${coreMode};background:#2e7d32">定番 ${coreMode}枚</div><div style="flex:${freeSlots};background:#90a4ae">残り約${freeSlots}枚</div></div>
+<p class="muted">直近${CORE_WINDOW_DAYS}日（${fmtDate(core.from)}〜${fmtDate(anchor)}）のカードリスト登録済み優勝レシピ${core.n}件から集計。優勝報告は全期間${leader.reports.length}件で、レシピ写真のみ・レシピなしの報告は含みません。採用率は登録済み優勝レシピでの採用割合です。最終更新：${fmtDate(lastUpdated)} / 毎週月曜更新</p>
+<p><a href="/meta/${leader.slug}/">${esc(leader.name)}の優勝レシピを見る</a> / <a href="/meta/core/">他のリーダーを見る</a></p>
+</section>
+${NINJA_AD}
+${coreBandHtml('定番枠','3枚以上入っている優勝レシピが95%以上。まずこの枠をそろえると、優勝レシピの骨格になります。',core.core,leader,core,'core','#2e7d32',cardPageIds)}
+${coreBandHtml('準定番','定番枠以外で採用率50%以上。よく入りますが、枚数や採用自体が構築によって分かれます。',core.semi,leader,core,'semi','#f9a825',cardPageIds)}
+${coreBandHtml('自由枠','採用率50%未満で、2デッキ以上に採用されたカード。環境や好みに合わせて選ぶ枠です。',core.flex,leader,core,'flex','#607d8b',cardPageIds)}
+${core.rare.length?`<section class="card"><details><summary>1デッキだけに採用されたカード（${core.rare.length}種）</summary>
+<p class="muted">採用率の母数が小さいため、参考として折りたたんでいます。</p>
+${core.rare.map(x=>coreRowHtml(x,leader,core,'rare','#b0bec5',cardPageIds)).join('')}</details></section>`:''}
+${DIAGNOSIS_CTA}
+${MERCARI_AD}
+</article>`;
+      }
+      files.set(`meta/${leader.slug}/core/index.html`,shell({
+        title:`${leader.name} 定番枠・自由枠マップ｜優勝レシピ採用率 | OPCGvault`,
+        description:`${leader.name}（${leader.leaderId}）の優勝レシピ${core.n}件から、3枚以上で95%以上のデッキに入る定番枠、それ以外で採用率50%以上の準定番、50%未満の自由枠を集計。直近${CORE_WINDOW_DAYS}日（${fmtDate(core.from)}〜${fmtDate(anchor)}）。`,
+        canonical:`${args.baseUrl}/meta/${leader.slug}/core/`,noindex:core.n<CORE_MIN_DECKS,ogImage:image,body}));
+    }
+  }
 
   // Card adoption pages: /meta/cards/ ranking + /meta/cards/<id>/ per card.
   const rankRows=cardData.generated.map((s,i)=>{
@@ -682,7 +831,7 @@ ${MERCARI_AD}
     }
   }
 
-  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/tier/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,`${args.baseUrl}/meta/cards/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`),...cardData.generated.filter(s=>s.indexable).map(s=>`${args.baseUrl}/meta/cards/${s.id.toLowerCase()}/`)];
+  const sitemapUrls=[`${args.baseUrl}/diagnosis/`,`${args.baseUrl}/tier/`,`${args.baseUrl}/meta/`,`${args.baseUrl}/meta/japan-vs-global/`,`${args.baseUrl}/meta/cards/`,`${args.baseUrl}/meta/core/`,...leaders.filter(l=>l.indexable).map(l=>`${args.baseUrl}/meta/${l.slug}/`),...coreActive.map(l=>`${args.baseUrl}/meta/${l.slug}/core/`),...cardData.generated.filter(s=>s.indexable).map(s=>`${args.baseUrl}/meta/cards/${s.id.toLowerCase()}/`)];
   files.set('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.map(u=>`  <url><loc>${esc(u)}</loc><lastmod>${lastUpdated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   files.set('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${args.baseUrl}/sitemap.xml\n`);
 
@@ -736,6 +885,6 @@ ${MERCARI_AD}
     await rm(tmp,{recursive:true,force:true});
     throw e;
   }
-  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,japanVsGlobal:jvgSummary,out},null,2));
+  console.log(JSON.stringify({reports:reports.length,leaders:leaders.length,indexable:leaders.filter(l=>l.indexable).length,noindex:leaders.filter(l=>!l.indexable).length,cards:cardData.generated.length,cardIndexable:cardData.generated.filter(s=>s.indexable).length,cardNoindex:cardData.generated.filter(s=>!s.indexable).length,recipes:reports.filter(r=>r.deck.length||r.recipeSourceUrl).length,loadableRecipes:reports.filter(r=>r.deck.length).length,period:[reports[0].date,anchor],lastUpdated,japanVsGlobal:jvgSummary,core:{windowDays:CORE_WINDOW_DAYS,from:dateAdd(anchor,-(CORE_WINDOW_DAYS-1)),leaders:coreLeaders.map(l=>({name:l.name,leaderId:l.leaderId,n:l.core.n,registeredAll:l.core.registeredAll,core:l.core.core.length,semi:l.core.semi.length,flex:l.core.flex.length,rare:l.core.rare.length}))},out},null,2));
 }
 main().catch(e=>{ console.error(e.stack||e.message); process.exit(1); });

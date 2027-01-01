@@ -515,32 +515,24 @@ window.__adSlot = function(admaxUrl, a8Html) {
         <a href="?lang=en" style="color:#fff;text-decoration:none;display:block;">🌐 View in English<br><span style="font-size:13px;font-weight:normal;">Japan Flagship Metagame</span></a>
     </div>
             <h2 style="margin-top:0;">フラシ優勝報告ランキング</h2>
-            <a id="leader-pages-banner" href="/meta/" style="display:block;margin:12px 0 16px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#0d2b52,#1565c0);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(21,101,192,.35);">
-                <div id="leader-pages-banner-kicker" style="font-size:12px;font-weight:bold;letter-spacing:.08em;color:#ffd54f;">NEW｜リーダー別ページ</div>
-                <div id="leader-pages-banner-title" style="font-size:17px;font-weight:bold;margin:4px 0 6px;">気になるリーダーの優勝レシピをチェック</div>
-                <div id="leader-pages-banner-desc" style="font-size:13px;line-height:1.6;color:#e3f2fd;">定番カード・最新の優勝レシピ・デッキ読込まで、リーダーごとにまとめました。</div>
-                <div id="leader-pages-banner-btn" style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#1565c0;font-weight:bold;font-size:14px;">全リーダーを見る →</div>
+            <div id="env-link-hub" style="margin:12px 0 16px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+            <a id="leader-pages-banner" href="/meta/" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#0d47a1,#1976d2);">👑</span>
+                <span><span id="leader-pages-banner-title" style="font-size:15px;font-weight:bold;">リーダー別 優勝レシピ</span><div id="leader-pages-banner-desc" style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">定番カード・最新の優勝レシピ・デッキ読込</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
-            <a id="japan-vs-global-banner" href="/meta/japan-vs-global/" style="display:block;margin:0 0 16px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#7c2d12,#ea580c);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(234,88,12,.35);">
-                <div style="font-size:12px;font-weight:bold;letter-spacing:.08em;color:#ffedd5;">NEW｜日本 × 海外オンライン</div>
-                <div style="font-size:17px;font-weight:bold;margin:4px 0 6px;">🌍 海外オンライン大会のリーダー比較</div>
-                <div style="font-size:13px;line-height:1.6;color:#fff7ed;">日本の優勝リーダーと、海外オンライン大会で多く使われているリーダーを並べて比べました。</div>
-                <div style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#c2410c;font-weight:bold;font-size:14px;">比較を見る →</div>
+            <a id="core-map-env-link" href="/meta/core/" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'core_map_click',source:'environment'});if(typeof gtag==='function')gtag('event','core_map_click',{source:'environment'});" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;background:#e8f5e9;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#14532d,#388e3c);">🧩</span>
+                <span><span style="font-size:15px;font-weight:bold;">定番枠・自由枠マップ</span><span style="font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;">NEW</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">優勝レシピの採用率から、まずそろえる枠が分かる</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
-            <a id="tier-maker-banner" href="/tier/?utm_source=meta&utm_medium=environment" style="display:flex;gap:14px;align-items:center;margin:0 0 16px;padding:13px 16px;border-radius:12px;background:linear-gradient(135deg,#111827,#312e81);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(49,46,129,.35);">
-                <div style="flex:1;">
-                    <div style="font-size:12px;font-weight:bold;letter-spacing:.08em;color:#fde68a;">NEW｜遊び・シェア用ツール</div>
-                    <div style="font-size:17px;font-weight:bold;margin:4px 0 6px;">リーダーTier表メーカー</div>
-                    <div style="font-size:13px;line-height:1.6;color:#e0e7ff;">直近28日の優勝報告内シェア順から、自分のTier表を作ってPNG保存・Xシェア。</div>
-                    <div style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:999px;background:#fff;color:#312e81;font-weight:bold;font-size:14px;">Tier表を作る →</div>
-                </div>
-                <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(2,34px);gap:5px;flex:0 0 auto;">
-                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#ff8a80;color:#222;font-weight:900;">S</span>
-                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#ffcc80;color:#222;font-weight:900;">A</span>
-                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#fff59d;color:#222;font-weight:900;">B</span>
-                    <span style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:8px;background:#a5d6a7;color:#222;font-weight:900;">C</span>
-                </div>
+            <a id="japan-vs-global-banner" href="/meta/japan-vs-global/" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#7c2d12,#ea580c);">🌍</span>
+                <span><span style="font-size:15px;font-weight:bold;">日本 × 海外リーダー比較</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">海外オンライン大会と並べて比較</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
+            <a id="tier-maker-banner" href="/tier/?utm_source=meta&utm_medium=environment" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;border-bottom:none;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#111827,#312e81);">🏆</span>
+                <span><span style="font-size:15px;font-weight:bold;">リーダーTier表メーカー</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">作ってPNG保存・Xシェア</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
+            </a>
+            </div>
             <div class="meta-note" id="meta-note">
                 フラッグシップバトル優勝報告の集計です（全大会の優勝率ではありません）。<br>
                 対象期間: 2026年11月11日〜12月10日 / 優勝報告: 28件 / 最終更新: 2026年12月10日
@@ -924,6 +916,7 @@ window.__adSlot = function(admaxUrl, a8Html) {
             </div>
         </div>
         <p style="font-size: 13px; font-weight: bold; color: #222; background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 7px 9px; margin: 0 0 8px; line-height: 1.5;" id="search-count-info"></p>
+        <p id="core-map-builder-link" style="display:none;margin:0 0 10px;"></p>
         <div id="search-results"></div>
     </div>
 </div>
@@ -2096,6 +2089,31 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
     // リーダーで採用実績のあるカードを、実績なしより常に上位に置く（他デッキの定番が
     // そのリーダーの実績カードを押しのけないため）。同点は平均採用枚数→採用デッキ数→カード順。
     // データは配信META_REPORTSからその場で計算し、週次収集で自動的に最新になる。
+    // No.27: 構築中リーダーの定番枠・自由枠マップへの小リンク。
+    // 配信META_REPORTSから直近56日(最新報告日基準)・登録済み優勝レシピ
+    // 5件以上をその場で判定し、条件を満たす時だけ表示する。
+    // スラッグは既存META_LEADER_EN対応表を使い、対応表にないリーダーは出さない。
+    function updateCoreMapBuilderLink() {
+        const el = document.getElementById("core-map-builder-link");
+        if (!el) return;
+        const hide = () => { el.style.display = "none"; el.innerHTML = ""; };
+        try {
+        const leader = deckData.find(c => c.kind === "リーダー");
+        if (!leader || typeof META_REPORTS === "undefined" || !META_REPORTS.length) return hide();
+        const en = (typeof META_LEADER_EN !== "undefined") ? META_LEADER_EN[leader.id] : "";
+        if (!en) return hide();
+        const anchor = META_REPORTS.map(r => r.date).filter(Boolean).sort().slice(-1)[0];
+        if (!anchor) return hide();
+        const fromDate = new Date(anchor + "T00:00:00Z");
+        fromDate.setUTCDate(fromDate.getUTCDate() - 55);
+        const from = fromDate.toISOString().slice(0, 10);
+        const n = META_REPORTS.filter(r => r.leaderId === leader.id && r.deck && r.deck.length && r.date >= from && r.date <= anchor).length;
+        if (n < 5) return hide();
+        const slug = en.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + leader.id.toLowerCase();
+        el.innerHTML = `<a href="/meta/${slug}/core/" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'core_map_click',source:'builder',leader_id:'${leader.id}',base_decks:${n}});if(typeof gtag==='function')gtag('event','core_map_click',{source:'builder',leader_id:'${leader.id}',base_decks:${n}});" style="display:block;padding:14px 16px;border-radius:10px;background:linear-gradient(135deg,#14532d,#388e3c);color:#fff;font-weight:bold;font-size:15px;text-align:center;text-decoration:none;box-shadow:0 3px 10px rgba(56,142,60,.35);">${leader.name}の定番枠・自由枠マップを見る（優勝レシピ${n}件）→</a>`;
+        el.style.display = "";
+        } catch (e) { hide(); }
+    }
     let adoptionCache = { key: "", value: null };
     function getAdoptionOrder() {
         const leader = deckData.find(c => c.kind === "リーダー");
@@ -2300,6 +2318,7 @@ if (typeof handleAddCardParam === 'function') handleAddCardParam();
                 : `（優勝レシピ採用順・登録済み優勝レシピ${adoption.total}件${adoption.from ? "、" + adoption.from + "〜" + adoption.to : ""}）`)
             : "";
         document.getElementById("search-count-info").innerText = `該当: ${matchCount} 件` + tagInfo + adoptionInfo;
+        updateCoreMapBuilderLink();
         schedulePreviewPreloads(resultsDiv);
     }
 
@@ -3635,12 +3654,11 @@ async function shareDeckImageToX() {
         const ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.content = 'Reported Flagship Battle wins and winning deck recipes from Japan, updated every Monday.';
         const jvgBanner = document.getElementById('japan-vs-global-banner'); if (jvgBanner) jvgBanner.style.display = 'none';
         const tierBanner = document.getElementById('tier-maker-banner'); if (tierBanner) tierBanner.style.display = 'none';
+        const coreMapEnvLink = document.getElementById('core-map-env-link'); if (coreMapEnvLink) coreMapEnvLink.style.display = 'none';
         const lpBanner = document.getElementById('leader-pages-banner');
         if (lpBanner) {
-            document.getElementById('leader-pages-banner-kicker').textContent = 'NEW | Leader pages';
-            document.getElementById('leader-pages-banner-title').textContent = 'Check winning recipes by leader';
-            document.getElementById('leader-pages-banner-desc').textContent = 'Common cards, latest winning recipes and deck loading for each leader (pages in Japanese).';
-            document.getElementById('leader-pages-banner-btn').textContent = 'View all leaders →';
+            document.getElementById('leader-pages-banner-title').textContent = 'Winning recipes by leader';
+            document.getElementById('leader-pages-banner-desc').textContent = 'Common cards, latest winning recipes and deck loading (pages in Japanese).';
         }
         const h2 = metaView.querySelector('h2'); if (h2) h2.textContent = 'Japan Flagship Winning Reports';
         const periods = metaView.querySelectorAll('.meta-period-btn');
@@ -3676,6 +3694,7 @@ deck: Array.isArray(row.deck)? row.deck.map(d => Array.isArray(d)? {id: String(d
             META_REPORTS = normalized;
             selectedMetaLeader = '';
             renderMetaDashboard();
+            if (typeof updateCoreMapBuilderLink === 'function') updateCoreMapBuilderLink();
         }
     }
     function metaDateOffset(dateString, days) {
@@ -3798,6 +3817,8 @@ window.dataLayer.push({ event: 'leader_deck_load_success', leader_id: report.lea
 return true;
 }
 // No.24: card page co-occurrence "add" link (?add_card=ID&add_count=N&from_card=ID).
+// No.27: core/flex map "add" link (?add_card=ID&add_count=N&from_leader=ID)
+// uses the same receiver and reports core_add_success instead.
 // Appends to the current deck (never overwrites), caps at 4 unless the card
 // text allows any number, strips the params, and reports success separately
 // from the click event fired on the card page.
@@ -3809,9 +3830,10 @@ function handleAddCardParam() {
     if (!addId) return;
     addCardParamHandled = true;
     const fromCard = params.get('from_card') || '';
+    const fromLeader = params.get('from_leader') || '';
     const requested = Math.min(4, Math.max(1, parseInt(params.get('add_count'), 10) || 1));
     const url = new URL(window.location.href);
-    ['add_card', 'add_count', 'from_card'].forEach(k => url.searchParams.delete(k));
+    ['add_card', 'add_count', 'from_card', 'from_leader'].forEach(k => url.searchParams.delete(k));
     history.replaceState(null, '', url.pathname + url.search + url.hash);
     const card = masterCatalog.find(c => c.id === addId);
     if (!card || card.kind === 'リーダー') return;
@@ -3828,8 +3850,13 @@ function handleAddCardParam() {
         ? `✅ ${card.name} を${after - before}枚追加しました（合計${after}枚）`
         : `${card.name} は既に${before}枚入っています`);
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: 'cooccur_add_success', from_card_id: fromCard, to_card_id: addId, add_count: after - before });
-    if (typeof gtag === 'function') gtag('event', 'cooccur_add_success', { from_card_id: fromCard, to_card_id: addId, add_count: after - before });
+    if (fromLeader) {
+        window.dataLayer.push({ event: 'core_add_success', leader_id: fromLeader, card_id: addId, add_count: after - before });
+        if (typeof gtag === 'function') gtag('event', 'core_add_success', { leader_id: fromLeader, card_id: addId, add_count: after - before });
+    } else {
+        window.dataLayer.push({ event: 'cooccur_add_success', from_card_id: fromCard, to_card_id: addId, add_count: after - before });
+        if (typeof gtag === 'function') gtag('event', 'cooccur_add_success', { from_card_id: fromCard, to_card_id: addId, add_count: after - before });
+    }
 }
 let metaReportParamHandled = false;
 let metaReportParamTimer = null;

@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}th,t
 details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;background:#fcfcfc}summary{cursor:pointer;font-weight:700}
 .deck-list{columns:2;column-gap:28px;margin:10px 0;padding-left:20px;font-size:14px}.deck-list li{break-inside:avoid;margin:3px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #ccc;background:#fff;border-radius:999px;padding:5px 10px;text-decoration:none;font-size:13px}
-.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link b{font-size:17px}
+.leader-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.leader-link{display:block;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;text-decoration:none;color:#222}.leader-link .badge{font-size:15px;padding:3px 12px}
 .diagnosis-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(46,125,50,.3)}.diagnosis-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.diagnosis-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.diagnosis-cta .desc{font-size:14px;color:#e8f5e9}.diagnosis-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .ads{text-align:center;margin:20px 0;overflow-x:auto}.ad-placeholder{display:flex;align-items:center;justify-content:center;width:min(728px,100%);min-height:90px;margin:0 auto;padding:18px;border:1px dashed #bbb;border-radius:6px;color:#888;background:#fafafa}.ad-label,.ad-note{font-size:10px;color:#999}.mercari{margin-top:14px}.mercari a{display:inline-block;background:#ff0211;color:#fff;text-decoration:none;border-radius:4px;font-weight:700;padding:9px 22px}
 .cards-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#283593);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(26,35,126,.3)}.cards-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c5cae9}.cards-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.cards-cta .desc{font-size:14px;color:#e8eaf6}.cards-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#1a237e!important;border-radius:999px;padding:9px 20px;font-weight:800}
@@ -48,8 +48,11 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .co-name{font-weight:700}.co-meta{color:#666;font-size:12px}
 .co-bar{height:6px;background:#e8edf3;border-radius:3px;margin-top:5px;overflow:hidden}.co-bar i{display:block;height:100%;background:#2e7d32;border-radius:3px}
 .co-add{display:inline-block;background:#2e7d32;color:#fff!important;text-decoration:none;border-radius:6px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.core-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#388e3c);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(56,142,60,.3)}.core-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.core-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.core-cta .desc{font-size:14px;color:#e8f5e9}.core-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
+.mapbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:12px 0 6px;font-size:12px;font-weight:700;color:#fff}.mapbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
+.core-rate{text-align:right;white-space:nowrap}.core-rate b{font-size:16px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
-@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}}
+@media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}.mapbar{font-size:11px}}
 </style>
 </head>
 <body>
@@ -71,46 +74,61 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <div class="desc">優勝レシピによく入っているカードを、採用デッキ数の多い順に確認できます。</div>
 <span class="btn">ランキングを見る →</span>
 </a>
+<a class="core-cta" href="/meta/core/" data-core="map" data-source="meta_index" data-base-decks="0">
+<div class="kicker">NEW｜定番枠・自由枠</div>
+<div class="title">リーダー別 定番枠・自由枠マップ</div>
+<div class="desc">優勝レシピの採用率から、まずそろえる定番枠と、環境や好みで選ぶ自由枠をリーダーごとに分けました。</div>
+<span class="btn">マップを見る →</span>
+</a>
 <section class="ads" aria-label="広告">
 <div class="ad-label">スポンサーリンク</div>
 <!-- admax -->
 <script src="https://adm.shinobi.jp/s/913927e4e63655592b1e1e3119a0700d"></script>
 <!-- admax -->
 </section>
-<section class="card"><h2>リーダー一覧</h2><div class="leader-grid"><a class="leader-link" href="/meta/blue-buggy-op09-042/"><span class="badge" style="background:#2471a3">青バギー</span><br><b>青バギー</b><br><span class="muted">優勝報告 56件 / レシピ 13件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/blue-rocks-op17-039/"><span class="badge" style="background:#2471a3">青ロックス</span><br><b>青ロックス</b><br><span class="muted">優勝報告 45件 / レシピ 12件<br>最新 2026/12/26</span></a>
-<a class="leader-link" href="/meta/green-purple-franky-op18-021/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#6c3483 50% 100%)">緑紫フランキー</span><br><b>緑紫フランキー</b><br><span class="muted">優勝報告 34件 / レシピ 6件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/purple-black-gunko-op18-060/"><span class="badge" style="background:linear-gradient(90deg,#6c3483 0 50%,#2c3e50 50% 100%)">紫黒軍子宮</span><br><b>紫黒軍子宮</b><br><span class="muted">優勝報告 20件 / レシピ 7件<br>最新 2026/12/26</span></a>
-<a class="leader-link" href="/meta/red-purple-luffy-st10-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#6c3483 50% 100%)">赤紫ルフィ</span><br><b>赤紫ルフィ</b><br><span class="muted">優勝報告 18件 / レシピ 3件<br>最新 2026/12/26</span></a>
-<a class="leader-link" href="/meta/black-yellow-spandam-op18-079/"><span class="badge" style="background:linear-gradient(90deg,#2c3e50 0 50%,#b7950b 50% 100%)">黒黄スパンダム</span><br><b>黒黄スパンダム</b><br><span class="muted">優勝報告 13件 / レシピ 3件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/green-yellow-robin-eb05-010/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#b7950b 50% 100%)">緑黄ロビン</span><br><b>緑黄ロビン</b><br><span class="muted">優勝報告 9件 / レシピ 3件<br>最新 2026/12/26</span></a>
-<a class="leader-link" href="/meta/red-law-op14-001/"><span class="badge" style="background:#c0392b">赤ロー</span><br><b>赤ロー</b><br><span class="muted">優勝報告 8件 / レシピ 4件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/red-green-luffy-op13-001/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ルフィ</span><br><b>赤緑ルフィ</b><br><span class="muted">優勝報告 8件 / レシピ 4件<br>最新 2026/12/20</span></a>
-<a class="leader-link" href="/meta/red-black-sabo-op13-004/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#2c3e50 50% 100%)">赤黒サボ</span><br><b>赤黒サボ</b><br><span class="muted">優勝報告 5件 / レシピ 2件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/black-teach-op09-081/"><span class="badge" style="background:#2c3e50">黒ティーチ</span><br><b>黒ティーチ</b><br><span class="muted">優勝報告 5件 / レシピ 1件<br>最新 2026/12/25</span></a>
-<a class="leader-link" href="/meta/st38-001-st38-001/"><span class="badge" style="background:linear-gradient(90deg,#2471a3 0 50%,#2c3e50 50% 100%)">青黒クロコダイル</span><br><b>青黒クロコダイル</b><br><span class="muted">優勝報告 5件 / レシピ 0件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/purple-kaido-op17-058/"><span class="badge" style="background:#6c3483">紫カイドウ</span><br><b>紫カイドウ</b><br><span class="muted">優勝報告 4件 / レシピ 4件<br>最新 2026/11/25</span></a>
-<a class="leader-link" href="/meta/red-purple-sugar-op10-003/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#6c3483 50% 100%)">赤紫シュガー</span><br><b>赤紫シュガー</b><br><span class="muted">優勝報告 3件 / レシピ 3件<br>最新 2026/12/15</span></a>
-<a class="leader-link" href="/meta/purple-enel-op15-058/"><span class="badge" style="background:#6c3483">紫エネル</span><br><b>紫エネル</b><br><span class="muted">優勝報告 3件 / レシピ 2件<br>最新 2026/12/17</span></a>
-<a class="leader-link" href="/meta/yellow-enel-op05-098/"><span class="badge" style="background:#b7950b">黄エネル</span><br><b>黄エネル</b><br><span class="muted">優勝報告 3件 / レシピ 0件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/red-green-luffy-and-ace-st30-001/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ルフィ＆エース</span><br><b>赤緑ルフィ＆エース</b><br><span class="muted">優勝報告 3件 / レシピ 0件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/op18-041-op18-041/"><span class="badge" style="background:#2471a3">青オールサンデー</span><br><b>青オールサンデー</b><br><span class="muted">優勝報告 2件 / レシピ 1件<br>最新 2026/12/20</span></a>
-<a class="leader-link" href="/meta/blue-yellow-hancock-op14-041/"><span class="badge" style="background:linear-gradient(90deg,#2471a3 0 50%,#b7950b 50% 100%)">青黄ハンコック</span><br><b>青黄ハンコック</b><br><span class="muted">優勝報告 2件 / レシピ 1件<br>最新 2026/12/18</span></a>
-<a class="leader-link" href="/meta/green-luffy-op18-022/"><span class="badge" style="background:#1e8449">緑ルフィ</span><br><b>緑ルフィ</b><br><span class="muted">優勝報告 2件 / レシピ 0件<br>最新 2026/12/16</span></a>
-<a class="leader-link" href="/meta/op17-099-op17-099/"><span class="badge" style="background:#b7950b">黄リンリン</span><br><b>黄リンリン</b><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/12/17</span></a>
-<a class="leader-link" href="/meta/black-yellow-koala-op12-081/"><span class="badge" style="background:linear-gradient(90deg,#2c3e50 0 50%,#b7950b 50% 100%)">黒黄コアラ</span><br><b>黒黄コアラ</b><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/29</span></a>
-<a class="leader-link" href="/meta/blue-green-luffy-op16-022/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#2471a3 50% 100%)">青緑ルフィ</span><br><b>青緑ルフィ</b><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/20</span></a>
-<a class="leader-link" href="/meta/red-blue-ace-op13-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#2471a3 50% 100%)">赤青エース</span><br><b>赤青エース</b><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/14</span></a>
-<a class="leader-link" href="/meta/green-shanks-op17-020/"><span class="badge" style="background:#1e8449">緑シャンクス</span><br><b>緑シャンクス</b><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/30</span></a>
-<a class="leader-link" href="/meta/op13-100-op13-100/"><span class="badge" style="background:#b7950b">黄ボニー</span><br><b>黄ボニー</b><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/27</span></a>
-<a class="leader-link" href="/meta/op01-002-op01-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ロー</span><br><b>赤緑ロー</b><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/20</span></a>
-<a class="leader-link" href="/meta/op11-022-op11-022/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#b7950b 50% 100%)">緑黄しらほし</span><br><b>緑黄しらほし</b><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/20</span></a></div></section>
+<section class="card"><h2>リーダー一覧</h2><div class="leader-grid"><a class="leader-link" href="/meta/blue-buggy-op09-042/"><span class="badge" style="background:#2471a3">青バギー</span><br><span class="muted">優勝報告 56件 / レシピ 13件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/blue-rocks-op17-039/"><span class="badge" style="background:#2471a3">青ロックス</span><br><span class="muted">優勝報告 45件 / レシピ 12件<br>最新 2026/12/26</span></a>
+<a class="leader-link" href="/meta/green-purple-franky-op18-021/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#6c3483 50% 100%)">緑紫フランキー</span><br><span class="muted">優勝報告 34件 / レシピ 6件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/purple-black-gunko-op18-060/"><span class="badge" style="background:linear-gradient(90deg,#6c3483 0 50%,#2c3e50 50% 100%)">紫黒軍子宮</span><br><span class="muted">優勝報告 20件 / レシピ 7件<br>最新 2026/12/26</span></a>
+<a class="leader-link" href="/meta/red-purple-luffy-st10-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#6c3483 50% 100%)">赤紫ルフィ</span><br><span class="muted">優勝報告 18件 / レシピ 3件<br>最新 2026/12/26</span></a>
+<a class="leader-link" href="/meta/black-yellow-spandam-op18-079/"><span class="badge" style="background:linear-gradient(90deg,#2c3e50 0 50%,#b7950b 50% 100%)">黒黄スパンダム</span><br><span class="muted">優勝報告 13件 / レシピ 3件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/green-yellow-robin-eb05-010/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#b7950b 50% 100%)">緑黄ロビン</span><br><span class="muted">優勝報告 9件 / レシピ 3件<br>最新 2026/12/26</span></a>
+<a class="leader-link" href="/meta/red-law-op14-001/"><span class="badge" style="background:#c0392b">赤ロー</span><br><span class="muted">優勝報告 8件 / レシピ 4件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/red-green-luffy-op13-001/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ルフィ</span><br><span class="muted">優勝報告 8件 / レシピ 4件<br>最新 2026/12/20</span></a>
+<a class="leader-link" href="/meta/red-black-sabo-op13-004/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#2c3e50 50% 100%)">赤黒サボ</span><br><span class="muted">優勝報告 5件 / レシピ 2件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/black-teach-op09-081/"><span class="badge" style="background:#2c3e50">黒ティーチ</span><br><span class="muted">優勝報告 5件 / レシピ 1件<br>最新 2026/12/25</span></a>
+<a class="leader-link" href="/meta/st38-001-st38-001/"><span class="badge" style="background:linear-gradient(90deg,#2471a3 0 50%,#2c3e50 50% 100%)">青黒クロコダイル</span><br><span class="muted">優勝報告 5件 / レシピ 0件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/purple-kaido-op17-058/"><span class="badge" style="background:#6c3483">紫カイドウ</span><br><span class="muted">優勝報告 4件 / レシピ 4件<br>最新 2026/11/25</span></a>
+<a class="leader-link" href="/meta/red-purple-sugar-op10-003/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#6c3483 50% 100%)">赤紫シュガー</span><br><span class="muted">優勝報告 3件 / レシピ 3件<br>最新 2026/12/15</span></a>
+<a class="leader-link" href="/meta/purple-enel-op15-058/"><span class="badge" style="background:#6c3483">紫エネル</span><br><span class="muted">優勝報告 3件 / レシピ 2件<br>最新 2026/12/17</span></a>
+<a class="leader-link" href="/meta/yellow-enel-op05-098/"><span class="badge" style="background:#b7950b">黄エネル</span><br><span class="muted">優勝報告 3件 / レシピ 0件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/red-green-luffy-and-ace-st30-001/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ルフィ＆エース</span><br><span class="muted">優勝報告 3件 / レシピ 0件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/op18-041-op18-041/"><span class="badge" style="background:#2471a3">青オールサンデー</span><br><span class="muted">優勝報告 2件 / レシピ 1件<br>最新 2026/12/20</span></a>
+<a class="leader-link" href="/meta/blue-yellow-hancock-op14-041/"><span class="badge" style="background:linear-gradient(90deg,#2471a3 0 50%,#b7950b 50% 100%)">青黄ハンコック</span><br><span class="muted">優勝報告 2件 / レシピ 1件<br>最新 2026/12/18</span></a>
+<a class="leader-link" href="/meta/green-luffy-op18-022/"><span class="badge" style="background:#1e8449">緑ルフィ</span><br><span class="muted">優勝報告 2件 / レシピ 0件<br>最新 2026/12/16</span></a>
+<a class="leader-link" href="/meta/op17-099-op17-099/"><span class="badge" style="background:#b7950b">黄リンリン</span><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/12/17</span></a>
+<a class="leader-link" href="/meta/black-yellow-koala-op12-081/"><span class="badge" style="background:linear-gradient(90deg,#2c3e50 0 50%,#b7950b 50% 100%)">黒黄コアラ</span><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/29</span></a>
+<a class="leader-link" href="/meta/blue-green-luffy-op16-022/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#2471a3 50% 100%)">青緑ルフィ</span><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/20</span></a>
+<a class="leader-link" href="/meta/red-blue-ace-op13-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#2471a3 50% 100%)">赤青エース</span><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/14</span></a>
+<a class="leader-link" href="/meta/green-shanks-op17-020/"><span class="badge" style="background:#1e8449">緑シャンクス</span><br><span class="muted">優勝報告 1件 / レシピ 1件<br>最新 2026/11/30</span></a>
+<a class="leader-link" href="/meta/op13-100-op13-100/"><span class="badge" style="background:#b7950b">黄ボニー</span><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/27</span></a>
+<a class="leader-link" href="/meta/op01-002-op01-002/"><span class="badge" style="background:linear-gradient(90deg,#c0392b 0 50%,#1e8449 50% 100%)">赤緑ロー</span><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/20</span></a>
+<a class="leader-link" href="/meta/op11-022-op11-022/"><span class="badge" style="background:linear-gradient(90deg,#1e8449 0 50%,#b7950b 50% 100%)">緑黄しらほし</span><br><span class="muted">優勝報告 1件 / レシピ 0件<br>最新 2026/12/20</span></a></div></section>
 <section class="ads mercari-ad" aria-label="広告">
 <div class="mercari"><a href="https://px.a8.net/svt/ejp?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" rel="nofollow sponsored" target="_blank">メルカリで探す</a><img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=4BIRAA+AF33W2+5LNQ+5YJRM" alt=""><div class="ad-note">※プロモーション（広告）</div></div>
 </section></main>
 <footer>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
 <script>
 document.addEventListener('click',function(e){
+  var core=e.target.closest('[data-core]');
+  if(core){
+    window.dataLayer=window.dataLayer||[];
+    var cev=core.dataset.core==='add'?'core_add_click':(core.dataset.core==='card'?'core_card_click':'core_map_click');
+    var cparams={leader_id:core.dataset.leaderId||'',card_id:core.dataset.cardId||'',band:core.dataset.band||'',source:core.dataset.source||'',base_decks:Number(core.dataset.baseDecks||0),add_count:Number(core.dataset.addCount||0)};
+    window.dataLayer.push(Object.assign({event:cev},cparams));
+    if(typeof gtag==='function') gtag('event',cev,cparams);
+    return;
+  }
   var co=e.target.closest('[data-cooccur]');
   if(co){
     window.dataLayer=window.dataLayer||[];
