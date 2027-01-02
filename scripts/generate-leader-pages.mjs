@@ -483,7 +483,7 @@ function setRowHtml(row, set, cardPageIds, order) {
   const cols = String(c.color||'').split('/').map(x=>colorHex[x.trim()]||'#888');
   const phBg = cols.length>1 ? `linear-gradient(90deg,${cols[0]} 0 50%,${cols[1]} 50% 100%)` : cols[0];
   const imgHtml = set.preRelease
-    ? `<div class="set-ph" style="background:${phBg}" role="img" aria-label="${esc(c.name)}（${esc(c.id)}）">${esc(c.id.replace('-','<br>'))}</div>`
+    ? `<div class="set-ph" style="background:${phBg}" role="img" aria-label="${esc(c.name)}（${esc(c.id)}）">${c.id.split('-').map(esc).join('<br>')}</div>`
     : `<img class="co-img" src="${esc(img)}" alt="${esc(c.name)}（${esc(c.id)}）" width="120" height="168" loading="lazy" referrerpolicy="no-referrer">`;
   return `<div class="set-row" data-search="${esc((c.name+' '+c.id).toLowerCase())}" data-order="${order}" data-decks28="${row.decks28}" data-decks="${row.decks}">${imgHtml}<div><div class="co-name">${nameHtml}</div><div class="co-meta">${spec}</div>${c.effect && c.effect!=='-' ? `<div class="set-effect">${esc(c.effect)}</div>` : ''}</div>${adoptHtml}</div>`;
 }
