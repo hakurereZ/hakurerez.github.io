@@ -520,9 +520,13 @@ window.__adSlot = function(admaxUrl, a8Html) {
                 <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#0d47a1,#1976d2);">👑</span>
                 <span><span id="leader-pages-banner-title" style="font-size:15px;font-weight:bold;">リーダー別 優勝レシピ</span><div id="leader-pages-banner-desc" style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">定番カード・最新の優勝レシピ・デッキ読込</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
-            <a id="core-map-env-link" href="/meta/core/" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'core_map_click',source:'environment'});if(typeof gtag==='function')gtag('event','core_map_click',{source:'environment'});" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;background:#e8f5e9;">
+            <a id="core-map-env-link" href="/meta/core/" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'core_map_click',source:'environment'});if(typeof gtag==='function')gtag('event','core_map_click',{source:'environment'});" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;">
                 <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#14532d,#388e3c);">🧩</span>
-                <span><span style="font-size:15px;font-weight:bold;">定番枠・自由枠マップ</span><span style="font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;">NEW</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">優勝レシピの採用率から、まずそろえる枠が分かる</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
+                <span><span style="font-size:15px;font-weight:bold;">定番枠・自由枠マップ</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">優勝レシピの採用率から、まずそろえる枠が分かる</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
+            </a>
+            <a id="sets-env-link" href="/meta/sets/" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'set_page_click',source:'environment'});if(typeof gtag==='function')gtag('event','set_page_click',{source:'environment'});" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;background:#f3e5f5;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#4a148c,#7b1fa2);">🗂️</span>
+                <span><span style="font-size:15px;font-weight:bold;">弾別 収録カード＋採用数</span><span style="font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;">NEW</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">EB06公開済みカードと、各弾の優勝レシピ採用デッキ数</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
             <a id="japan-vs-global-banner" href="/meta/japan-vs-global/" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;">
                 <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#7c2d12,#ea580c);">🌍</span>
@@ -3663,15 +3667,16 @@ async function shareDeckImageToX() {
         const jvgBanner = document.getElementById('japan-vs-global-banner'); if (jvgBanner) jvgBanner.style.display = 'none';
         const tierBanner = document.getElementById('tier-maker-banner'); if (tierBanner) tierBanner.style.display = 'none';
         const coreMapEnvLink = document.getElementById('core-map-env-link'); if (coreMapEnvLink) coreMapEnvLink.style.display = 'none';
+        const setsEnvLink = document.getElementById('sets-env-link'); if (setsEnvLink) setsEnvLink.style.display = 'none';
+        const ytTitle = document.getElementById('youtube-env-link-title');
+        if (ytTitle) ytTitle.textContent = 'Weekly metagame on YouTube';
+        const ytDesc = document.getElementById('youtube-env-link-desc');
+        if (ytDesc) ytDesc.textContent = 'Flagship results and deck guides, updated every Monday';
         const lpBanner = document.getElementById('leader-pages-banner');
         if (lpBanner) {
             document.getElementById('leader-pages-banner-title').textContent = 'Winning recipes by leader';
             document.getElementById('leader-pages-banner-desc').textContent = 'Common cards, latest winning recipes and deck loading (pages in Japanese).';
         }
-        const ytTitle = document.getElementById('youtube-env-link-title');
-        if (ytTitle) ytTitle.textContent = 'Weekly metagame on YouTube';
-        const ytDesc = document.getElementById('youtube-env-link-desc');
-        if (ytDesc) ytDesc.textContent = 'Flagship results and deck guides, updated every Monday';
         const h2 = metaView.querySelector('h2'); if (h2) h2.textContent = 'Japan Flagship Winning Reports';
         const periods = metaView.querySelectorAll('.meta-period-btn');
         ['Last 30 days','Last 7 days','After restriction update','Before restriction update'].forEach((label,i)=>{ if(periods[i]) periods[i].textContent=label; });
@@ -3831,6 +3836,9 @@ return true;
 // No.24: card page co-occurrence "add" link (?add_card=ID&add_count=N&from_card=ID).
 // No.27: core/flex map "add" link (?add_card=ID&add_count=N&from_leader=ID)
 // uses the same receiver and reports core_add_success instead.
+// No.30: set page "add" link (?add_card=ID&add_count=N&from_set=EB06)
+// reports set_add_success; "set leader" link (?set_leader=ID&from_set=EB06)
+// replaces the leader (confirming first when a different leader is set).
 // Appends to the current deck (never overwrites), caps at 4 unless the card
 // text allows any number, strips the params, and reports success separately
 // from the click event fired on the card page.
@@ -3839,14 +3847,33 @@ function handleAddCardParam() {
     if (addCardParamHandled || !masterCatalog.length) return;
     const params = new URLSearchParams(window.location.search);
     const addId = params.get('add_card');
-    if (!addId) return;
+    const setLeaderId = params.get('set_leader');
+    if (!addId && !setLeaderId) return;
     addCardParamHandled = true;
     const fromCard = params.get('from_card') || '';
     const fromLeader = params.get('from_leader') || '';
+    const fromSet = params.get('from_set') || '';
     const requested = Math.min(4, Math.max(1, parseInt(params.get('add_count'), 10) || 1));
     const url = new URL(window.location.href);
-    ['add_card', 'add_count', 'from_card', 'from_leader'].forEach(k => url.searchParams.delete(k));
+    ['add_card', 'add_count', 'from_card', 'from_leader', 'from_set', 'set_leader'].forEach(k => url.searchParams.delete(k));
     history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (setLeaderId) {
+        const leaderCard = masterCatalog.find(c => c.id === setLeaderId);
+        if (!leaderCard || leaderCard.kind !== 'リーダー') return;
+        const current = deckData.find(c => c.kind === 'リーダー');
+        if (current && current.id !== setLeaderId && !confirm(`リーダーを ${current.name} から ${leaderCard.name} に変えますか？他のカードはそのまま残ります。`)) return;
+        deckData = deckData.filter(c => c.kind !== 'リーダー');
+        deckData.unshift({ ...leaderCard, count: 1 });
+        switchTab('deck');
+        renderDeck();
+        if (typeof populateSearchColorSelect === 'function') populateSearchColorSelect();
+        if (typeof executeSearch === 'function') executeSearch();
+        showToast(`✅ リーダーを ${leaderCard.name} にしました`);
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'set_leader_success', set_id: fromSet, card_id: setLeaderId });
+        if (typeof gtag === 'function') gtag('event', 'set_leader_success', { set_id: fromSet, card_id: setLeaderId });
+        return;
+    }
     const card = masterCatalog.find(c => c.id === addId);
     if (!card || card.kind === 'リーダー') return;
     const maxLimit = (card.text && card.text.includes('何枚でも入れる')) ? 50 : 4;
@@ -3862,7 +3889,10 @@ function handleAddCardParam() {
         ? `✅ ${card.name} を${after - before}枚追加しました（合計${after}枚）`
         : `${card.name} は既に${before}枚入っています`);
     window.dataLayer = window.dataLayer || [];
-    if (fromLeader) {
+    if (fromSet) {
+        window.dataLayer.push({ event: 'set_add_success', set_id: fromSet, card_id: addId, add_count: after - before });
+        if (typeof gtag === 'function') gtag('event', 'set_add_success', { set_id: fromSet, card_id: addId, add_count: after - before });
+    } else if (fromLeader) {
         window.dataLayer.push({ event: 'core_add_success', leader_id: fromLeader, card_id: addId, add_count: after - before });
         if (typeof gtag === 'function') gtag('event', 'core_add_success', { leader_id: fromLeader, card_id: addId, add_count: after - before });
     } else {
