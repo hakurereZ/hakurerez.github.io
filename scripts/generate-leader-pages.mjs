@@ -207,7 +207,7 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .set-sort{border:1px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}.set-sort.active{background:#1565c0;color:#fff;border-color:#1565c0}
 .set-link{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222!important;text-decoration:none;border-bottom:1px solid #eee;background:#fff}.set-link:last-child{border-bottom:0}
 .set-link .code{flex:0 0 auto;min-width:64px;text-align:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#4a148c,#7b1fa2);border-radius:10px;padding:10px 6px}
-.set-link.hot{background:#f3e5f5}.new-badge{font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.set-link.hot{background:#f3e5f5}.set-ph{width:52px;aspect-ratio:63/88;border-radius:5px;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.5}.new-badge{font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}.mapbar{font-size:11px}}
 `;
@@ -479,7 +479,13 @@ function setRowHtml(row, set, cardPageIds, order) {
     const addCount = row.decks ? Math.min(4, Math.max(1, Math.round(row.avg))) : 1;
     adoptHtml = `<div class="set-adopt"><b class="${row.decks?'':'zero'}">直近28日 ${row.decks28}デッキ</b><div class="co-meta">全期間 ${row.decks}デッキ${row.decks ? `・平均${row.avg.toFixed(1)}枚` : ''}</div><a class="co-add" href="/?add_card=${encodeURIComponent(c.id)}&amp;add_count=${addCount}&amp;from_set=${encodeURIComponent(set.prefix)}" data-set="add" data-set-id="${esc(set.prefix)}" data-card-id="${esc(c.id)}" data-decks-all="${row.decks}" data-decks-28="${row.decks28}" data-add-count="${addCount}">${addCount}枚追加</a></div>`;
   }
-  return `<div class="set-row" data-search="${esc((c.name+' '+c.id).toLowerCase())}" data-order="${order}" data-decks28="${row.decks28}" data-decks="${row.decks}"><img class="co-img" src="${esc(img)}" alt="${esc(c.name)}（${esc(c.id)}）" width="120" height="168" loading="lazy" referrerpolicy="no-referrer"><div><div class="co-name">${nameHtml}</div><div class="co-meta">${spec}</div>${c.effect && c.effect!=='-' ? `<div class="set-effect">${esc(c.effect)}</div>` : ''}</div>${adoptHtml}</div>`;
+  const colorHex = {'赤':'#c0392b','緑':'#27ae60','青':'#2471a3','紫':'#7d3c98','黒':'#2c3e50','黄':'#b7950b'};
+  const cols = String(c.color||'').split('/').map(x=>colorHex[x.trim()]||'#888');
+  const phBg = cols.length>1 ? `linear-gradient(90deg,${cols[0]} 0 50%,${cols[1]} 50% 100%)` : cols[0];
+  const imgHtml = set.preRelease
+    ? `<div class="set-ph" style="background:${phBg}" role="img" aria-label="${esc(c.name)}（${esc(c.id)}）">${esc(c.id.replace('-','<br>'))}</div>`
+    : `<img class="co-img" src="${esc(img)}" alt="${esc(c.name)}（${esc(c.id)}）" width="120" height="168" loading="lazy" referrerpolicy="no-referrer">`;
+  return `<div class="set-row" data-search="${esc((c.name+' '+c.id).toLowerCase())}" data-order="${order}" data-decks28="${row.decks28}" data-decks="${row.decks}">${imgHtml}<div><div class="co-name">${nameHtml}</div><div class="co-meta">${spec}</div>${c.effect && c.effect!=='-' ? `<div class="set-effect">${esc(c.effect)}</div>` : ''}</div>${adoptHtml}</div>`;
 }
 const SET_SORT_SCRIPT = `<script>
 (function(){
@@ -960,13 +966,13 @@ ${MERCARI_AD}`
     }));
     for (const set of sets) {
       const heroCard = set.rows.find(r=>r.card.type==='リーダー')?.card || set.cards[0];
-      const ogImage = heroCard ? `https://wsrv.nl/?url=${encodeURIComponent(`https://www.onepiece-cardgame.com/images/cardlist/card/${heroCard.id}.png`)}&w=360&output=webp&q=80` : `${args.baseUrl}/icon.png`;
+      const ogImage = set.preRelease ? `${args.baseUrl}/icon.png` : heroCard ? `https://wsrv.nl/?url=${encodeURIComponent(`https://www.onepiece-cardgame.com/images/cardlist/card/${heroCard.id}.png`)}&w=360&output=webp&q=80` : `${args.baseUrl}/icon.png`;
       const title = `${set.label} 収録カード一覧｜優勝レシピ採用デッキ数 | OPCGvault`;
       const description = set.preRelease
         ? `${set.prefix}は${fmtDate(set.release)}発売予定。公開済み${set.cards.length}種のカード一覧と効果を掲載。優勝レシピ採用デッキ数は発売後に集計します（発売前は0件）。`
         : `${set.label}の掲載${set.cards.length}種に、フラッグシップバトル優勝レシピ採用デッキ数を併記。直近28日（${fmtDate(cardData.from28)}〜${fmtDate(anchor)}）の登録済み優勝レシピ${cardData.registered28}件、全期間${cardData.registered}件から集計。`;
       const note = set.preRelease
-        ? `${fmtDate(set.release)}発売予定のため、優勝レシピ採用はまだ0件です。公開済みの${set.cards.length}種を掲載し、新しいカードが公開されるたびに更新します。強さの予測はしていません。`
+        ? `${fmtDate(set.release)}発売予定のため、優勝レシピ採用はまだ0件です。公開済みの${set.cards.length}種を掲載し、新しいカードが公開されるたびに更新します。強さの予測はしていません。カード画像は発売後に表示されます。`
         : set.incomplete
           ? `このスタートデッキは新規カード${set.cards.length}種のみ掲載しています。再録カードは元のカードIDの弾に掲載しています。`
           : `掲載${set.cards.length}種。再録・パラレル違いは同じカードIDで合算し、元のカードIDの弾に掲載しています。`;
