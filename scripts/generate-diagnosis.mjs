@@ -107,6 +107,9 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}.hidden{dis
 
 const gtm=`<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PRWP2V75');</script>
+<!-- Google tag (gtag.js) - event sending only, page_view stays with GTM -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0W3LDBXCJV"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0W3LDBXCJV',{send_page_view:false});</script>
 <!-- End Google Tag Manager -->`;
 
 function page({title,description,canonical,ogImage,noindex=false,body,script=''}) {
@@ -133,7 +136,7 @@ ${gtm}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PRWP2V75" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="site-head"><div class="inner"><a href="/">OPCGvault</a><nav><a href="/diagnosis/">リーダー診断</a><a href="/meta/">リーダー別優勝報告</a><a href="/?tab=meta">環境タブ</a></nav></div></header>
 <main class="wrap">${body}</main>
-<footer>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
+<footer><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;"><a href="https://youtube.com/@opcgvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'youtube_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','youtube_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#e62117;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">▶</span>YouTube</a><a href="https://x.com/OPCGvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'x_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','x_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#000;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">𝕏</span>@OPCGvault</a></div>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
 ${script}
 </body>
 </html>

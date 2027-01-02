@@ -528,9 +528,13 @@ window.__adSlot = function(admaxUrl, a8Html) {
                 <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#7c2d12,#ea580c);">🌍</span>
                 <span><span style="font-size:15px;font-weight:bold;">日本 × 海外リーダー比較</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">海外オンライン大会と並べて比較</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
-            <a id="tier-maker-banner" href="/tier/?utm_source=meta&utm_medium=environment" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;border-bottom:none;">
+            <a id="tier-maker-banner" href="/tier/?utm_source=meta&utm_medium=environment" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;border-bottom:1px solid #eee;">
                 <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;background:linear-gradient(135deg,#111827,#312e81);">🏆</span>
                 <span><span style="font-size:15px;font-weight:bold;">リーダーTier表メーカー</span><div style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">作ってPNG保存・Xシェア</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
+            </a>
+            <a id="youtube-env-link" href="https://youtube.com/@opcgvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'youtube_link_click',source:'environment'});if(typeof gtag==='function')gtag('event','youtube_link_click',{source:'environment'});" style="display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222;text-decoration:none;background:#fff5f5;">
+                <span style="flex:0 0 auto;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;background:#e62117;">▶</span>
+                <span><span id="youtube-env-link-title" style="font-size:15px;font-weight:bold;">YouTubeで週次集計を見る</span><div id="youtube-env-link-desc" style="font-size:12px;color:#666;margin-top:2px;line-height:1.45;">毎週月曜更新のフラシ集計・デッキガイドShorts</div></span><span style="margin-left:auto;color:#999;font-weight:bold;">›</span>
             </a>
             </div>
             <div class="meta-note" id="meta-note">
@@ -679,6 +683,10 @@ window.__adSlot = function(admaxUrl, a8Html) {
     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 5px;">
         <button class="footer-report-btn" onclick="openReportModal()">💬 ご意見・バグ報告</button>
         <button class="footer-share-btn" onclick="shareSiteToX()">𝕏 サイトをシェアする</button>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://youtube.com/@opcgvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'youtube_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','youtube_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#e62117;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">▶</span>YouTube</a>
+        <a href="https://x.com/OPCGvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'x_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','x_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#000;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">𝕏</span>@OPCGvault</a>
     </div>            
             <!-- Amazonアソシエイト ＆ A8.net -->
             <div style="margin-top: 25px; padding: 15px; border-top: 1px dashed #ccc; text-align: center; width: 100%; box-sizing: border-box;">
@@ -3660,6 +3668,10 @@ async function shareDeckImageToX() {
             document.getElementById('leader-pages-banner-title').textContent = 'Winning recipes by leader';
             document.getElementById('leader-pages-banner-desc').textContent = 'Common cards, latest winning recipes and deck loading (pages in Japanese).';
         }
+        const ytTitle = document.getElementById('youtube-env-link-title');
+        if (ytTitle) ytTitle.textContent = 'Weekly metagame on YouTube';
+        const ytDesc = document.getElementById('youtube-env-link-desc');
+        if (ytDesc) ytDesc.textContent = 'Flagship results and deck guides, updated every Monday';
         const h2 = metaView.querySelector('h2'); if (h2) h2.textContent = 'Japan Flagship Winning Reports';
         const periods = metaView.querySelectorAll('.meta-period-btn');
         ['Last 30 days','Last 7 days','After restriction update','Before restriction update'].forEach((label,i)=>{ if(periods[i]) periods[i].textContent=label; });
