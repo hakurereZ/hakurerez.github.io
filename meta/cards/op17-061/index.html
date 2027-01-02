@@ -52,6 +52,14 @@ details{border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:10px 0;
 .core-cta{display:block;margin-top:16px;padding:18px;border-radius:12px;background:linear-gradient(135deg,#14532d,#388e3c);color:#fff!important;text-decoration:none;box-shadow:0 4px 14px rgba(56,142,60,.3)}.core-cta .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c8e6c9}.core-cta .title{font-size:21px;font-weight:900;line-height:1.35;margin:4px 0}.core-cta .desc{font-size:14px;color:#e8f5e9}.core-cta .btn{display:inline-block;margin-top:12px;background:#fff;color:#2e7d32!important;border-radius:999px;padding:9px 20px;font-weight:800}
 .mapbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:12px 0 6px;font-size:12px;font-weight:700;color:#fff}.mapbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
 .core-rate{text-align:right;white-space:nowrap}.core-rate b{font-size:16px}
+.set-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid #e5e5e5}.set-row:first-of-type{border-top:0}
+.set-effect{color:#555;font-size:12px;line-height:1.55;white-space:pre-line;margin-top:4px}
+.set-adopt{text-align:right;white-space:nowrap}.set-adopt b{font-size:15px}.set-adopt .zero{color:#999}
+.set-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.set-tools input{flex:1 1 220px;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.set-sort{border:1px solid #bbb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}.set-sort.active{background:#1565c0;color:#fff;border-color:#1565c0}
+.set-link{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#222!important;text-decoration:none;border-bottom:1px solid #eee;background:#fff}.set-link:last-child{border-bottom:0}
+.set-link .code{flex:0 0 auto;min-width:64px;text-align:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#4a148c,#7b1fa2);border-radius:10px;padding:10px 6px}
+.set-link.hot{background:#f3e5f5}.new-badge{font-size:10px;background:#e53935;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 @media(max-width:560px){.hero{grid-template-columns:104px 1fr;gap:13px}.leader-img{width:104px}.stats{gap:6px}.stat{padding:8px 2px}.stat b{font-size:16px}.stat span{font-size:11px}.deck-list{columns:1}.card{padding:15px}table{font-size:13px}th,td{padding:7px 4px}.site-head nav a{margin-left:8px}.mapbar{font-size:11px}}
 </style>
@@ -74,7 +82,7 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <div class="stat"><b>2026/11/25</b><span>最新採用日</span></div>
 </div>
 <p class="muted">直近28日は2026/11/30〜2026/12/27、母数はカードリスト登録済み優勝レシピ41件（0.0%）。全期間は2026/11/11〜2026/12/27の優勝報告256件中、カードリスト登録済み74件が母数です（5.4%）。レシピ写真のみ・レシピなしの報告は集計に含みません。平均採用枚数は3.8枚です。<br>最終更新：2026/12/28 / 毎週月曜更新</p>
-<p><a href="/meta/cards/">カード別 採用ランキングに戻る</a> / <a href="/?tab=meta">環境タブを見る</a></p>
+<p><a href="/meta/cards/">カード別 採用ランキングに戻る</a> / <a href="/meta/sets/op17/" data-set="page" data-set-id="OP17" data-source="card_page">OP17の収録カード一覧</a> / <a href="/?tab=meta">環境タブを見る</a></p>
 </section>
 <section class="ads" aria-label="広告">
 <div class="ad-label">スポンサーリンク</div>
@@ -129,6 +137,15 @@ footer{color:#666;font-size:12px;text-align:center;padding:24px 14px}
 <footer><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;"><a href="https://youtube.com/@opcgvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'youtube_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','youtube_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#e62117;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">▶</span>YouTube</a><a href="https://x.com/OPCGvault" target="_blank" rel="noopener" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'x_link_click',source:'footer'});if(typeof gtag==='function')gtag('event','x_link_click',{source:'footer'});" style="display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:6px;background:#000;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;"><span aria-hidden="true">𝕏</span>@OPCGvault</a></div>OPCGvaultはワンピースカードゲームの非公式ファンサイトです。優勝報告は公開投稿をもとに集計しています。</footer>
 <script>
 document.addEventListener('click',function(e){
+  var setEl=e.target.closest('[data-set]');
+  if(setEl){
+    window.dataLayer=window.dataLayer||[];
+    var sev=setEl.dataset.set==='add'?'set_add_click':(setEl.dataset.set==='card'?'set_card_click':(setEl.dataset.set==='leader'?'set_leader_click':'set_page_click'));
+    var sparams={set_id:setEl.dataset.setId||'',card_id:setEl.dataset.cardId||'',source:setEl.dataset.source||'',decks_all:Number(setEl.dataset.decksAll||0),decks_28:Number(setEl.dataset.decks28||0),add_count:Number(setEl.dataset.addCount||0)};
+    window.dataLayer.push(Object.assign({event:sev},sparams));
+    if(typeof gtag==='function') gtag('event',sev,sparams);
+    return;
+  }
   var core=e.target.closest('[data-core]');
   if(core){
     window.dataLayer=window.dataLayer||[];
