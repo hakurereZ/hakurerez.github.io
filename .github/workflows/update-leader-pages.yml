@@ -4,6 +4,10 @@ on:
   schedule:
     # Monday 12:00 JST (03:00 UTC). GitHub schedules can be delayed.
     - cron: '0 3 * * 1'
+    # Thursday 09:00 JST (00:00 UTC): pick up pre-release card reveals
+    # (e.g. EB06) for the set pages between Monday collections.
+    # Review after EB06 release + 1 month (late Feb 2027).
+    - cron: '0 0 * * 4'
   workflow_dispatch:
 
 permissions:
